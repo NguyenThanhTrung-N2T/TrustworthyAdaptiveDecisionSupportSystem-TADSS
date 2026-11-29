@@ -116,7 +116,7 @@ Mỗi client một phần tử (chỉ số `0`, `1`, ...); thu hồi khóa bằn
 - **Health:** `/health/live` (không kiểm tra gì, 200 khi tiến trình còn chạy) và `/health/ready` (PostgreSQL bắt buộc: lỗi → 503; Redis: lỗi → 200 `Degraded` vì cache có fallback memory). Cả hai miễn `X-Api-Key` ở mọi môi trường, không bị rate limit, body chỉ là chữ trạng thái (không lộ chuỗi kết nối). Không còn endpoint `/health` gộp.
 - **Rate limit** (token bucket, một xô cho mỗi `ClientId`; hết token là 429 `RATE_LIMITED` kèm `Retry-After`): tính **theo từng instance** của app, không chia sẻ giữa nhiều instance (đánh giá khi scale thuộc gói 5.5). Mặc định cho phép bùng nổ 100 request và nạp 100 request mỗi giây cho một client. Để k6 tải cao hơn, tăng bằng biến môi trường của tiến trình app: `Tadss__Security__RateLimiting__PermitLimit`, `Tadss__Security__RateLimiting__TokensPerPeriod`, `Tadss__Security__RateLimiting__ReplenishmentPeriodSeconds` (với compose: thêm vào `environment` của `tadss-runtime` trong một file override cục bộ).
 - **Header bảo mật** trên mọi response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`; `Cache-Control: no-store` cho `/api/*`; `Strict-Transport-Security` với request https ngoài `Development`/`Testing`; Kestrel không gửi header `Server`.
-- **Log:** khóa `X-Api-Key` và mã băm không bao giờ vào log. `ClientId` của khóa hợp lệ có ở thuộc tính log scope (thấy trong `{Properties:j}` của log phát sinh trong controller/service) và ở tag `tadss.client_id` của trace. Dòng log hoàn tất request của Serilog được làm giàu `ClientId` lúc kết thúc request (request bị từ chối ở bước xác thực thì không có). Request logging đứng **ngoài** exception handler nên ghi đúng status cuối (400, 404, 409, 503, 504); status ≥ 500 ghi mức Error, còn lại Information.
+- **Log:** khóa `X-Api-Key` và mã băm không bao giờ vào log. `ClientId` của khóa hợp lệ có ở thuộc tính log scope (thấy trong khối `{Properties:j}` của file log `logs/tadss-*.log` và trên Grafana; console không in khối này) và ở tag `tadss.client_id` của trace. Dòng log hoàn tất request của Serilog được làm giàu `ClientId` lúc kết thúc request (request bị từ chối ở bước xác thực thì không có). Request logging đứng **ngoài** exception handler nên ghi đúng status cuối (400, 404, 409, 503, 504); status ≥ 500 ghi mức Error, còn lại Information.
 
 ### Chuỗi cung ứng và container
 
@@ -168,6 +168,26 @@ Dùng cho kịch bản sự cố dưới tải (LT-03). Strategy bị bỏ qua t
 ### Metric và log
 
 Meter `TADSS.Runtime` (13 instrument, khai báo ở `TadssMetricNames`): quyết định, thời gian request và pipeline, fallback, trạng thái breaker, cache, hàng chờ duyệt, override, shadow, nạp lại cấu hình. Xuất qua OpenTelemetry (OTLP) khi `Tadss:Telemetry:Enabled = true` (mặc định tắt); `docker compose up` bật sẵn và gửi tới Grafana. Lỗi lệnh SQL mong đợi (tranh chấp idempotency `23505`) chỉ ghi ở mức Debug; lỗi thật vẫn ghi ở Warning/Error bởi store và exception handler.
+
+**Log console** (P6-66): sink Console dùng `Composition/SingleLineConsoleFormatter` (khóa `formatter` trong `Serilog:WriteTo` của `appsettings.json`): mỗi log một dòng `[giờ mức] [CorrelationId] nội dung`, câu SQL nhiều dòng của EF Core gộp về một dòng, không in khối thuộc tính, exception in sau dòng; console Windows được đặt UTF-8 nên chữ tiếng Việt không vỡ. File log và OTLP (Grafana) vẫn giữ đủ thuộc tính để tra sâu. Một lần gọi `POST /api/v2/decisions` khi chạy `dotnet run` còn khoảng 4 dòng: hai câu SQL (`SELECT`, `INSERT INTO tadss.decision_executions`), dòng `Quyết định … NEED_APPROVAL (…), strategy …, … ms`, dòng `HTTP POST /api/v2/decisions responded 200 in … ms`. `CorrelationId` trùng với `CorrelationId=` trong dòng `TADSS Evaluate thành công …` của BE nên tra được một đơn qua hai bên.
+
+`appsettings.Development.json` (không nằm trong git, riêng từng máy) thắng `appsettings.json` theo từng khóa. Nếu file đó còn khai `outputTemplate` cho sink Console thì Serilog có thể chọn định dạng cũ: sửa phần `Serilog` của file thành như dưới (giữ nguyên sink `File` và mọi khóa khác):
+
+```json
+"MinimumLevel": {
+  "Default": "Information",
+  "Override": {
+    "Microsoft.AspNetCore": "Warning",
+    "Microsoft.EntityFrameworkCore.Database.Command": "Information"
+  }
+},
+"WriteTo": [
+  { "Name": "Console", "Args": { "formatter": "TADSS.Runtime.Api.Composition.SingleLineConsoleFormatter, TADSS.Runtime.Api" } },
+  { "Name": "File", "Args": { "...": "giữ như cũ" } }
+]
+```
+
+`Default` = `Debug` in thêm nhiều dòng DBG (xác thực API key, khởi tạo DbContext); bỏ dòng override `Microsoft.EntityFrameworkCore.Database.Command` thì không còn câu SQL. Muốn thấy log TADSS trên Grafana khi chạy `dotnet run` thì bật `Tadss:Telemetry` (mặc định tắt) trỏ tới một Grafana local; bản deploy và `docker compose up` đã bật sẵn.
 
 ---
 
