@@ -39,14 +39,18 @@ PHASE6_TYPES = ("deposit_source", "approval_result", "booking_cancel_reason")
 PHASE6_COLUMNS = {
     "bookings": ("tadss_decision_id", "approval_expires_at", "approval_reason_code", "approval_reasons", "approval_result",
                  "approval_resolved_by", "approval_resolved_at", "approval_resolution_note", "cancel_reason",
-                 "tadss_outcome_reported_at"),
+                 "tadss_outcome_reported_at",
+                 # Bổ sung P6-68 (30/11, phase6_6a7_cancel_refund_percent.sql): tỷ lệ hoàn ghi lúc hủy
+                 "cancel_refund_percent"),
     "invoices": ("deposit_rate", "deposit_amount", "deposit_source", "hold_deadline"),
 }
 PHASE6_CONSTRAINTS = ("fk_bookings_approval_resolved_by", "chk_bookings_pending_approval", "chk_bookings_approval_resolution",
                       "chk_bookings_cancel_reason", "chk_invoices_deposit_rate_range", "chk_invoices_deposit_amount_positive",
                       "chk_invoices_deposit_fields",
                       # Bổ sung N-28 (23/10, phase6_fix_promotion_snapshot.sql): CHECK theo loại khuyến mãi thay cho chk_booking_promotions_rate
-                      "chk_booking_promotions_discount_value")
+                      "chk_booking_promotions_discount_value",
+                      # Bổ sung P6-68 (30/11, phase6_6a7_cancel_refund_percent.sql)
+                      "chk_bookings_cancel_refund_percent")
 PHASE6_INDEXES = ("uq_bookings_tadss_decision", "idx_bookings_pending_approval", "idx_bookings_outcome_pending")
 PHASE6_DROPPED_CONSTRAINTS = ("uq_slot_locks_booking", "chk_booking_promotions_rate")
 # Bổ sung P6-53 (05/11, phase6_drop_duplicate_booking_index.sql): bỏ bản trùng (status, booking_date) của bookings
@@ -57,7 +61,8 @@ PRECONDITION_CONSTRAINTS = ("chk_bookings_cancelled_at",)
 PRECONDITION_INDEXES = ("idx_booking_status_date",)
 
 _HEADER = re.compile(r"^-- Name: (?P<name>.+?); Type: (?P<type>[^;]+); Schema: (?P<schema>[^;]+)")
-_NOISE = re.compile(r"^(\\restrict|\\unrestrict|-- Dumped (from|by) )")
+# Neon tự gắn `pg_attver` (tham số nội bộ) cho cột thêm bằng ADD COLUMN; PostgreSQL thường không nhận nên bản dump trong repo không có dòng này
+_NOISE = re.compile(r"^(\\restrict|\\unrestrict|-- Dumped (from|by) |ALTER TABLE ONLY \S+ ALTER COLUMN \S+ SET \(pg_attver=\d+\);$)")
 _SKIP_LINE = re.compile(r"^(--|SET |SELECT pg_catalog\.set_config|ALTER .* OWNER TO )")
 _MIGRATION_FILE = re.compile(r"^(\d{14}_\w+)\.cs$")
 

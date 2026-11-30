@@ -187,6 +187,8 @@ Chốt ở gói 5.7 (task T5.23, quyết định ngày 11/10/2026); dựng ở W
 > 2. **Không làm mới `tadss-dev` từ `main` trước Gate M6**: `main` chưa áp script Phase 6, làm mới sẽ mất schema Phase 6. Tới lúc đó dữ liệu thử được tách bằng tài khoản / chi nhánh thử và lọc theo khoảng thời gian của lượt chạy.
 > 3. **Bản deploy** (`SmashCourt-BE/deploy`, Epic 6C) không gọi Neon lúc chạy: dùng PostgreSQL trên máy (`smashcourt-postgres`), dữ liệu chép từ `tadss-dev` bằng `deploy/seed-db.sh` (Neon chỉ bị đọc); script DB áp cho `tadss-dev` thì áp cả cho bản chép này (hoặc nạp lại bằng `seed-db.sh`).
 >
+> 4. **Cập nhật 30/11/2026 (người dùng chốt):** sau Phase 7, production nhận **nguyên dữ liệu đã kiểm của `tadss-dev`** (cả dữ liệu thử; `main` cũng chỉ có thanh toán sandbox, không khách thật) cùng DB TADSS dùng khi thử, đưa nguyên nhánh bằng tính năng nhánh của Neon, sao lưu `main` cũ thành nhánh lưu trữ; thay cho bước 5 "làm mới `tadss-dev` từ `main`" dưới đây. Điều kiện, thứ tự và lượt kiểm dữ liệu: [spec Phase 6 Mục 6.3](../../spec/PHASE6_DESIGN_SPEC.md#63-đưa-lên-neon-main-production-thứ-tự-script-sửa-dữ-liệu-kiểm-dữ-liệu). Bộ RP 215 booking giữ ở file đã xuất (`data/private/smashcourt_bookings.csv`).
+>
 > Bảng phương án và quy trình dưới đây là lý do của quyết định 11/10, giữ để truy vết; chỗ ghi nhánh `staging` đọc là `tadss-dev`, bước 1 (tạo nhánh) đã xong, bước 5 (làm mới) chỉ áp dụng sau Gate M6.
 
 Bảng dưới là **lý do** của quyết định; phương án C là phương án đã chọn.

@@ -84,6 +84,13 @@ def test_normalize_drops_dump_noise():
     assert "\\restrict" not in text and "Dumped" not in text and not text.startswith("﻿")
 
 
+def test_normalize_drops_the_neon_attribute_version_of_added_columns():
+    # Neon gắn pg_attver cho cột thêm bằng ADD COLUMN (P6-68: bookings.cancel_refund_percent); không phải khác biệt schema
+    line = "ALTER TABLE ONLY public.bookings ALTER COLUMN cancel_refund_percent SET (pg_attver=1169326656);"
+    text = snap.normalize("CREATE TABLE public.bookings (\n    id uuid\n);\n" + line + "\n")
+    assert "pg_attver" not in text and "CREATE TABLE public.bookings" in text
+
+
 def test_parse_objects_keys_and_bodies_skip_owner_and_comments():
     objects = snap.parse_objects(BEFORE)
     assert set(objects) == {("TYPE", "public", "booking_status"), ("TABLE", "public", "bookings"),
