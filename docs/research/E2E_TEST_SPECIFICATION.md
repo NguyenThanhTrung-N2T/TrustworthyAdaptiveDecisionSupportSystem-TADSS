@@ -1,11 +1,11 @@
-# ĐẶC TẢ TỪNG BƯỚC CÁC KỊCH BẢN KIỂM THỬ ĐẦU–CUỐI (E2E-01…E2E-14)
+# ĐẶC TẢ TỪNG BƯỚC CÁC KỊCH BẢN KIỂM THỬ ĐẦU–CUỐI (E2E-01…E2E-25)
 
 | | |
 | :--- | :--- |
 | **Trạng thái** | Bản đặc tả cho Phase 6–8, **chưa hiện thực**; SV2 review. Bản đầu do SV1 viết ngày 12/10/2026 theo yêu cầu người dùng (task T5.27, gói 5.7), bàn lại với SV2 sau Phase 5 |
 | **Sở hữu** | Đặc tả **từng bước** của mỗi kịch bản E2E: điều kiện trước, thao tác, quan sát kỳ vọng ở giao diện, API, DB và TADSS, minh chứng, tiêu chí đạt |
 | **Không sở hữu** | Mã kịch bản, tiêu chí tóm tắt và KPI: [`EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md`](EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md) Mục 4.8 và Mục 5 (khi khác nhau, methodology đúng). Hợp đồng BE ↔ FE (route, DTO, mã lỗi, sự kiện SignalR, câu hỏi mở Q1–Q11): [`DEPOSIT_APPROVAL_API.md`](../../../SmashCourt-BE/docs/api/DEPOSIT_APPROVAL_API.md). Hợp đồng BE ↔ TADSS: [`INTEGRATION_SPEC.md`](../contracts/INTEGRATION_SPEC.md). Dựng và vận hành E-STAGING: [`MASTER_EXECUTION_PLAN.md`](../planning/MASTER_EXECUTION_PLAN.md#môi-trường-tích-hợp-e-staging) |
-| **Hiện thực** | Phase 6: bản chạy trên MSW (FE-02, T6.15, SV2). Phase 7: chuyển Playwright sang E-STAGING (T7.3) và smoke các luồng của Gate M7 (T7.1). Phase 8: chạy chính thức E2E-01…E2E-14 kèm video và trace (T8.4, SV2) |
+| **Hiện thực** | **Từ 02/12/2026 (P6-69) bỏ bản chạy trên MSW**: Playwright chạy thẳng trên hệ thống thật (E-STAGING), E2E-15…E2E-25 (kịch bản nghiệp vụ, thêm 02/12) chạy cùng đợt. Kế hoạch cũ: Phase 6: bản chạy trên MSW (FE-02, T6.15, SV2). Phase 7: chuyển Playwright sang E-STAGING (T7.3) và smoke các luồng của Gate M7 (T7.1). Phase 8: chạy chính thức E2E-01…E2E-14 kèm video và trace (T8.4, SV2) |
 
 Tài liệu này không chọn selector, tên file test hay câu SQL cụ thể; các chi tiết đó chốt khi hiện thực (Mục 8). Mọi giá trị trong ví dụ là giá trị mẫu.
 
@@ -22,6 +22,8 @@ Tài liệu này không chọn selector, tên file test hay câu SQL cụ thể;
 ## 2. Môi trường
 
 ### 2.1. MSW — Phase 6 (FE-02)
+
+> **Bỏ từ 02/12/2026 (P6-69, người dùng chốt):** không dựng MSW; mọi kịch bản chạy trên E-STAGING (Mục 2.2) để kiểm cả BE, TADSS, VNPay sandbox và SignalR thật. Mục này giữ để truy vết.
 
 - FE chạy với Mock Service Worker chặn mọi request tới BE; handler trả đúng các ví dụ của `DEPOSIT_APPROVAL_API.md` (FE-03). Không có BE, TADSS, DB hay VNPay thật.
 - Mỗi kịch bản ở Mục 5 chạy với **cùng thao tác và cùng kiểm tra giao diện**. Các kiểm tra ở cột *DB*/*TADSS* được thay bằng kiểm request mà FE gửi đi (route, method, body, chỉ dùng `bookingId`, không có `decisionId`). VNPay thay bằng trang trả về giả lập; sự kiện SignalR phát giả lập (cách giả lập chốt ở T6.15).
@@ -72,6 +74,8 @@ Bí danh dưới đây dùng trong mọi kịch bản. Tài liệu không ghi m�
 | `STAFF-A1` | `STAFF` | `CN-A` | E2E-08, 09, 10, 13 |
 | `CUS-STD` | `CUSTOMER` | — | Khách hạng thấp nhất (`STANDARD` sau ánh xạ), không có booking `NO_SHOW`: các ca `APPROVED` (E2E-01, 05, 06, 09) và người đặt lại slot ở E2E-03 |
 | `CUS-EXPIRY` | `CUSTOMER` | — | Khách có ít nhất `PaymentExpiryRejectThreshold` booking `PAYMENT_EXPIRED` (nhiều hơn số booking hoàn tất) trên nhánh `tadss-dev`: ca bị từ chối (E2E-14) |
+| `CUS-SLV` | `CUSTOMER` | — | Khách hạng có giảm giá thành viên > 0 (hạng thứ hai trở lên), không có booking `NO_SHOW` hay hết hạn thanh toán: E2E-15, 22, 23 |
+| `CUS-RACE` | `CUSTOMER` | — | Khách thứ hai tranh slot với `CUS-STD`: E2E-17 |
 | `CUS-REVIEW` | `CUSTOMER` | — | Khách tạo các đơn chờ duyệt (E2E-02, 03, 04, 05, 07, 08, 10, 11, 12) theo điều kiện N ở Mục 3.3; ở E2E-05 còn đặt slot thỏa điều kiện N khi cờ tắt |
 
 Khách vãng lai không dùng trong E2E đặt online: từ Phase 6 đặt sân online bắt buộc đăng nhập `CUSTOMER` (DEPOSIT_APPROVAL_API P6-01; FE đã chỉ cho đặt khi đăng nhập từ 12/05/2026). Khách vãng lai chỉ xuất hiện ở đặt tại quầy (E2E-13). Mọi email và số điện thoại của persona là địa chỉ thử của nhóm.
@@ -81,6 +85,7 @@ Khách vãng lai không dùng trong E2E đặt online: từ Phase 6 đặt sân 
 - Hai chi nhánh dành riêng cho E2E, `CN-A` và `CN-B`, trạng thái hoạt động; mỗi chi nhánh ít nhất hai sân hoạt động cùng loại sân; có bảng giá và khung giờ phủ các giờ chạy kịch bản. Chi nhánh riêng giữ cho màn hình của Manager/Staff thử chỉ chứa dữ liệu thử (Mục 3.5) và không có người thật đăng ký chờ slot nhận thông báo.
 - Mỗi kịch bản dùng **slot riêng** (sân + ngày + giờ) để không đụng slot lock của kịch bản khác; bảng phân slot lập trước mỗi đợt chạy.
 - Ghi lại `finalTotal` (ký hiệu F) của từng slot thử theo bảng giá để tính số cọc kỳ vọng.
+- Cho E2E-15…E2E-25 (thêm 02/12): `CN-A` có một khuyến mãi phần trăm có trần `PROMO-PCT` (ví dụ 10 %, trần 50.000 VND) đang hiệu lực, ít nhất hai dịch vụ bán tại quầy, chính sách hủy đủ ba mốc (đọc `GET /api/cancel-policies` trước lượt chạy, ký hiệu H1 > H2 giờ và phần trăm P1 > P2 > P3 = 0) và bảng giá có ít nhất một ranh giới cao điểm / thấp điểm trong ngày (E2E-24). Mọi số tiền kỳ vọng tính theo quy tắc làm tròn của P6-62 (`MoneyHelper.RoundVnd`, nửa đồng làm tròn lên).
 
 ### 3.3. Hạng thành viên, mức cọc và điều kiện tạo `NEED_APPROVAL`
 
@@ -518,6 +523,253 @@ Người thua có thể bị chặn ở bước kiểm DB của BE, ở TADSS (`
 
 **Tiêu chí đạt:** 400 `BOOKING_REJECTED`; K-DEC đúng; booking `CANCELLED` không Payment; slot đặt lại được; K-SC6 đạt.
 
+---
+
+### E2E-15 — Trọn một buổi chơi có giảm giá thành viên, khuyến mãi và dịch vụ
+
+**Mục tiêu:** đi trọn vòng đời một đơn có đủ các khoản tiền; mọi số tiền ở mọi màn khớp nhau tới từng đồng và khớp sổ của BE.
+
+**Lý do thêm vào danh mục (02/12, P6-69):** E2E-01…E2E-14 dùng khách hạng thấp nhất, không khuyến mãi; chưa kịch bản nào kiểm cùng lúc giảm hạng, khuyến mãi có trần, cọc, dịch vụ và thu tại quầy.
+
+**Điều kiện trước:** `CUS-SLV` (giảm giá thành viên L %), `PROMO-PCT` hiệu lực; hai sân của `CN-A` cùng khung giờ cao điểm (tránh giảm cọc thấp điểm P6-59), giờ bắt đầu nằm trong cửa sổ check-in khi tới bước 6; `STAFF-A1` đăng nhập.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-SLV` chọn hai sân, chọn `PROMO-PCT` ở bước xác nhận | UI: tiền sân C (= `POST /api/prices/calculate`), giảm hạng, khuyến mãi (không vượt trần), tổng F; mọi số trên màn hình bằng số BE tính |
+| 2 | Gửi đặt sân | API: `POST /api/bookings/online` → `finalTotal` = F của bước 1 (không lệch 1 đ), `status = PENDING`, `depositAmount` D theo quyết định cọc |
+| 3 | Trả cọc qua VNPay sandbox | Booking `PAID_ONLINE`, hóa đơn `PARTIALLY_PAID`; trang kết quả hiện D và phần còn lại F − D |
+| 4 | `STAFF-A1` thêm hai dịch vụ (S1 × q1, S2 × q2) | Chi tiết nhân viên: phần còn lại = F + S1·q1 + S2·q2 − D; D không đổi |
+| 5 | `CUS-SLV` mở chi tiết đơn | Cùng tổng, cùng cọc, cùng phần còn lại như màn nhân viên |
+| 6 | `STAFF-A1` check-in rồi check-out | Hộp check-out hiện số cần thu = phần còn lại; sau check-out booking `COMPLETED`, hóa đơn `PAID` |
+| 7 | Kiểm DB | Tổng Payment `SUCCESS` (VNPay + tiền mặt) = tổng hóa đơn cuối; không có Refund |
+| 8 | `CUS-SLV` xem điểm thưởng | `GET /api/loyalty/me`: điểm tăng đúng quy tắc tích điểm của hạng |
+| 9 | Sau chu kỳ job outcome: K-OUT(`COMPLETED`); kiểm K-SC6 | Một dòng outcome; 0 vi phạm |
+
+**Minh chứng:** ảnh màn xác nhận (bước 1), trang kết quả (bước 3), hộp check-out (bước 6); bảng đối chiếu số tiền UI ↔ API ↔ DB.
+
+**Tiêu chí đạt:** mọi số tiền ở bước 1, 2, 3, 5, 6 khớp nhau và khớp DB tới từng đồng; booking `COMPLETED`; điểm cộng đúng; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-59, P6-62 · BE-UT-07, BE-IT-09, BE-IT-10 · FE-09 · use case: UC-BOOKING-01, UC-BOOKING-05, UC-BOOKING-06 · câu hỏi mở: không.
+
+---
+
+### E2E-16 — Hủy theo từng mốc của chính sách hoàn tiền
+
+**Mục tiêu:** số tiền hoàn khách thấy trước khi hủy, số BE ghi và số nhân viên xác nhận là một; mốc chính sách chọn đúng; tiền hoàn nhận bằng tiền mặt tại chi nhánh đặt sân.
+
+**Điều kiện trước:** `CUS-STD` có ba đơn đã trả cọc (D1, D2, D3), giờ bắt đầu lần lượt cách lúc hủy > H1 giờ, giữa H2 và H1 giờ, < H2 giờ (chưa tới giờ chơi); `STAFF-A1` đăng nhập.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-STD` mở hộp hủy của từng đơn | UI: "Bạn được hoàn" = `round(Di × Pi %)` theo mốc tương ứng; câu nhận tiền mặt tại chi nhánh đặt sân |
+| 2 | Xác nhận hủy từng đơn | API: `POST /api/me/bookings/{id}/cancel`; đơn có tiền hoàn > 0 ⇒ `CANCELLED_PENDING_REFUND`, số chờ hoàn = số ở bước 1; đơn mốc P3 = 0 ⇒ `CANCELLED`, không vào hàng chờ hoàn |
+| 3 | `STAFF-A1` mở "Chờ hoàn tiền" | Chỉ có hai đơn đầu; "Cần hoàn" = số ở bước 1 |
+| 4 | `STAFF-A1` xác nhận hoàn từng đơn | Hộp xác nhận ghi đúng số; đơn rời hàng chờ, `CANCELLED_REFUNDED`; khách thấy "Đã hoàn" đúng số |
+| 5 | Kiểm K-SC6 | 0 vi phạm; tổng Refund = tổng số ở bước 1 |
+
+**Minh chứng:** ảnh ba hộp hủy (bước 1) và hàng chờ hoàn (bước 3).
+
+**Tiêu chí đạt:** ba con số (xem trước, BE, nhân viên) bằng nhau ở mỗi đơn; đơn hoàn 0 % không vào hàng chờ; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-62 · F1, F2 (handoff FE) · BE-UT-10, BE-UT-15, BE-IT-10 · FE-09 · use case: UC-BOOKING-03 · câu hỏi mở: không.
+
+---
+
+### E2E-17 — Hai khách tranh một khung giờ
+
+**Mục tiêu:** không bao giờ có hai đơn còn hiệu lực trùng sân, trùng giờ; chỗ giữ hết hạn được nhả cho người sau; lưới giờ cập nhật realtime.
+
+**Điều kiện trước:** `CUS-STD` và `CUS-RACE` mở cùng sân, cùng ngày ở hai trình duyệt; slot X còn trống.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-STD` đặt slot X, không trả cọc | Booking `PENDING`; lưới giờ của `CUS-RACE` tự đổi X sang đang giữ (không tải lại trang) |
+| 2 | `CUS-RACE` cố đặt X (từ lưới cũ hoặc gửi thẳng API) | API: 4xx, slot đã được giữ; UI hiện câu của BE, không tạo đơn |
+| 3 | Rút hạn thanh toán đơn của `CUS-STD` (SQL Mục 3.6) và chờ job | Đơn `CANCELLED` (hết hạn thanh toán); lưới của `CUS-RACE` tự trả X về trống |
+| 4 | `CUS-RACE` đặt X | Booking mới `PENDING` |
+| 5 | Kiểm DB, K-SC6 | Tại mọi thời điểm chỉ một đơn còn hiệu lực giữ X; 0 vi phạm |
+
+**Minh chứng:** video hai trình duyệt cạnh nhau (bước 1–4).
+
+**Tiêu chí đạt:** bước 2 bị chặn; bước 4 thành công; lưới cập nhật realtime ở bước 1 và 3; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · BE-UT-08, BE-IT-20 · FE-09 · use case: UC-BOOKING-01 · câu hỏi mở: không.
+
+---
+
+### E2E-18 — Thanh toán hỏng rồi thanh toán lại
+
+**Mục tiêu:** sau một giao dịch hỏng, khách trả lại bằng link mới; hạn giữ chỗ hiện đúng theo P6-02; link cũ không tạo thêm khoản thu.
+
+**Điều kiện trước:** `CUS-STD` vừa đặt một đơn `PENDING`.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | Bấm "Thanh toán cọc ngay", ở VNPay hủy giao dịch | Trang kết quả mã 24 "Bạn đã hủy giao dịch"; đơn vẫn `PENDING` (P6-03); hạn giữ chỗ rút về `min(hạn, now + 5')`, đồng hồ hiện đúng hạn mới |
+| 2 | Bấm "Thanh toán lại" | API: `POST /api/me/bookings/{id}/retry-payment` → URL mới (`vnp_TxnRef` khác lần 1); hạn = `min(hạn tuyệt đối, max(hạn, now + 10'))` |
+| 3 | Trả thành công | Booking `PAID_ONLINE`; đúng một Payment `SUCCESS`, Payment lần 1 `FAILED` |
+| 4 | Mở lại URL VNPay lần 1 | Không tạo thêm khoản thu (link hết hạn hoặc giao dịch bị từ chối) |
+| 5 | Kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** ảnh trang kết quả bước 1 và 3; hai `vnp_TxnRef`.
+
+**Tiêu chí đạt:** hai `vnp_TxnRef` khác nhau; một khoản thu; hạn giữ chỗ đúng ở bước 1 và 2; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-02, P6-03, P6-27 · BE-UT-08, BE-UT-13, BE-IT-21, BE-IT-28 · FE-11 · use case: UC-PAYMENT-01 · câu hỏi mở: không.
+
+---
+
+### E2E-19 — Tiền về muộn sau khi đơn đã hủy và đã hoàn
+
+**Mục tiêu:** khoản tiền về sau khi đơn đã hoàn xong chỉ tạo một khoản hoàn mới; nhân viên không đưa thừa tiền.
+
+**Điều kiện trước:** `CUS-STD` có đơn đã trả cọc bằng link thứ hai, link thứ nhất chưa trả (như T1, handoff FE Mục 4.4).
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `STAFF-A1` hủy đơn, xác nhận hoàn | Đơn `CANCELLED_REFUNDED`, đã hoàn A |
+| 2 | Trả nốt link thứ nhất (IPN về sau) | P6-07: Payment `SUCCESS` + Refund mới; đơn quay lại `CANCELLED_PENDING_REFUND`; số chờ hoàn = khoản mới B (không phải A + B) |
+| 3 | `STAFF-A1` mở "Chờ hoàn tiền" | "Cần hoàn" = B, dòng "Đã hoàn trước đó" = A; hộp xác nhận ghi B |
+| 4 | Xác nhận hoàn | `CANCELLED_REFUNDED`; khách thấy tổng đã hoàn A + B |
+| 5 | Kiểm K-SC6 (gồm luật sổ cái P6-68) | 0 vi phạm; tổng Refund = tổng Payment `SUCCESS` |
+
+**Minh chứng:** ảnh hàng chờ hoàn ở bước 3.
+
+**Tiêu chí đạt:** bước 2 và 3 đúng B; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-07, P6-68 · F1 (handoff FE) · BE-UT-15, BE-IT-22, BE-IT-29 · FE-09 · use case: UC-BOOKING-04 · câu hỏi mở: không.
+
+---
+
+### E2E-20 — Khách không đến
+
+**Mục tiêu:** đơn đã cọc mà khách không check-in bị đánh `NO_SHOW`, giữ cọc, outcome báo về TADSS và lịch sử này đổi quyết định lần sau.
+
+**Điều kiện trước:** `CUS-REVIEW` còn dưới `NoShowReviewThreshold` lần không đến; một đơn `PAID_ONLINE` của khách này có giờ kết thúc đã qua (slot sớm nhất trong ngày, hoặc SQL dời giờ trên DB thử, chốt ở T7.2).
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | Chờ job không đến | Booking `NO_SHOW`; không có Refund |
+| 2 | Khách và nhân viên mở chi tiết | Cùng trạng thái "Không đến"; tiền cọc không hoàn |
+| 3 | Sau chu kỳ job outcome | K-OUT(`NO_SHOW`) |
+| 4 | Lặp tới đủ ngưỡng rồi đặt đơn mới | TADSS trả `NEED_APPROVAL` (điều kiện N2) thay vì `APPROVED` |
+| 5 | Kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** kết quả K-OUT; quyết định ở bước 4.
+
+**Tiêu chí đạt:** `NO_SHOW` đúng, cọc giữ lại, outcome ghi nhận, quyết định sau đổi theo lịch sử; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-26 · BE-UT-09, BE-IT-09 · FE-09 · câu hỏi mở: không.
+
+---
+
+### E2E-21 — Khách bị từ chối đặt online vẫn được đặt tại quầy
+
+**Mục tiêu:** bổ sung E2E-14: khách bị từ chối online thấy câu rõ ràng và vẫn được nhân viên đặt tại quầy (đơn tại quầy không qua TADSS).
+
+**Điều kiện trước:** `CUS-EXPIRY` thỏa điều kiện R; `STAFF-A1` đăng nhập.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-EXPIRY` đặt online | Như E2E-14 bước 1: 400 `BOOKING_REJECTED`, không có nút thanh toán, không tạo đơn treo |
+| 2 | `STAFF-A1` đặt tại quầy cho `CUS-EXPIRY` cùng slot | `POST /api/bookings/walk-in` thành công, booking `CONFIRMED`; K-NODEC |
+| 3 | `CUS-EXPIRY` mở Lịch sử | Thấy đơn tại quầy |
+| 4 | Kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** ảnh bước 1 và 3.
+
+**Tiêu chí đạt:** bước 1 bị từ chối với câu rõ ràng; bước 2 thành công; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · E2E-13, E2E-14 · BE-IT-16, BE-IT-17 · FE-09 · use case: UC-BOOKING-02 · câu hỏi mở: không.
+
+---
+
+### E2E-22 — Đặt tại quầy cho khách thành viên, có khuyến mãi, trả sau
+
+**Mục tiêu:** giá tại quầy (giảm hạng + khuyến mãi) khớp BE; thu đủ khi check-out; khách thấy đơn của mình.
+
+**Điều kiện trước:** `CUS-SLV`, `PROMO-PCT`; `STAFF-A1` ở màn đặt tại quầy.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `STAFF-A1` chọn khách `CUS-SLV`, chọn sân, chọn `PROMO-PCT`, trả sau | UI: giảm hạng, khuyến mãi, tổng như cách tính ở E2E-15 bước 1 |
+| 2 | Tạo đơn | `POST /api/bookings/walk-in` → `finalTotal` = tổng ở bước 1; `CONFIRMED`, hóa đơn chưa thu |
+| 3 | Check-in, check-out | Số cần thu = `finalTotal`; hóa đơn `PAID`, booking `COMPLETED` |
+| 4 | `CUS-SLV` mở Lịch sử | Thấy đơn, cùng tổng tiền |
+| 5 | Kiểm K-NODEC, K-SC6 | Không có quyết định TADSS; 0 vi phạm |
+
+**Minh chứng:** ảnh màn đặt tại quầy (bước 1) và hộp check-out (bước 3).
+
+**Tiêu chí đạt:** tổng ở UI = BE = số thu; khách thấy đơn; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-62 · E2E-13 · BE-IT-10, BE-IT-16 · FE-09 · use case: UC-BOOKING-02 · câu hỏi mở: không.
+
+---
+
+### E2E-23 — Mức cọc lẻ do Quản lý duyệt, trả rồi hủy
+
+**Mục tiêu:** mức cọc có phần lẻ (ví dụ 7,15 %) hiện và làm tròn giống nhau ở mọi màn và ở tiền hoàn.
+
+**Điều kiện trước:** một đơn chờ duyệt của `CUS-SLV` (điều kiện N1 hoặc N3), F đã biết.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `MGR-A1` duyệt 7,15 % | Hộp duyệt hiện cọc `round(F × 0.0715)`; API gửi `depositRate = 0.0715` |
+| 2 | `CUS-SLV` mở trang kết quả và chi tiết | "Tiền cọc (7.15%)", cùng số tiền; không hiện "7%" |
+| 3 | Trả cọc, rồi hủy ở một mốc hoàn P > 0 | "Bạn được hoàn" = `round(D × P %)` |
+| 4 | `STAFF-A1` mở "Chờ hoàn tiền" | "Cần hoàn" = số ở bước 3; nhãn cọc "7.15%" ở chi tiết nhân viên |
+| 5 | Kiểm K-OVR(1), K-SC6 | Override `deposit_rate = 0.0715`; 0 vi phạm |
+
+**Minh chứng:** ảnh hộp duyệt, trang kết quả, hộp hủy, hàng chờ hoàn.
+
+**Tiêu chí đạt:** một số cọc và một số hoàn duy nhất ở mọi màn và DB; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-62 · T14 (handoff FE Mục 4.4) · BE-UT-10, BE-IT-06, BE-IT-07 · FE-05, FE-09 · use case: UC-BOOKING-03 · câu hỏi mở: không.
+
+---
+
+### E2E-24 — Giờ biên khi đặt sân
+
+**Mục tiêu:** giá chia đúng theo khung giờ; các ca giờ không hợp lệ bị chặn với câu của BE; "ngày mai" tính theo giờ VN.
+
+**Điều kiện trước:** bảng giá `CN-A` có ranh giới thấp điểm / cao điểm trong ngày; `CUS-STD` đăng nhập.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | Chọn lượt vắt qua ranh giới thấp điểm / cao điểm | Tiền sân = tổng từng phần theo giá từng khung (`POST /api/prices/calculate`), FE hiện đúng số BE |
+| 2 | Slot điều kiện N1 hoặc N3, bắt đầu quá gần để kịp duyệt (Mục 2.3) | `APPROVED` cọc 100 % (`APPROVAL_WINDOW_UNAVAILABLE`), không vào hàng chờ; cùng loại slot đủ xa ⇒ `NEED_APPROVAL` |
+| 3 | Gửi thẳng API lượt 20 phút và lượt 12 giờ 30 phút | 400 theo P6-61 (bước 30 phút, tối đa 12 giờ) |
+| 4 | Lúc 23:50 giờ VN, trình duyệt ở múi giờ khác (ví dụ UTC−5), chọn "ngày mai" | Ngày gửi lên là ngày mai theo giờ VN (P6-22, T-7, T-8) |
+| 5 | Kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** ảnh bước 1, 2, 4; phản hồi API bước 3.
+
+**Tiêu chí đạt:** bước 1 đúng giá; bước 2 đúng nhánh; bước 3 bị chặn; bước 4 đúng ngày; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-22, P6-61 · BE-UT-12, BE-IT-02, BE-IT-12 · FE-12 · câu hỏi mở: không.
+
+---
+
+### E2E-25 — Một ca làm của chi nhánh
+
+**Mục tiêu:** sau một chuỗi thao tác trộn trong một ca, bảng tóm tắt của nhân viên và badge chờ duyệt của Quản lý khớp đúng dữ liệu.
+
+**Điều kiện trước:** ghi lại `GET /api/bookings/dashboard-summary?branchId=CN-A` lúc bắt đầu (S0); `STAFF-A1`, `MGR-A1` đăng nhập.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | Trong một phiên: 2 đơn online `APPROVED` đã trả, 1 đơn chờ duyệt, 1 đơn tại quầy, 1 đơn khách hủy có hoàn, 1 đơn hoàn tất qua check-out | Mỗi thao tác thành công như các kịch bản tương ứng |
+| 2 | `STAFF-A1` xem bảng tóm tắt và các tab lọc | Số đơn theo trạng thái = S0 + các đơn vừa tạo; số "Chờ hoàn tiền" đúng |
+| 3 | `MGR-A1` xem menu | Badge "Duyệt cọc" = số đơn đang chờ duyệt (F10), tự giảm sau khi duyệt |
+| 4 | So doanh thu trên bảng với tổng Payment `SUCCESS` trừ Refund trong ngày | Bằng nhau |
+| 5 | Kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** ảnh bảng tóm tắt trước (S0) và sau; ảnh badge.
+
+**Tiêu chí đạt:** mọi số đếm, badge và doanh thu khớp DB; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · F10 (handoff FE) · BE-IT-20 · FE-08, FE-10 · câu hỏi mở: không.
+
 ## 6. Ma trận truy vết
 
 Endpoint TADSS là endpoint BE gọi (FE không bao giờ gọi TADSS). Use case theo `docs/use-cases/` của repo SmashCourt-BE.
@@ -538,6 +790,17 @@ Endpoint TADSS là endpoint BE gọi (FE không bao giờ gọi TADSS). Use case
 | E2E-12 | `POST /api/bookings/{bookingId}/approve` (hai tab) | `BookingApprovalResolved`, `PendingApprovalQueueChanged` (một lần) | `.../override` (đúng một lần) | BE-IT-13 | FE-05, FE-06 | — |
 | E2E-14 | `POST /api/bookings/online` (nhánh c: bị từ chối); `GET /api/bookings/pending-approval` | không có `BookingPendingApproval` | `POST /api/v2/decisions` (`REJECTED`); `.../outcome` | BE-IT-02, BE-IT-09 | FE-04 | UC-BOOKING-01 |
 | E2E-13 | `POST /api/bookings/walk-in`; `POST /api/bookings/{bookingId}/approve` | `BookingCreated` | không gọi | BE-UT-05, BE-UT-07, BE-IT-16 | FE-09 | UC-BOOKING-02 |
+| E2E-15 | `POST /api/prices/calculate`; `GET /api/promotions/applicable`; `POST /api/bookings/online`; VNPay; `POST /api/bookings/{id}/services`, `/check-in`, `/checkout`; `GET /api/loyalty/me` | `PaymentSuccess`, `BookingCheckedIn`, `BookingCheckedOut` | `POST /api/v2/decisions`; `.../outcome` | BE-UT-07, BE-IT-09, BE-IT-10 | FE-09 | UC-BOOKING-01, UC-BOOKING-05, UC-BOOKING-06 |
+| E2E-16 | `GET /api/cancel-policies`; `POST /api/me/bookings/{id}/cancel`; `POST /api/bookings/{id}/confirm-refund` | `BookingCancelled` | `.../outcome` | BE-UT-10, BE-UT-15, BE-IT-10 | FE-09 | UC-BOOKING-03 |
+| E2E-17 | `POST /api/bookings/online` (hai khách); `GET /api/branches/{branchId}/courts/{courtId}/time-grid` | `BookingCreated`, `BookingExpired` | `POST /api/v2/decisions` | BE-UT-08, BE-IT-20 | FE-09 | UC-BOOKING-01 |
+| E2E-18 | VNPay (hủy giao dịch rồi trả); `POST /api/me/bookings/{id}/retry-payment` | `PaymentSuccess` | — | BE-UT-08, BE-UT-13, BE-IT-21, BE-IT-28 | FE-11 | UC-PAYMENT-01 |
+| E2E-19 | `POST /api/bookings/{id}/cancel`, `/confirm-refund`; VNPay IPN về muộn | `BookingCancelled` | — | BE-UT-15, BE-IT-22, BE-IT-29 | FE-09 | UC-BOOKING-04 |
+| E2E-20 | Job không đến; `GET /api/me/bookings/{id}`; `POST /api/bookings/online` (lần sau) | — | `.../outcome` (`NO_SHOW`); `POST /api/v2/decisions` | BE-UT-09, BE-IT-09 | FE-09 | — |
+| E2E-21 | `POST /api/bookings/online` (bị từ chối); `POST /api/bookings/walk-in` | `BookingCreated` | `POST /api/v2/decisions` (`REJECTED`); không gọi cho đơn tại quầy | BE-IT-16, BE-IT-17 | FE-09 | UC-BOOKING-01, UC-BOOKING-02 |
+| E2E-22 | `POST /api/bookings/walk-in`; `/check-in`, `/checkout` | `BookingCheckedIn`, `BookingCheckedOut` | không gọi | BE-IT-10, BE-IT-16 | FE-09 | UC-BOOKING-02, UC-BOOKING-05, UC-BOOKING-06 |
+| E2E-23 | `POST /api/bookings/{bookingId}/approve` (0.0715); VNPay; `POST /api/me/bookings/{id}/cancel`; `/confirm-refund` | `BookingApprovalResolved`, `PaymentSuccess` | `.../override` | BE-UT-10, BE-IT-06, BE-IT-07 | FE-05, FE-09 | UC-BOOKING-03 |
+| E2E-24 | `POST /api/prices/calculate`; `POST /api/bookings/online` (giờ biên, mốc lẻ, quá 12 giờ) | — | `POST /api/v2/decisions` | BE-UT-12, BE-IT-02, BE-IT-12 | FE-12 | UC-BOOKING-01 |
+| E2E-25 | `GET /api/bookings/dashboard-summary`; `GET /api/bookings`; `GET /api/bookings/pending-approval` | mọi sự kiện booking của chi nhánh | — | BE-IT-20 | FE-08, FE-10 | — |
 
 KPI: mọi dòng liên quan SC6; E2E-05 thêm SC5 (minh họa, số đo ở FI-13). Bảng truy vết E2E ↔ endpoint ↔ sự kiện ở phía hợp đồng BE ↔ FE: DEPOSIT_APPROVAL_API Mục 8.
 

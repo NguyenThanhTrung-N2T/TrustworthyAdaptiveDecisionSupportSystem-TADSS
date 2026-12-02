@@ -158,7 +158,7 @@ gantt
 | **W11** (16–22/11) | Job hết hạn duyệt (hủy đơn, giải phóng sân, không tự duyệt); job báo outcome về TADSS; thu phần còn lại khi checkout; sự kiện SignalR | Build dashboard Manager (hàng chờ theo chi nhánh, duyệt với mức cọc, từ chối, xung đột) + realtime |
 | **W12** (23–29/11) | Test BE (unit + integration Testcontainers) theo danh mục; script k6 E2E cùng SV2; sửa lỗi | Playwright trên mock; hoàn thiện UI; sửa lỗi |
 
-- **Gate M6 — BE & FE Complete:** toàn bộ test case BE trong danh mục đạt; FE build + lint + Playwright (trên mock) đạt; không còn task tính năng mở.
+- **Gate M6 — BE & FE Complete:** toàn bộ test case BE trong danh mục đạt; FE `tsc` + lint + unit test + build đạt; không còn task tính năng mở. *(02/12/2026, P6-69: bỏ MSW và điều kiện "Playwright trên mock"; Playwright E2E-01…E2E-25 chạy trên E-STAGING ở Phase 7, T7.3.)*
 
 ### ⏳ Phase 7 — Integrate (W13, 30/11 – 06/12)
 
@@ -222,7 +222,7 @@ BE nhận URL trả về và IPN của VNPay từ `VnPay__CallbackUrl` và `VnPa
 | :--- | :--- | :--- | :--- |
 | Phase 6 (W09–W12) | Playwright chạy **chỉ trên mock API**; chưa chạm E-STAGING | Mock | SV2 |
 | W13, Gate M7 | Dựng E-STAGING, VNPay sandbox, tài khoản thử (T7.2); chuyển Playwright từ mock sang môi trường tích hợp (T7.3); **smoke E2E** các luồng của Gate M7 (T7.1) | E-STAGING | SV1 dựng; cả hai chạy smoke |
-| W14–W15 | LT-04 (k6, 20 VU tạo booking qua BE, 10 phút; T8.3) và E2E-01…E2E-14 (Playwright, video + trace; T8.4) | E-STAGING | SV2 |
+| W14–W15 | LT-04 (k6, 20 VU tạo booking qua BE, 10 phút; T8.3) và E2E-01…E2E-25 (Playwright, video + trace; T8.4) | E-STAGING | SV2 |
 | W14–W15 | FI-11…FI-14 ở mức E2E (dừng TADSS, chậm quá `TimeoutMs`, tắt flag, đứt mạng BE ↔ TADSS), kèm bộ truy vấn bất biến booking (SC6) sau mỗi kịch bản (T8.2) | E-STAGING (Toxiproxy cho FI-12, FI-14: chỗ đặt proxy chốt khi dựng) | SV1 |
 
 Phân vai theo cột "Owner" của [`BACKLOG_SPRINTS.md`](BACKLOG_SPRINTS.md); chỉ lượt chạy bản đầy đủ của chế độ đánh giá (T8.1) và replay RP/PT (T8.5) vẫn nằm ở E-EVAL, không chạy trên E-STAGING.
@@ -267,7 +267,7 @@ Xuất CSV SmashCourt (215 booking ẩn danh, bước U-3 của gói 5.6, hướ
 | Kiểm thử bảo mật (SEC-1…7) | Kiểm tra chỉ SmashCourt gọi được TADSS và TADSS không bị lạm dụng: thiếu/sai API key → 401; vượt giới hạn tốc độ → 429; request quá lớn → 413; log không chứa khóa, mật khẩu. | xUnit, k6 |
 | Feature Flag & toàn vẹn đơn đặt sân (FI-11…14) | Tắt cờ `EnableTadssDecision` khi đang có người đặt sân: cờ hiệu lực < 2 giây không cần khởi động lại, mọi đơn cọc 100% (SC5); sau mỗi kịch bản sự cố, chạy bộ truy vấn bất biến trên DB SmashCourt: 0 booking hỏng (SC6). | xUnit, SQL |
 | Kiểm thử SmashCourt-BE và FE (BE-UT, BE-IT, FE) | Kiểm tra phần SmashCourt gọi TADSS: BE ánh xạ booking thành request v2, `TadssClient` (header, timeout, chuyển lỗi), luồng cọc `APPROVED` / `NEED_APPROVAL` / `REJECTED` / cọc 100% khi có sự cố, ba endpoint duyệt theo `bookingId` (phân quyền chi nhánh, kiểm body, mã lỗi, TADSS lỗi khi duyệt → 503 không có đường lùi 100%, bấm lần hai → 409), job hết hạn duyệt (không tự duyệt) và job outcome (đúng một lần), sự kiện SignalR — chạy trên PostgreSQL thật với TADSS giả lập; FE: `tsc`/lint/build và luồng giao diện trên mock MSW theo hợp đồng BE ↔ FE. Đạt khi 100% test case đạt (SC8). | xUnit, Testcontainers, WireMock.Net, Playwright, MSW |
-| Kiểm thử đầu–cuối trên giao diện (E2E, LT-04) | Tự động thao tác trên trình duyệt qua FE → BE → TADSS (E2E-01…E2E-14): khách đặt sân → thấy mức cọc → thanh toán VNPay (sandbox) → Manager duyệt / từ chối / để hết hạn; tắt cờ, TADSS dừng khi đặt sân và khi duyệt; hai Manager cùng duyệt, bấm duyệt lần hai, phạm vi chi nhánh, hàng chờ realtime, đặt tại quầy không qua TADSS. Đạt khi mọi kịch bản đạt, 0 vi phạm bất biến booking sau mỗi kịch bản (SC6) và p95 tạo booking < 1000 ms (SC1). | Playwright, k6 |
+| Kiểm thử đầu–cuối trên giao diện (E2E, LT-04) | Tự động thao tác trên trình duyệt qua FE → BE → TADSS (E2E-01…E2E-25): khách đặt sân → thấy mức cọc → thanh toán VNPay (sandbox) → Manager duyệt / từ chối / để hết hạn; tắt cờ, TADSS dừng khi đặt sân và khi duyệt; hai Manager cùng duyệt, bấm duyệt lần hai, phạm vi chi nhánh, hàng chờ realtime, đặt tại quầy không qua TADSS. Đạt khi mọi kịch bản đạt, 0 vi phạm bất biến booking sau mỗi kịch bản (SC6) và p95 tạo booking < 1000 ms (SC1). | Playwright, k6 |
 | Đánh giá trên dữ liệu đặt sân SmashCourt (RP-01…02) | Import 215 booking của SmashCourt (ẩn danh, phát sinh khi phát triển và demo Đồ án 1), gửi lần lượt vào TADSS và so sánh với chính sách cũ (cọc 100% cho mọi đơn): tỷ lệ duyệt ngay / cần Manager xem xét, mức cọc trung bình theo hạng khách và khung giờ; kết quả là bảng so sánh hai chính sách. | Script Python |
 | Đánh giá độc lập nghiệp vụ (PT-01…02) | Import ≥ 10.000 đơn đặt phòng khách sạn từ dataset công khai Hotel Booking Demand; script chuyển từng đơn sang request v2 (khách sạn → chi nhánh, ngày nhận – trả phòng → khung thời gian, giá × số đêm → tổng tiền) rồi gửi vào. Đạt khi 0 lỗi contract và 0 thay đổi mã runtime/SDK (SC7). | Script Python |
 | Kiểm tra tài liệu (DOC-1…4) | Mọi tài liệu có đúng một dòng kiểm kê (hiện hành / lịch sử); tài liệu hiện hành không mô tả như hiện tại những thứ đã gỡ; mọi link nội bộ và anchor trong markdown trỏ đúng; bảng cấu hình khớp mã. Đạt khi cả bốn mã đạt. | Python (`tools/docs/check_docs.py`), xUnit |
