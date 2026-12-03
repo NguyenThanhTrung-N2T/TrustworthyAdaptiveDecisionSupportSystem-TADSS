@@ -31,6 +31,8 @@ Tài liệu này không chọn selector, tên file test hay câu SQL cụ thể;
 
 ### 2.2. E-STAGING — W13–W15
 
+> **Từ 03/12/2026 (P6-70):** đợt Playwright chạy trên **FE production Vercel + bản deploy trên máy nhóm + DB PostgreSQL của bản deploy** (chép từ `tadss-dev`), không dựng compose ba repo và không dùng Neon; thanh toán bằng IPN giả có chữ ký đúng khóa sandbox; email chỉ ghi nhận qua log BE. Các điều dưới đây vẫn áp dụng trừ chỗ trái với P6-70. Cách chạy: [plan F17](../../spec/PHASE6_PLAN_6B-F17_PLAYWRIGHT_E2E.md).
+
 Theo [Môi trường tích hợp E-STAGING](../planning/MASTER_EXECUTION_PLAN.md#môi-trường-tích-hợp-e-staging):
 
 - Ba repo chạy bằng Docker Compose trên máy nhóm, chung mạng `smashcourt-network`; TADSS chỉ bật `tadss-runtime` và `grafana` (`docker compose up -d --build tadss-runtime grafana` trong `TADSS-Runtime/`), không bật ngrok của TADSS và không bật stack đánh giá.
@@ -69,7 +71,7 @@ Bí danh dưới đây dùng trong mọi kịch bản. Tài liệu không ghi m�
 | :--- | :--- | :--- | :--- |
 | `OWNER-1` | `OWNER` | Mọi chi nhánh | E2E-08 |
 | `MGR-A1` | `BRANCH_MANAGER` | `CN-A` | E2E-02, 03, 04, 05, 07, 08, 10, 11, 12, 13 |
-| `MGR-A2` | `BRANCH_MANAGER` | `CN-A` (Manager thứ hai) | E2E-07, 10 |
+| `MGR-A2` | `BRANCH_MANAGER` | `CN-A` (Manager thứ hai) | E2E-07, 10. **Không dựng được (03/12, P6-70):** BE chỉ cho mỗi chi nhánh một Quản lý (`BranchManagerService` gỡ người cũ khi gán người mới) ⇒ đợt Playwright dùng `OWNER-1` làm người duyệt thứ hai |
 | `MGR-B1` | `BRANCH_MANAGER` | `CN-B` (Manager chi nhánh khác) | E2E-08 |
 | `STAFF-A1` | `STAFF` | `CN-A` | E2E-08, 09, 10, 13 |
 | `CUS-STD` | `CUSTOMER` | — | Khách hạng thấp nhất (`STANDARD` sau ánh xạ), không có booking `NO_SHOW`: các ca `APPROVED` (E2E-01, 05, 06, 09) và người đặt lại slot ở E2E-03 |

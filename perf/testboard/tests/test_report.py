@@ -61,7 +61,10 @@ def test_question_answer_counts_tested_and_untested_and_speaks_numbers(entries):
 def test_question_with_nothing_run_says_not_checked(entries):
     question = next(q for q in report.QUESTIONS if "FE" in q.groups)
     merged = {item.entry.code: item for item in report.board.merge(entries, {})}
-    assert report.answer(question, merged, {}) == (report.UNTESTED, "Chưa kiểm (26 phép kiểm chưa chạy).")
+    # Đếm từ catalog thật (không ghi cứng): thêm / bỏ kịch bản FE, E2E thì con số đổi theo.
+    expected = sum(1 for item in merged.values() if item.entry.group in question.groups or item.entry.code in question.codes)
+    assert expected > 0
+    assert report.answer(question, merged, {}) == (report.UNTESTED, f"Chưa kiểm ({expected} phép kiểm chưa chạy).")
 
 
 def test_kpi_alone_can_answer_a_question(entries):
