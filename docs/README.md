@@ -68,7 +68,6 @@ Cột *File* ghi đường dẫn tính từ gốc repo. Bảng này do `tools/do
 | `docs/report/SEQUENCE_DIAGRAMS.md` | hiện hành | Sơ đồ tuần tự cho báo cáo: đặt sân có cọc, duyệt/từ chối, xử lý quyết định bên trong TADSS, job hết hạn và báo outcome |
 | `docs/report/ACTIVITY_AND_STATE_DIAGRAMS.md` | hiện hành | Sơ đồ hoạt động (quy trình đặt cọc, duyệt cọc, pipeline quyết định) và sơ đồ trạng thái (booking, quyết định) cho báo cáo |
 | `docs/report/PERFORMANCE_REPORT.md` | hiện hành | Chương đánh giá hiệu năng SmashCourt + TADSS (Epic 6C, task 2.29): SLO, môi trường, mô hình tải, kết quả SP-01…10, nút cổ chai, trước / sau, đánh đổi, hạn chế; bằng chứng ở `perf/evidence/` |
-| `docs/report/PROGRESS_REPORT_2026-12-03.md` | hiện hành | Báo cáo tiến độ Đồ án 2 tính tới 03/12/2026 (tuần 13/16): Gate, kết quả, quyết định điều chỉnh, việc còn lại, rủi ro; chỉ tóm tắt và dẫn link, tài liệu sở hữu thắng |
 | `docs/research/EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md` | hiện hành | Danh mục kiểm thử, KPI SC1–SC8, quy tắc DOC-1…DOC-4 |
 | `docs/research/E2E_TEST_SPECIFICATION.md` | hiện hành | Đặc tả từng bước các kịch bản E2E-01…E2E-14 (T5.27): dữ liệu thử, bước, quan sát kỳ vọng, minh chứng, truy vết |
 | `docs/research/DATASET_SCHEMA_SPECIFICATION.md` | hiện hành | Cấu trúc dataset và Evidence Pack |
