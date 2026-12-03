@@ -2,7 +2,7 @@
 
 | | |
 | :--- | :--- |
-| **Trạng thái** | Plan viết 03/12/2026. **T1, T2, T3, T3b xong 03/12** (khung, dữ liệu, helper, báo cáo E2E có ảnh; kết quả ở Mục 7); còn T4…T9 |
+| **Trạng thái** | Plan viết 03/12/2026. **T1, T2, T3, T3b, T4 xong 03/12** (khung, dữ liệu, helper, báo cáo E2E có ảnh, nhóm A đạt 11/11; kết quả ở Mục 7); còn T5…T9 |
 | **Quyết định** | [PHASE6_DESIGN_SPEC.md](PHASE6_DESIGN_SPEC.md) dòng **P6-70** (môi trường, IPN giả, giới hạn tốc độ, dữ liệu, thứ tự chạy); **P6-72** (rà kịch bản theo mã thật 03/12: khách mới mỗi lượt, dọn bằng hủy, ngày chơi, outcome kiểm dồn); **P6-73** (file kết quả HTML có ảnh từng bước cho E2E, file kết quả từng lượt đo hiệu năng, bản tổng có link sang); P6-69 (bỏ MSW, thêm E2E-15…E2E-25) |
 | **Kịch bản** | [E2E_TEST_SPECIFICATION.md](../docs/research/E2E_TEST_SPECIFICATION.md) Mục 5 (từng bước), Mục 3 (dữ liệu), Mục 3.6 (chuẩn bị, K-SC6); danh mục và tiêu chí tóm tắt ở methodology Mục 4.8 |
 | **Việc của handoff FE** | F17 ([PHASE6_FE_HANDOFF.md](PHASE6_FE_HANDOFF.md) Mục 4.1) |
@@ -101,7 +101,7 @@ Sau mỗi nhóm: K-SC6 cho khoảng `[t_start; t_end]` của nhóm, kết quả 
 - [x] **T2** Dữ liệu: `seed.ts` / `cleanup.ts` theo Mục 2, chạy hai lần liền không lỗi; kiểm bằng SQL đủ tài khoản, hạng, lịch sử, chi nhánh thử, khuyến mãi.
 - [x] **T3** Helper: `auth.setup.ts` (không chạm 429), `nav.ts`, `vnpay.ts` (một IPN giả đưa đơn thử sang `PAID_ONLINE`), `db.ts`, `api.ts`, `toasts.ts`, `sc6.ts`.
 - [x] **T3b** Báo cáo E2E (P6-73): `step.ts` + `reporters/html-report.ts`; chạy test trang chủ của T1 có cố ý một bước hỏng ⇒ file mở được, đủ ảnh từng bước, ca hỏng có lỗi + ảnh lúc hỏng, chỉ còn 5 bản cũ; `board.py playwright` ghi đường dẫn báo cáo, bản tổng có link.
-- [ ] **T4** Nhóm A (Gate M7) đạt, K-SC6 `PASS`.
+- [x] **T4** Nhóm A (Gate M7) đạt, K-SC6 `PASS`.
 - [ ] **T5** Nhóm B đạt.
 - [ ] **T6** Nhóm C đạt.
 - [ ] **T7** Nhóm D đạt; cờ và TADSS về trạng thái thường.
@@ -131,4 +131,11 @@ Sau mỗi nhóm: K-SC6 cho khoảng `[t_start; t_end]` của nhóm, kết quả 
   - Phản hồi IPN của BE là JSON camelCase (`rspCode`, `message`).
   - Playwright gắn ảnh `attach` vào bước con `test.attach` ⇒ reporter gom ảnh từ bước con.
   - Trong lúc chạy, khách thật thấy hai chi nhánh "SmashCourt E2E A / B" ở bước chọn chi nhánh (đã ghi ở rủi ro Mục 6; dọn xong thì ẩn).
+
+### T4 — nhóm A (03/12/2026 tối) ✅
+
+- **Mã:** `e2e/specs/smoke.spec.ts` (E2E-01 + V1–V3, E2E-02, E2E-03, E2E-04, E2E-14, K-OUT, K-SC6), helper mới `helpers/booking-ui.ts` (đặt sân bốn bước bằng kéo chuột trên lưới giờ, chặn trang VNPay thật), `helpers/slots.ts` (giờ VN, giờ cao điểm TADSS, tỷ lệ cọc kỳ vọng, làm tròn VND, đọc ngày giờ `dd/MM/yyyy` của BE), `helpers/group.ts` (mốc K-SC6 và outcome kỳ vọng lưu ra file vì worker khởi động lại sau test hỏng).
+- **Kết quả:** lượt 6 đạt 11/11 (dựng dữ liệu, đăng nhập, 8 kịch bản, dọn), 10,2 phút; K-SC6 `PASS` (9 đơn, 9 quyết định, 0 vi phạm; `orphanCheckError` vì schema `tadss` ở database khác, đúng như dự kiến); K-OUT đạt. E2E-04 chạy kiểu rút hạn duyệt bằng SQL (buổi tối không còn slot hôm nay cách hạn duyệt 3–10 phút), ban ngày tự chuyển sang hết hạn thật; ép SQL bằng `E2E_APPROVAL_EXPIRY=sql`.
+- **Lỗi thật phát hiện:** E2E-03 lượt 1 — lệnh từ chối đầu tiên sau khi CD triển khai lại TADSS mất 940 ms (đường override chưa được làm nóng), BE hết 800 ms nên trả 503 dù TADSS đã ghi ⇒ **P6-74** (BE `TadssConfig:OverrideTimeoutMs` 3000 ms; chưa deploy).
+- **Bài học viết test:** đổi ngày ở bước 3 thì FE tải lại lưới giờ từng sân (khoảng 0,5 s mỗi sân qua ngrok); kéo ngay sau đó thì lưới vẽ lại và bỏ lựa chọn ⇒ helper chờ response `time-grid` của ngày mới và kéo lại nếu thanh "Tạm tính" chưa hiện; chờ tổng tiền khác 0 trước khi sang bước xác nhận. Màn đặt sân viết "đ", màn kết quả viết "₫". Cọc 50 % thì tiền cọc và phần còn lại trùng số ⇒ kiểm theo nhãn dòng. Mạng chậm (tải trang Vercel 2–8 s) làm hỏng bước đăng nhập ⇒ chờ chuyển trang sau đăng nhập 60 s.
 
