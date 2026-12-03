@@ -2,8 +2,8 @@
 
 | | |
 | :--- | :--- |
-| **Trạng thái** | Plan viết 03/12/2026, **chưa code**. Bắt đầu sau khi PR FE #6 (`develop` → `master`) được merge và Vercel production đã có bản mới |
-| **Quyết định** | [PHASE6_DESIGN_SPEC.md](PHASE6_DESIGN_SPEC.md) dòng **P6-70** (môi trường, IPN giả, giới hạn tốc độ, dữ liệu, thứ tự chạy); **P6-72** (rà kịch bản theo mã thật 03/12: khách mới mỗi lượt, dọn bằng hủy, ngày chơi, outcome kiểm dồn); P6-69 (bỏ MSW, thêm E2E-15…E2E-25) |
+| **Trạng thái** | Plan viết 03/12/2026. **T1, T2, T3, T3b xong 03/12** (khung, dữ liệu, helper, báo cáo E2E có ảnh; kết quả ở Mục 7); còn T4…T9 |
+| **Quyết định** | [PHASE6_DESIGN_SPEC.md](PHASE6_DESIGN_SPEC.md) dòng **P6-70** (môi trường, IPN giả, giới hạn tốc độ, dữ liệu, thứ tự chạy); **P6-72** (rà kịch bản theo mã thật 03/12: khách mới mỗi lượt, dọn bằng hủy, ngày chơi, outcome kiểm dồn); **P6-73** (file kết quả HTML có ảnh từng bước cho E2E, file kết quả từng lượt đo hiệu năng, bản tổng có link sang); P6-69 (bỏ MSW, thêm E2E-15…E2E-25) |
 | **Kịch bản** | [E2E_TEST_SPECIFICATION.md](../docs/research/E2E_TEST_SPECIFICATION.md) Mục 5 (từng bước), Mục 3 (dữ liệu), Mục 3.6 (chuẩn bị, K-SC6); danh mục và tiêu chí tóm tắt ở methodology Mục 4.8 |
 | **Việc của handoff FE** | F17 ([PHASE6_FE_HANDOFF.md](PHASE6_FE_HANDOFF.md) Mục 4.1) |
 
@@ -29,12 +29,12 @@ Giới hạn tốc độ của BE giữ nguyên (`appsettings.json` `RateLimitin
 
 Theo bí danh của đặc tả E2E Mục 3.1, có hai chỗ lệch do ràng buộc của BE:
 
-- **Chi nhánh thử riêng `CN-A`, `CN-B`** (tên "SmashCourt E2E A / B"): mỗi chi nhánh chỉ có một Quản lý (`BranchManagerService`: gán người mới thì gỡ người cũ), nên không gán Quản lý thử vào chi nhánh thật. Mỗi chi nhánh thử có ít nhất 5 sân thường + 2 sân VIP (giá VIP tối đa 350.000 đ/giờ ⇒ N1 = 2 sân VIP × 3 giờ cao điểm ≥ 2.000.000 đ), giờ mở cửa rộng (ví dụ 05:00 – 23:30) để chạy được buổi tối, bảng giá có ranh giới thấp điểm / cao điểm (E2E-24), hai dịch vụ bán tại quầy, `PROMO-PCT` (10 %, trần 50.000 đ). Chính sách hủy dùng chung của hệ thống: trước 24 giờ hoàn 100 %, trước 2 giờ hoàn 50 %, dưới 2 giờ 0 %. Sau đợt: chi nhánh `INACTIVE` để khách thật không thấy.
+- **Chi nhánh thử riêng `CN-A`, `CN-B`** (tên "SmashCourt E2E A / B"): mỗi chi nhánh chỉ có một Quản lý (`BranchManagerService`: gán người mới thì gỡ người cũ), nên không gán Quản lý thử vào chi nhánh thật. Mỗi chi nhánh thử có ít nhất 5 sân thường + 2 sân VIP (giá VIP tối đa 350.000 đ/giờ ⇒ N1 = 2 sân VIP × 3 giờ cao điểm ≥ 2.000.000 đ), giờ mở cửa 06:00 – 22:00 (khung giờ có giá `time_slots` của hệ thống chỉ 06:00 – 22:00; kịch bản chơi hôm nay chạy trước khoảng 21:00), bảng giá có ranh giới thấp điểm / cao điểm (E2E-24), hai dịch vụ bán tại quầy, `PROMO-PCT` (10 %, trần 50.000 đ). Chính sách hủy dùng chung của hệ thống: trước 24 giờ hoàn 100 %, trước 2 giờ hoàn 50 %, dưới 2 giờ 0 %. Sau đợt: chi nhánh `INACTIVE` để khách thật không thấy.
 - **`MGR-A2` thay bằng `OWNER-1`** ở E2E-07, E2E-10: không thể có hai Quản lý cùng chi nhánh; OWNER duyệt được mọi chi nhánh nên vẫn kiểm được hai người cùng duyệt một đơn.
 
 | Bí danh | Dựng thế nào |
 | :--- | :--- |
-| `OWNER-1`, `MGR-A1`, `MGR-B1`, `STAFF-A1` | Tạo tài khoản bằng SQL (bcrypt như BE), gán chi nhánh bằng API của OWNER |
+| `OWNER-1`, `MGR-A1`, `MGR-B1`, `STAFF-A1` | Tạo tài khoản bằng SQL (bcrypt hệ số 11 như BE), email cố định `e2e-owner@`, `e2e-mgr-a1@`… `@smashcourt.test`; gán chi nhánh bằng SQL `user_branches` (chi nhánh thử chỉ có người của bộ test; BE không cache nên thấy ngay; vẫn giữ hai index của BE: một Quản lý / chi nhánh, một chỗ làm / người) |
 | `CUS-STD`, `CUS-RACE` | Hạng thấp nhất, lịch sử sạch. Bản deploy bật giảm cọc giờ thấp điểm (P6-59) cho STANDARD/SILVER sạch lịch sử ⇒ số cọc kỳ vọng tính theo giờ của slot (đặc tả E2E Mục 3.3) |
 | `CUS-SLV` | Gán hạng thứ hai (`customer_loyalty`) |
 | `CUS-REVIEW` | 2 booking `NO_SHOW` đã kết thúc (điều kiện N2) |
@@ -56,26 +56,33 @@ Dọn sau đợt: hủy đơn còn mở, khóa tài khoản `e2e-*` (`INACTIVE`)
 
 ```
 e2e/
-  playwright.config.ts     # baseURL = E2E_BASE_URL, 1 worker, retries 0, video + trace "retain-on-failure" (lượt chính thức: "on")
+  playwright.config.ts     # baseURL = E2E_BASE_URL, 1 worker, retries 0; project seed (teardown: cleanup) → auth → e2e
+  tsconfig.json            # riêng cho e2e (tsconfig gốc của Next bỏ thư mục e2e)
   setup/
-    env.ts                 # đọc và kiểm biến môi trường bắt buộc, không in giá trị
-    seed.ts, cleanup.ts    # dựng / dọn dữ liệu Mục 2 (SQL qua `pg` + API OWNER)
-    auth.setup.ts          # project setup: đăng nhập từng vai trò, lưu .auth/<vai-trò>.json
+    env.ts                 # biến môi trường; thiếu thì đọc file bí mật của bản deploy (smashcourt-deploy.env), không in giá trị
+    seed.ts, cleanup.ts    # dựng / dọn dữ liệu Mục 2 (SQL qua `pg` trong một transaction; dọn hủy đơn bằng API OWNER)
+    seed.setup.ts, cleanup.setup.ts  # project seed / cleanup gọi hai hàm trên
+    auth.setup.ts          # project auth: đăng nhập từng vai trò qua giao diện, lưu .auth/<vai-trò>.json
   helpers/
+    actors.ts              # fixture actor(alias): context đã đăng nhập; ghi lại storageState sau test (BE xoay refresh token); video + trace giữ khi hỏng
     nav.ts                 # điều hướng phía client, fullLoad có giãn nhịp
     vnpay.ts               # ký IPN / trang quay về (HMAC-SHA512 như BE `VnPayGateway`)
     db.ts                  # rút hạn (SQL ở handoff Mục 4.4), đọc booking / payment / refund, K-DEC / K-OVR / K-OUT (database tadss)
-    api.ts                 # gọi BE 127.0.0.1:8080 bằng token của vai trò (dựng đơn nền, hủy đơn thừa)
+    api.ts                 # gọi BE 127.0.0.1:8080: apiFor(context) dùng chung refresh cookie với trình duyệt (không làm nhau đăng xuất); apiLogin chỉ ở bước dọn
     toasts.ts              # đếm toast trong vùng "Thông báo hệ thống"
+    step.ts                # bước có tên dễ hiểu + ảnh chụp sau bước (test.step + attach JPEG), dùng trong mọi kịch bản (P6-73)
     sc6.ts                 # ghi t_start / t_end, gọi `dotnet test --filter Category=Staging` trỏ DB bản deploy
+  reporters/
+    html-report.ts         # reporter P6-73: results/BAO_CAO_E2E_MOI_NHAT.html tự chứa (ảnh nhúng), bản có ngày giờ ở results/reports/ (giữ 5)
   specs/
+    home.spec.ts           # khung T1/T3: trang chủ, khách đã đăng nhập, IPN giả ⇒ PAID_ONLINE
     smoke.spec.ts          # nhóm A (Gate M7)
     approval.spec.ts       # nhóm B
     business.spec.ts       # nhóm C
     system.spec.ts         # nhóm D (đụng trạng thái chung, chạy cuối)
 ```
 
-Gói thêm (devDependencies): `@playwright/test`, `pg`, `bcryptjs`. Lệnh: `npm run test:e2e` (chạy mọi nhóm), `npm run test:e2e -- --grep @smoke`. Không thêm vào CI của FE (cần máy deploy và bí mật).
+Gói thêm (devDependencies): `@playwright/test`, `pg`, `@types/pg`, `bcryptjs`; trình duyệt `npx playwright install chromium` (một lần). Lệnh: `npm run test:e2e` (dựng dữ liệu → đăng nhập → kịch bản → dọn → báo cáo), `npm run test:e2e -- --grep @smoke`; chỉ dựng `-- --project=seed --no-deps`, chỉ dọn `-- --project=cleanup --no-deps`; `E2E_KEEP_DATA=1` giữ dữ liệu, `E2E_KEEP_ARTIFACTS=1` giữ video / trace cả khi đạt. Kết quả: `e2e/results/BAO_CAO_E2E_MOI_NHAT.html` (P6-73), reporter tự nạp `perf/board.py playwright --report` của TADSS. Không thêm vào CI của FE (cần máy deploy và bí mật).
 
 ## 4. Kịch bản theo nhóm
 
@@ -90,14 +97,16 @@ Sau mỗi nhóm: K-SC6 cho khoảng `[t_start; t_end]` của nhóm, kết quả 
 
 ## 5. Task
 
-- [ ] **T1** Khung: thêm gói, `playwright.config.ts`, `env.ts`, `npm run test:e2e`; một test mở trang chủ Vercel đạt.
-- [ ] **T2** Dữ liệu: `seed.ts` / `cleanup.ts` theo Mục 2, chạy hai lần liền không lỗi; kiểm bằng SQL đủ tài khoản, hạng, lịch sử, chi nhánh thử, khuyến mãi.
-- [ ] **T3** Helper: `auth.setup.ts` (không chạm 429), `nav.ts`, `vnpay.ts` (một IPN giả đưa đơn thử sang `PAID_ONLINE`), `db.ts`, `api.ts`, `toasts.ts`, `sc6.ts`.
+- [x] **T1** Khung: thêm gói, `playwright.config.ts`, `env.ts`, `npm run test:e2e`; một test mở trang chủ Vercel đạt.
+- [x] **T2** Dữ liệu: `seed.ts` / `cleanup.ts` theo Mục 2, chạy hai lần liền không lỗi; kiểm bằng SQL đủ tài khoản, hạng, lịch sử, chi nhánh thử, khuyến mãi.
+- [x] **T3** Helper: `auth.setup.ts` (không chạm 429), `nav.ts`, `vnpay.ts` (một IPN giả đưa đơn thử sang `PAID_ONLINE`), `db.ts`, `api.ts`, `toasts.ts`, `sc6.ts`.
+- [x] **T3b** Báo cáo E2E (P6-73): `step.ts` + `reporters/html-report.ts`; chạy test trang chủ của T1 có cố ý một bước hỏng ⇒ file mở được, đủ ảnh từng bước, ca hỏng có lỗi + ảnh lúc hỏng, chỉ còn 5 bản cũ; `board.py playwright` ghi đường dẫn báo cáo, bản tổng có link.
 - [ ] **T4** Nhóm A (Gate M7) đạt, K-SC6 `PASS`.
 - [ ] **T5** Nhóm B đạt.
 - [ ] **T6** Nhóm C đạt.
 - [ ] **T7** Nhóm D đạt; cờ và TADSS về trạng thái thường.
 - [ ] **T8** Ghi kết quả: handoff F17, methodology 4.8 / `board.py` (nhóm giao diện), Evidence Pack (video, trace, JSON K-SC6); dọn dữ liệu (Mục 2).
+- [ ] **T9** Báo cáo từng lượt đo hiệu năng (P6-73, làm cùng đợt vì dùng chung khung báo cáo): cuối `perf.sh run` sinh `KET_QUA.html` trong thư mục lượt (kết luận bằng lời, biểu đồ SVG p95 / yêu cầu mỗi giây / tỷ lệ lỗi / CPU / RAM theo phút từ `raw.csv.gz` và `resources.json`), chép thành `perf/results/BAO_CAO_HIEU_NANG_MOI_NHAT.html`, bản tổng có link; pytest cho phần sinh báo cáo; thử trên một lượt có sẵn trong `perf/results/k6/`.
 
 ## 6. Rủi ro
 
@@ -108,3 +117,18 @@ Sau mỗi nhóm: K-SC6 cho khoảng `[t_start; t_end]` của nhóm, kết quả 
 | Dữ liệu thử lẫn vào màn hình khách thật | Chi nhánh thử riêng (chỉ `ACTIVE` trong lúc chạy), khóa / ẩn sau đợt |
 | Lịch sử khách của lượt trước hoặc của kịch bản trước làm đổi quyết định TADSS | Khách mới mỗi lượt; dọn đơn bằng hủy, không để hết hạn (Mục 2) |
 | Nhóm D làm gián đoạn bản deploy | Chạy cuối, ngoài giờ; mạch ngắt của BE (P6-57) đã kiểm ở SP-09 |
+
+## 7. Kết quả thực hiện
+
+### T1–T3, T3b (03/12/2026) ✅
+
+- **Mã:** `smashcourt-fe/e2e/` theo Mục 3 (chưa commit). FE: thêm 4 gói dev, lệnh `test:e2e`, tsconfig gốc bỏ `e2e`, `.gitignore` bỏ `e2e/.auth/`, `e2e/results/`. TADSS: `board.py playwright --report`, mục "Báo cáo chi tiết" trong `BAO_CAO_MOI_NHAT.html` (`perf/testboard/report.py`, 2 test mới).
+- **Chạy trên bản deploy:** dựng dữ liệu hai lần liền đạt (lần đầu lộ ràng buộc chống trùng giờ `excl_booking_courts_no_overlap` ⇒ dòng sân của lịch sử dựng sẵn để `is_active = false`, lịch sử vẫn đếm); đăng nhập 10 vai trò qua giao diện Vercel 2 phút 42 giây; IPN giả đưa đơn thử sang `PAID_ONLINE`, trang kết quả FE hiện đúng mã đơn; dọn: đơn thử hủy (`STAFF_CANCELLED`, không vào lịch sử khách), 2 chi nhánh thử, tài khoản `e2e-*`, khuyến mãi `E2E-PCT` về `INACTIVE`.
+- **Báo cáo P6-73:** lượt có một bước hỏng cố ý (`E2E_DEMO_FAIL=1`) cho file 443 KB, 14 ảnh nhúng, kết luận "CHƯA ĐẠT: 1/2 kịch bản hỏng", bước hỏng có lời giải thích + ảnh lúc hỏng + video / trace; bản tổng có link sang.
+- **Phát hiện khi làm:**
+  - Bảng giá hệ thống chỉ 06:00 – 22:00 ⇒ chi nhánh thử mở 06:00 – 22:00 (Mục 2, đặc tả E2E Mục 3.2).
+  - Đăng nhập thu hồi mọi refresh token cũ của người đó và mỗi lần refresh cấp token mới ⇒ fixture `actor` ghi lại storageState sau mỗi test; helper API dùng chung refresh cookie với context trình duyệt. Gọi `apiLogin` trong lúc trình duyệt của cùng vai trò đang mở sẽ làm trình duyệt bị đăng xuất.
+  - Phản hồi IPN của BE là JSON camelCase (`rspCode`, `message`).
+  - Playwright gắn ảnh `attach` vào bước con `test.attach` ⇒ reporter gom ảnh từ bước con.
+  - Trong lúc chạy, khách thật thấy hai chi nhánh "SmashCourt E2E A / B" ở bước chọn chi nhánh (đã ghi ở rủi ro Mục 6; dọn xong thì ẩn).
+

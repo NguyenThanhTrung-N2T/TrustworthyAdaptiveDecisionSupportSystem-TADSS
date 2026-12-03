@@ -44,6 +44,7 @@ def _parser() -> argparse.ArgumentParser:
     sc6.add_argument("file", type=Path)
     playwright = sub.add_parser("playwright", help="nạp báo cáo JSON của Playwright (E2E, FE)")
     playwright.add_argument("file", type=Path)
+    playwright.add_argument("--report", type=Path, help="báo cáo HTML có ảnh của lượt (P6-73); bản tổng có link sang")
     return parser
 
 
@@ -116,7 +117,8 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "sc6":
         loads.append((read_sc6(args.file, codes, SourceResult("sc6", run=args.file.stem)), [args.file]))
     elif args.command == "playwright":
-        loads.append((read_playwright(args.file, codes, SourceResult("playwright", run=args.file.stem)), [args.file]))
+        source = SourceResult("playwright", run=args.file.stem, report=str(args.report.resolve()) if args.report else "")
+        loads.append((read_playwright(args.file, codes, source), [args.file]))
 
     for source, raw in loads:
         target, merged = board.record(source, raw, known, push_url)

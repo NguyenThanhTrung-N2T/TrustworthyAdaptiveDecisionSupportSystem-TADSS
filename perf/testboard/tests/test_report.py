@@ -114,3 +114,26 @@ def test_only_the_chosen_code_speaks_numbers_in_an_answer(entries):
 def test_problem_meaning_is_plain_language(entries, code, source, state, detail, expected):
     item = report.board.MergedCode(entries[code], state, source, "", detail)
     assert expected in report.meaning(item, {"LT-02": "Máy đo bận nên một ít yêu cầu quá giờ"})
+
+
+def test_detail_links_point_at_existing_e2e_and_perf_reports(entries, tmp_path):
+    # P6-73: bản tổng có link sang báo cáo E2E (đường dẫn do board.py playwright --report ghi) và báo cáo hiệu năng mới nhất
+    e2e = tmp_path / "fe" / "BAO_CAO_E2E_MOI_NHAT.html"
+    e2e.parent.mkdir()
+    e2e.write_text("x", encoding="utf-8")
+    results = tmp_path / "results"
+    results.mkdir()
+    (results / report.PERF_LATEST_NAME).write_text("x", encoding="utf-8")
+    sources = {"playwright": SourceResult("playwright", report=str(e2e))}
+
+    page = report.render(entries, sources, _NOW, results)
+
+    assert "Báo cáo chi tiết" in page
+    assert "href='../fe/BAO_CAO_E2E_MOI_NHAT.html'" in page
+    assert f"href='{report.PERF_LATEST_NAME}'" in page
+
+
+def test_detail_links_skip_missing_files(entries, tmp_path):
+    sources = {"playwright": SourceResult("playwright", report=str(tmp_path / "khong-co.html"))}
+    assert report.detail_links(sources, tmp_path) == []
+    assert "Báo cáo chi tiết" not in report.render(entries, sources, _NOW, tmp_path)

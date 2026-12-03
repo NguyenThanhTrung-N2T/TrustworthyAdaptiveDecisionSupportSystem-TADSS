@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import os
 import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -14,6 +15,7 @@ from testboard.model import FAILED, LIMITED, PASSED, UNTESTED, SourceResult
 from testboard.sources import manual_records
 
 LATEST_NAME = "BAO_CAO_MOI_NHAT.html"
+PERF_LATEST_NAME = "BAO_CAO_HIEU_NANG_MOI_NHAT.html"  # báo cáo lượt đo hiệu năng mới nhất (P6-73), perf.sh run ghi
 REPORTS_DIR_NAME = "reports"
 KEEP_REPORTS = 30
 _VN_OFFSET_HOURS = 7
@@ -185,8 +187,32 @@ def _badge(state: int) -> str:
     return f'<span class="b {css}">{label}</span>'
 
 
-def render(catalog: dict[str, CatalogEntry], sources: dict[str, SourceResult], now: datetime | None = None) -> str:
+def _href(target: Path, base_dir: Path) -> str:
+    """Link tương đối từ thư mục báo cáo (mở được khi chép cả workspace); khác ổ đĩa thì dùng file:// tuyệt đối."""
+    try:
+        return Path(os.path.relpath(target, base_dir)).as_posix()
+    except ValueError:
+        return target.resolve().as_uri()
+
+
+def detail_links(sources: dict[str, SourceResult], results_dir: Path) -> list[tuple[str, str, str]]:
+    """Báo cáo chi tiết tách riêng (P6-73): (tên, giải thích, link). Chỉ liệt kê file đang có trên máy."""
+    links = []
+    e2e = sources.get("playwright")
+    if e2e and e2e.report and Path(e2e.report).is_file():
+        links.append(("Kiểm thử giao diện (E2E)", "từng kịch bản người dùng thao tác trên trang web, từng bước kèm ảnh màn hình",
+                      _href(Path(e2e.report), results_dir)))
+    perf = results_dir / PERF_LATEST_NAME
+    if perf.is_file():
+        links.append(("Đo hiệu năng (lượt gần nhất)", "kết luận và biểu đồ tốc độ, lỗi, tài nguyên máy theo thời gian", _href(perf, results_dir)))
+    return links
+
+
+def render(catalog: dict[str, CatalogEntry], sources: dict[str, SourceResult], now: datetime | None = None,
+           results_dir: Path | None = None) -> str:
     now = now or datetime.now(timezone.utc)
+    links = detail_links(sources, results_dir or paths.RESULTS_DIR)
+    link_rows = "".join(f"<li><a href='{html.escape(href)}'><b>{html.escape(name)}</b></a>: {html.escape(why)}</li>" for name, why, href in links)
     manual_plain = {str(record.get("code")): str(record["plain"]) for record in manual_records(paths.MANUAL_FILE)
                     if isinstance(record, dict) and record.get("plain")} if paths.MANUAL_FILE.is_file() else {}
     merged = {item.entry.code: item for item in board.merge(catalog, sources)}
@@ -241,6 +267,7 @@ table{{border-collapse:collapse;width:100%;margin:8px 0 20px}} td,th{{border-bot
 <div class="verdict {css}">Kết luận: {verdict}</div>
 <p>Đã kiểm <b>{tested}</b> trên tổng <b>{len(merged)}</b> phép kiểm: <b>{counts[PASSED]}</b> đạt, <b>{counts[LIMITED]}</b> đạt có lưu ý,
 <b>{counts[FAILED]}</b> không đạt; <b>{counts[UNTESTED]}</b> chưa kiểm.</p>
+{f'<h2>Báo cáo chi tiết</h2><ul>{link_rows}</ul>' if links else ''}
 <h2>Trả lời nhanh</h2><table><tr><th>Câu hỏi</th><th>Kết quả</th><th>Giải thích</th></tr>{''.join(rows)}</table>
 <h2>Cần lưu ý</h2>{f'<table>{note_rows}</table>' if notes else '<p>Không có.</p>'}
 <h2>Chưa kiểm</h2>{f'<ul>{untested_rows}</ul>' if untested_rows else '<p>Không còn.</p>'}
@@ -259,7 +286,7 @@ def write(catalog: dict[str, CatalogEntry], sources: dict[str, SourceResult] | N
     """Ghi báo cáo vào perf/results/reports/BAO_CAO_<thời điểm>.html và bản mới nhất perf/results/BAO_CAO_MOI_NHAT.html; trả đường dẫn bản mới nhất."""
     results_dir = results_dir or paths.RESULTS_DIR
     now = now or datetime.now(timezone.utc)
-    content = render(catalog, sources if sources is not None else board.load_state(), now)
+    content = render(catalog, sources if sources is not None else board.load_state(), now, results_dir)
     dated = results_dir / REPORTS_DIR_NAME / f"BAO_CAO_{now.strftime('%Y%m%d-%H%M%S')}.html"
     dated.parent.mkdir(parents=True, exist_ok=True)
     dated.write_text(content, encoding="utf-8")

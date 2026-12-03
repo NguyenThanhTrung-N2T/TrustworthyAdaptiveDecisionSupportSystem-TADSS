@@ -317,7 +317,7 @@ Trong `TADSS-Runtime/` (một lần: `pip install -r perf/requirements.txt`; t�
 | :--- | :--- | :--- |
 | Lấy kết quả test mới nhất | `python perf/board.py update` | tải kết quả CI của BE, TADSS, AI + nạp ghi nhận kiểm tay ⇒ xuất báo cáo |
 | Đo hiệu năng | `bash perf/perf.sh run load --code SP-01` (các kịch bản ở mục 8) | đo xong tự nạp kết quả ⇒ xuất báo cáo |
-| Xem | mở **`perf/results/BAO_CAO_MOI_NHAT.html`** bằng trình duyệt | |
+| Xem | mở **`perf/results/BAO_CAO_MOI_NHAT.html`** bằng trình duyệt | mục "Báo cáo chi tiết" có link sang báo cáo E2E có ảnh (`smashcourt-fe/e2e/results/BAO_CAO_E2E_MOI_NHAT.html`, sinh khi chạy `npm run test:e2e` trong FE, plan F17) |
 
 **Báo cáo tổng kết** (một file HTML, viết cho người đọc không chuyên): kết luận chung (đạt / đạt có lưu ý / chưa đạt), trả lời nhanh 12 câu hỏi (đặt sân có chạy đúng, có nhanh, đông khách thì sao, TADSS hỏng thì sao, dữ liệu có sai…), mục "Cần lưu ý" (mỗi điểm một câu "nghĩa là gì" + chi tiết kỹ thuật), mục "Chưa kiểm", phụ lục kỹ thuật đủ mọi mã. Mỗi lệnh nạp sinh lại báo cáo; bản theo thời điểm ở `perf/results/reports/` (giữ 30 bản gần nhất). Nạp lại một nguồn thì bản gốc cũ của nguồn đó tự xóa; dữ liệu đo thô ở `perf/results/k6/` không bị đụng.
 
@@ -334,7 +334,7 @@ Trong `TADSS-Runtime/` (một lần: `pip install -r perf/requirements.txt`; t�
 | Evidence Pack | `python perf/board.py evidence evidence/<run_id>` |
 | k6 | `python perf/board.py k6 SP-01 <summary.json \| thư mục lượt \| pooled-*.json> …` (kết luận chính thức theo bản gộp ≥ 3 lượt của B.7.2; nhiều file cho cùng mã giữ trạng thái xấu nhất; lượt hạn chế thêm `--limited "lý do"`) |
 | FI-11…14 dưới tải | `python perf/board.py faults <thư mục lượt SP-09> …`: truyền **mọi** lượt SP-09 cùng lúc (`$(ls -d perf/results/k6/*SP09*)`), vì nạp lại thay cả nguồn |
-| SC6 / Playwright | `python perf/board.py sc6 <file.json>` · `python perf/board.py playwright <report.json>` (mã lấy từ tên test, vd `E2E-03 …`) |
+| SC6 / Playwright | `python perf/board.py sc6 <file.json>` · `python perf/board.py playwright <report.json> [--report <báo cáo HTML>]` (mã lấy từ tên test, vd `E2E-03 …`; reporter E2E của FE tự gọi lệnh này) |
 | Chỉ xuất lại báo cáo | `python perf/board.py report` |
 | Sinh lại danh mục / dashboard; kiểm (= CI) | `python perf/board.py catalog` · `dashboards` · `check`. Sửa bảng mã trong methodology thì **phải** chạy `catalog` rồi `check` |
 
