@@ -2,7 +2,7 @@
 
 | | |
 | :--- | :--- |
-| **Trạng thái** | Plan viết 03/12/2026. **T1, T2, T3, T3b, T4 xong 03/12** (khung, dữ liệu, helper, báo cáo E2E có ảnh, nhóm A đạt 11/11; kết quả ở Mục 7); còn T5…T9 |
+| **Trạng thái** | Plan viết 03/12/2026. **T1, T2, T3, T3b, T4 xong 03/12** (khung, dữ liệu, helper, báo cáo E2E có ảnh, nhóm A đạt 11/11), **T5 xong 05/12** (nhóm B đạt 10/10, nhóm A chạy lại vẫn 11/11); kết quả ở Mục 7; còn T6…T9 |
 | **Quyết định** | [PHASE6_DESIGN_SPEC.md](PHASE6_DESIGN_SPEC.md) dòng **P6-70** (môi trường, IPN giả, giới hạn tốc độ, dữ liệu, thứ tự chạy); **P6-72** (rà kịch bản theo mã thật 03/12: khách mới mỗi lượt, dọn bằng hủy, ngày chơi, outcome kiểm dồn); **P6-73** (file kết quả HTML có ảnh từng bước cho E2E, file kết quả từng lượt đo hiệu năng, bản tổng có link sang); P6-69 (bỏ MSW, thêm E2E-15…E2E-25) |
 | **Kịch bản** | [E2E_TEST_SPECIFICATION.md](../docs/research/E2E_TEST_SPECIFICATION.md) Mục 5 (từng bước), Mục 3 (dữ liệu), Mục 3.6 (chuẩn bị, K-SC6); danh mục và tiêu chí tóm tắt ở methodology Mục 4.8 |
 | **Việc của handoff FE** | F17 ([PHASE6_FE_HANDOFF.md](PHASE6_FE_HANDOFF.md) Mục 4.1) |
@@ -102,7 +102,7 @@ Sau mỗi nhóm: K-SC6 cho khoảng `[t_start; t_end]` của nhóm, kết quả 
 - [x] **T3** Helper: `auth.setup.ts` (không chạm 429), `nav.ts`, `vnpay.ts` (một IPN giả đưa đơn thử sang `PAID_ONLINE`), `db.ts`, `api.ts`, `toasts.ts`, `sc6.ts`.
 - [x] **T3b** Báo cáo E2E (P6-73): `step.ts` + `reporters/html-report.ts`; chạy test trang chủ của T1 có cố ý một bước hỏng ⇒ file mở được, đủ ảnh từng bước, ca hỏng có lỗi + ảnh lúc hỏng, chỉ còn 5 bản cũ; `board.py playwright` ghi đường dẫn báo cáo, bản tổng có link.
 - [x] **T4** Nhóm A (Gate M7) đạt, K-SC6 `PASS`.
-- [ ] **T5** Nhóm B đạt.
+- [x] **T5** Nhóm B đạt.
 - [ ] **T6** Nhóm C đạt.
 - [ ] **T7** Nhóm D đạt; cờ và TADSS về trạng thái thường.
 - [ ] **T8** Ghi kết quả: handoff F17, methodology 4.8 / `board.py` (nhóm giao diện), Evidence Pack (video, trace, JSON K-SC6); dọn dữ liệu (Mục 2).
@@ -139,3 +139,13 @@ Sau mỗi nhóm: K-SC6 cho khoảng `[t_start; t_end]` của nhóm, kết quả 
 - **Lỗi thật phát hiện:** E2E-03 lượt 1 — lệnh từ chối đầu tiên sau khi CD triển khai lại TADSS mất 940 ms (đường override chưa được làm nóng), BE hết 800 ms nên trả 503 dù TADSS đã ghi ⇒ **P6-74** (BE `TadssConfig:OverrideTimeoutMs` 3000 ms; chưa deploy).
 - **Bài học viết test:** đổi ngày ở bước 3 thì FE tải lại lưới giờ từng sân (khoảng 0,5 s mỗi sân qua ngrok); kéo ngay sau đó thì lưới vẽ lại và bỏ lựa chọn ⇒ helper chờ response `time-grid` của ngày mới và kéo lại nếu thanh "Tạm tính" chưa hiện; chờ tổng tiền khác 0 trước khi sang bước xác nhận. Màn đặt sân viết "đ", màn kết quả viết "₫". Cọc 50 % thì tiền cọc và phần còn lại trùng số ⇒ kiểm theo nhãn dòng. Mạng chậm (tải trang Vercel 2–8 s) làm hỏng bước đăng nhập ⇒ chờ chuyển trang sau đăng nhập 60 s.
 
+### T5 — nhóm B (04–05/12/2026) ✅
+
+- **Mã:** `e2e/specs/approval.spec.ts` (E2E-07, E2E-08, E2E-10, E2E-12, E2E-13, E2E-23, K-SC6), `helpers/scenario.ts` (slot trên chi nhánh thử, đọc response, K-DEC, dòng hàng chờ: tách từ `smoke.spec.ts`), `api.ts` gọi "thô" không ném lỗi (kiểm 401 / 403 không theo envelope), `db.ts` thêm `approval_resolved_by`, khoản hoàn, đếm quyết định (K-NODEC), `toasts.ts` kiểm toast đã tự tắt. Nhóm B đặt slot 21 ngày tới (nhóm A 20 ngày) để hai nhóm không tranh sân.
+- **Kết quả:** lượt 8 đạt 10/10 (dựng dữ liệu, đăng nhập, 7 kịch bản, dọn), 8 phút; K-SC6 `PASS` (10 đơn, 9 quyết định, 0 vi phạm). E2E-07 cả hai lượt đúng một 200 + một 409 `APPROVAL_ALREADY_RESOLVED`, đúng một override ghi ở TADSS, người thua thấy toast lỗi; E2E-10 cắt WebSocket bằng `page.routeWebSocket` + offline, ngăn "Trung tâm thông báo" báo mất kết nối / đang kết nối lại, sau khi nối lại FE tải lại hàng chờ, badge N + 1; E2E-12 log TADSS đúng một request override; E2E-23 F = 4.256.000 đ (2 sân VIP × 4 giờ, hạng Bạc giảm 5 %), cọc 7,15 % = 304.304 đ khớp ở hộp duyệt, trang kết quả, chi tiết, link VNPay, DB, "Cần hoàn". Nhóm A chạy lại sau khi tách helper: 11/11.
+- **Hành vi FE ghi nhận (chưa sửa, chờ người dùng quyết):**
+  - `RoleGuard` coi mọi lỗi khi refresh là hết phiên: lỗi mạng tạm thời (request refresh không tới BE) làm người dùng bị đăng xuất dù refresh token còn hiệu lực.
+  - Tải đầy đủ đường dẫn của vai trò khác (nhân viên / khách mở `/manager/booking-approvals`): refresh xong thấy sai vai trò thì xóa phiên và đưa về `/auth/login` (chỉ khi access token đã có trong bộ nhớ mới đưa về `/`). Không lộ dữ liệu (API vẫn 403), nhưng người dùng bị đăng xuất.
+  - `Input` dùng chung không gắn nhãn với ô nhập (thiếu `htmlFor` / `id`), nên `getByLabel` và trình đọc màn hình không nhận được nhãn (màn đặt tại quầy).
+  - Đơn chờ duyệt mới gửi `BookingCreated` tới nhân viên chi nhánh (toast "Booking #… của … đã được tạo (Chờ duyệt cọc).", BE `BookingNotificationService`): đúng thiết kế, không phải sự kiện hàng chờ, nên E2E-10 bước 5 kiểm "không gọi API hàng chờ, không toast nào khác".
+- **Bài học viết test:** mạng Wi-Fi rớt từng đợt (lượt 04/12: mất 15 % gói tới router) ⇒ đăng nhập thử lại khi `requestfailed`, fixture giữ `auth.persistedUser` khi ghi storageState để một lần rớt mạng không làm hỏng dây chuyền, `fullLoad` tải lại một lần khi bị đẩy về trang đăng nhập (ghi chú vào báo cáo). Toast tự tắt sau 4 s mà hai response đua về lệch nhau ⇒ dùng bộ ghi toast. BE giới hạn `pageSize` 1…50. Modal dùng chung không có `role="dialog"`. Docker Desktop không tự bật khi khởi động máy ⇒ kiểm `docker info` trước khi chạy.
