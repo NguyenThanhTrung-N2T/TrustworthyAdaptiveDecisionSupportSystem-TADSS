@@ -13,8 +13,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Application chỉ phụ thuộc SDK (spec 4.2.4); quy tắc khóa bởi ProjectReferenceRulesTests (UT-14) -->
+    <!-- Application chỉ phụ thuộc SDK và bộ máy chính sách thuần TADSS.Policy (spec 4.2.4); quy tắc khóa bởi ProjectReferenceRulesTests (UT-14) -->
     <ProjectReference Include="..\Shared.DecisionContractSDK\Shared.DecisionContractSDK.csproj" />
+    <ProjectReference Include="..\TADSS.Policy\TADSS.Policy.csproj" />
   </ItemGroup>
 
   <ItemGroup>

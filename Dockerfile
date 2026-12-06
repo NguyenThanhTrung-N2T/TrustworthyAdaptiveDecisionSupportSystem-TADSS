@@ -9,6 +9,7 @@ COPY ["Directory.Packages.props", "Directory.Build.props", "./"]
 
 # 2. Copy tất cả các file .csproj và packages.lock.json liên quan (giữ đúng đường dẫn) để restore cache
 COPY ["src/Shared.DecisionContractSDK/Shared.DecisionContractSDK.csproj", "src/Shared.DecisionContractSDK/packages.lock.json", "src/Shared.DecisionContractSDK/"]
+COPY ["src/TADSS.Policy/TADSS.Policy.csproj", "src/TADSS.Policy/packages.lock.json", "src/TADSS.Policy/"]
 COPY ["src/TADSS.Strategies.Default/TADSS.Strategies.Default.csproj", "src/TADSS.Strategies.Default/packages.lock.json", "src/TADSS.Strategies.Default/"]
 COPY ["src/TADSS.Strategies.MockAlternative/TADSS.Strategies.MockAlternative.csproj", "src/TADSS.Strategies.MockAlternative/packages.lock.json", "src/TADSS.Strategies.MockAlternative/"]
 COPY ["src/TADSS.Application/TADSS.Application.csproj", "src/TADSS.Application/packages.lock.json", "src/TADSS.Application/"]

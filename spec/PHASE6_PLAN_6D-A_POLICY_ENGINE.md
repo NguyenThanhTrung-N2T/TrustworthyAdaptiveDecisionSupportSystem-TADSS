@@ -1,0 +1,879 @@
+# Epic 6D — Đợt A: Bộ máy chính sách dạng dữ liệu — Plan triển khai
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Thay cách thêm / đổi strategy và luật chọn strategy từ "sửa mã C#, build lại" sang "sửa file chính sách JSON, nạp nóng", với file Default ra **đúng** quyết định như `DefaultDecisionStrategy` hiện tại; phần học rủi ro (đợt B) chưa làm.
+
+**Architecture:** Project mới `TADSS.Policy` (thuần, chỉ phụ thuộc SDK) chứa mô hình file, bộ đọc JSON nghiêm ngặt, bộ đánh giá điều kiện, công thức cọc và `PolicyDecisionStrategy`. Application giữ một **snapshot bất biến** (strategy + bảng định tuyến + phiên bản) lấy một lần cho mỗi request; Infrastructure đọc thư mục `policies/`, lưu `policy_sets`, theo dõi thay đổi. Mặc định cờ `Tadss:Policies:Enabled = false` ⇒ runtime chạy **đúng như hiện nay** (legacy); bật cờ mới dùng bộ máy mới.
+
+**Tech Stack:** .NET 8, System.Text.Json (BCL), EF Core 8 + Npgsql, xUnit + FluentAssertions, Testcontainers (PostgreSQL 16).
+
+**Spec:** [PHASE6_PLAN_6D_ADAPTIVE_POLICY.md](PHASE6_PLAN_6D_ADAPTIVE_POLICY.md) (thiết kế đã duyệt: Q1–Q4, K1–K10, C1–C6, R1–R15, A1/B, Phần 4) và dòng P6-65 của [PHASE6_DESIGN_SPEC.md](PHASE6_DESIGN_SPEC.md).
+
+## Global Constraints
+
+- **Contract v2.0.0 đóng băng**: không đổi `src/Shared.DecisionContractSDK` (public API khóa bởi `docs/contracts/baseline_public_api.txt`), không đổi wire, `openapi-v2.yaml`, `schemas/v2/`. Mã lý do mới được phép (INTEGRATION_SPEC Mục 6).
+- **Mặc định không đổi hành vi**: `Tadss:Policies:Enabled` mặc định `false`; khi `false` mọi test hiện có phải đạt nguyên vẹn.
+- **Không I/O trong `TADSS.Policy`**; chỉ phụ thuộc SDK; `GenerateDocumentationFile` + `TreatWarningsAsErrors` như project strategy.
+- **Build `--warnaserror` 0 warning**; quy ước UT-14: một kiểu public mỗi file, ≤ 250 dòng mỗi file, namespace = project + thư mục.
+- **Không SQL thô** (dùng EF / LINQ); migration chỉ tạo, **không tự áp lên Neon**.
+- **Một request dùng một snapshot** (K1); **replay idempotency không đánh giá lại**; shadow dùng snapshot của primary.
+- **K10**: `PolicyDecisionStrategy.CachePolicy = StrategyCachePolicy.Disabled`.
+- **C2**: v1 không có `allowRiskDiscount`; **B**: `risk.*` không được dùng trong cổng. Đợt A **chưa có tầng rủi ro**: bộ đọc từ chối khóa `risk` / `riskModel` (đợt B mở rộng schema theo cách tương thích ngược).
+- Tên test: `{Method}_{Scenario}_{Expected}`, FluentAssertions, `[Trait("CatalogId", "<mã>")]` khi có mã danh mục.
+- **Không tự commit / push** (rule git-safety): mỗi task dừng ở trạng thái "đã sửa + build + test xanh"; người dùng commit. Gợi ý một commit gộp cho cả đợt, message tiếng Anh.
+- Comment / thông điệp hiển thị tiếng Việt; định danh tiếng Anh.
+
+---
+
+## Bản đồ file
+
+| File | Trách nhiệm |
+| :--- | :--- |
+| **`src/TADSS.Policy/`** (mới) | |
+| `TADSS.Policy.csproj` | Project thuần, tham chiếu SDK |
+| `Conditions/Condition.cs`, `AllCondition.cs`, `AnyCondition.cs`, `NotCondition.cs`, `CompareCondition.cs`, `CompareOperator.cs` | Mô hình điều kiện |
+| `Facts/FieldCatalog.cs`, `FieldType.cs`, `FieldValue.cs` | Danh mục trường có kiểu |
+| `Facts/PolicyFacts.cs` | Tính mọi trường của một request một lần (giờ chi nhánh, đặt trước bao lâu…) |
+| `Conditions/ConditionEvaluator.cs` | Đánh giá điều kiện trên `PolicyFacts` |
+| `Documents/PolicyDocument.cs`, `GateRule.cs`, `BaseRule.cs`, `Adjustment.cs`, `AdjustmentOperation.cs`, `DepositBounds.cs`, `RecommendationSpec.cs` | Mô hình file chính sách |
+| `Parsing/PolicyJsonReader.cs` | Đọc JSON nghiêm ngặt (khóa lạ = lỗi) |
+| `Parsing/ConditionJsonReader.cs` | Đọc điều kiện |
+| `Parsing/PolicyDocumentParser.cs` | Đọc một file chính sách |
+| `Parsing/PolicyValidationException.cs`, `PolicyValidationError.cs` | Lỗi có đường dẫn JSON |
+| `Validation/PolicyDocumentValidator.cs` | Kiểm ngữ nghĩa (C1, C2, giới hạn phép, luật tới được…) |
+| `Engine/PolicyEvaluator.cs` | Cổng ⇒ mức nền ⇒ điều chỉnh ⇒ làm tròn ⇒ chặn |
+| `Engine/ReasonTemplate.cs` | Điền `{field}` trong câu lý do |
+| `PolicyDecisionStrategy.cs` | `IReservationDecisionStrategy` |
+| `Sets/PolicyManifest.cs`, `ManifestEntry.cs`, `ManifestParser.cs` | `manifest.json` |
+| `Routing/RoutingDocument.cs`, `RoutingRule.cs`, `Experiment.cs`, `ExperimentArm.cs`, `RoutingDocumentParser.cs` | `routing.json` |
+| `Routing/ExperimentBucketer.cs` | HMAC-SHA256 ⇒ ô 0…9999 (K8) |
+| `Sets/PolicySet.cs`, `PolicySetBuilder.cs`, `PolicySource.cs` | Ghép manifest + file ⇒ bộ đã kiểm (4 bước K7, phần thuần) |
+| **`src/TADSS.Application/`** | |
+| `Options/PolicyOptions.cs`, `PolicyOptionsValidator.cs` | `Tadss:Policies` |
+| `Abstractions/Policies/IPolicySourceReader.cs` | Port đọc thư mục |
+| `Abstractions/Persistence/IPolicySetStore.cs`, `PolicySetRecord.cs` | Port lưu `policy_sets` |
+| `Decisions/DecisionSnapshot.cs`, `IDecisionSnapshotProvider.cs`, `DecisionSnapshotHolder.cs` | Snapshot bất biến + giữ / thay nguyên khối |
+| `Decisions/LegacySnapshotFactory.cs` | Dựng snapshot từ registry + router hiện có (cờ tắt) |
+| `Routing/PolicyRoutingTable.cs` | Bảng định tuyến biên dịch từ `routing.json` |
+| `Policies/PolicySnapshotLoader.cs` | Đọc ⇒ kiểm ⇒ lưu ⇒ thay snapshot |
+| `Decisions/DecisionService.cs` (sửa) | Lấy snapshot một lần, ghi nguồn gốc |
+| `Decisions/DecisionComposition.cs`, `Abstractions/Persistence/DecisionExecutionRecord.cs` (sửa) | Thêm `PolicySetId`, `ExperimentId`, `Arm` |
+| `Shadow/ShadowWorkItem.cs`, `ShadowDispatcher.cs`, `ShadowExecutor.cs` (sửa) | Shadow dùng snapshot của primary |
+| **`src/TADSS.Infrastructure/`** | |
+| `Policies/FilePolicySourceReader.cs` | Đọc `manifest.json` + file liệt kê |
+| `Policies/PolicyDirectoryWatcherService.cs` | `BackgroundService`: theo dõi thư mục, gom sự kiện, gọi loader |
+| `Persistence/Entities/PolicySetEntity.cs`, `Configurations/PolicySetConfiguration.cs`, `EfPolicySetStore.cs` | Bảng `policy_sets` |
+| `Persistence/Entities/DecisionExecutionEntity.cs`, `Configurations/DecisionExecutionConfiguration.cs`, `DecisionAuditMapper.cs` (sửa) | 5 cột nguồn gốc |
+| `Persistence/Migrations/<timestamp>_PolicySetsAndDecisionProvenance.cs` | Migration |
+| **`src/TADSS.Runtime.Api/`** | |
+| `Composition/PolicyServiceCollectionExtensions.cs` | DI theo cờ |
+| `policies/` (thư mục nội dung, copy vào output) | `manifest.json`, `routing.json`, `smashcourt-default.json`, `smashcourt-mock.json` |
+| **`tests/TADSS.UnitTests/Policy/`**, **`tests/TADSS.IntegrationTests/Policy/`** | Test (chi tiết từng task) |
+
+---
+
+### Task 1: Project `TADSS.Policy` và quy tắc kiến trúc
+
+**Files:**
+- Create: `src/TADSS.Policy/TADSS.Policy.csproj`, `src/TADSS.Policy/PolicyAssemblyMarker.cs`
+- Modify: `TADSS.slnx`, `Dockerfile` (dòng COPY csproj + lock), `src/TADSS.Application/TADSS.Application.csproj`, `src/TADSS.Runtime.Api/TADSS.Runtime.Api.csproj`, `tests/TADSS.UnitTests/TADSS.UnitTests.csproj`
+- Test: `tests/TADSS.UnitTests/Architecture/ProjectReferenceRulesTests.cs`, `StrategyDependencyPurityTests.cs`
+
+**Interfaces:**
+- Produces: assembly `TADSS.Policy`, namespace gốc `TADSS.Policy`; `PolicyAssemblyMarker` (lớp tĩnh rỗng để test lấy assembly).
+
+- [ ] **Step 1: Sửa test kiến trúc cho đỏ trước** — trong `ProjectReferenceRulesTests`:
+
+```csharp
+private const string Policy = "TADSS.Policy";
+
+private static readonly Dictionary<string, string[]> ProjectReferenceAllowList = new()
+{
+    [Sdk] = [],
+    [Policy] = [Sdk],
+    [DefaultStrategy] = [Sdk],
+    [MockAlternativeStrategy] = [Sdk],
+    [Application] = [Sdk, Policy],
+    [Infrastructure] = [Application, Sdk, Policy],
+    [RuntimeApi] = [Application, Infrastructure, Sdk, Policy, DefaultStrategy, MockAlternativeStrategy]
+};
+
+public static TheoryData<string> SrcProjects => new()
+{
+    Sdk, Policy, Application, Infrastructure, RuntimeApi, DefaultStrategy, MockAlternativeStrategy
+};
+```
+
+Thêm test: `TADSS.Policy` không có `PackageReference` nào (giống SDK):
+
+```csharp
+[Fact]
+[Trait("CatalogId", "UT-14")]
+public void PolicyProject_HasNoPackageReferences()
+{
+    var project = LoadProject(Policy);   // dùng đúng helper đang có trong file để đọc csproj
+    PackageReferences(project).Should().BeEmpty("TADSS.Policy là thư viện thuần, chỉ dùng BCL và SDK");
+}
+```
+
+- [ ] **Step 2: Chạy, thấy đỏ** — `dotnet test TADSS.slnx -c Release --filter "FullyQualifiedName~ProjectReferenceRulesTests"` ⇒ FAIL (không tìm thấy `src/TADSS.Policy/TADSS.Policy.csproj`).
+
+- [ ] **Step 3: Tạo project**
+
+```xml
+<!-- src/TADSS.Policy/TADSS.Policy.csproj -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Shared.DecisionContractSDK\Shared.DecisionContractSDK.csproj" />
+  </ItemGroup>
+</Project>
+```
+
+```csharp
+// src/TADSS.Policy/PolicyAssemblyMarker.cs
+namespace TADSS.Policy;
+
+/// <summary>Đánh dấu assembly bộ máy chính sách dạng dữ liệu (dùng trong test kiến trúc).</summary>
+public static class PolicyAssemblyMarker
+{
+}
+```
+
+Thêm `<Project Path="src/TADSS.Policy/TADSS.Policy.csproj" />` vào `TADSS.slnx` (sau SDK); `ProjectReference` tới `TADSS.Policy` trong Application, Runtime.Api và UnitTests; Dockerfile thêm dòng
+`COPY ["src/TADSS.Policy/TADSS.Policy.csproj", "src/TADSS.Policy/packages.lock.json", "src/TADSS.Policy/"]` ngay sau dòng của SDK.
+
+- [ ] **Step 4: Sinh lock file** — `dotnet restore TADSS.slnx --force-evaluate` (tạo `src/TADSS.Policy/packages.lock.json`, cập nhật lock của các project tham chiếu).
+
+- [ ] **Step 5: Thêm `TADSS.Policy` vào danh sách assembly của `StrategyDependencyPurityTests`** (assembly này không được tham chiếu Infrastructure / ASP.NET Core / EF / Redis / Polly) và của test quy ước file nguồn nếu test đó liệt kê project thủ công.
+
+- [ ] **Step 6: Build + test** — `dotnet build TADSS.slnx -c Release -nologo -v q --warnaserror` ⇒ 0 warning; `dotnet test TADSS.slnx -c Release --no-build --filter "FullyQualifiedName~TADSS.UnitTests.Architecture"` ⇒ PASS.
+
+---
+
+### Task 2: Danh mục trường, `PolicyFacts` và bộ đánh giá điều kiện
+
+**Files:**
+- Create: `src/TADSS.Policy/Facts/FieldType.cs`, `FieldValue.cs`, `FieldCatalog.cs`, `PolicyFacts.cs`; `src/TADSS.Policy/Conditions/CompareOperator.cs`, `Condition.cs`, `AllCondition.cs`, `AnyCondition.cs`, `NotCondition.cs`, `CompareCondition.cs`, `ConditionEvaluator.cs`
+- Test: `tests/TADSS.UnitTests/Policy/PolicyFactsTests.cs`, `ConditionEvaluatorTests.cs`
+
+**Interfaces:**
+- Produces:
+  - `enum FieldType { Number, Bool, Text }`
+  - `readonly record struct FieldValue(FieldType Type, decimal? Number, bool? Bool, string? Text)` với `static FieldValue Of(decimal)`, `Of(bool)`, `Of(string)`, `static FieldValue Null(FieldType)`, `bool IsNull`
+  - `static class FieldCatalog { IReadOnlyDictionary<string, FieldType> Fields; IReadOnlyDictionary<string, IReadOnlySet<string>> EnumValues; bool TryGet(string path, IReadOnlyDictionary<string, FieldType> metadataKeys, out FieldType type); }`
+  - `sealed class PolicyFacts { static PolicyFacts From(Reservation r, DecisionContext c); FieldValue Get(string path); }`
+  - `abstract record Condition`; `AllCondition(IReadOnlyList<Condition> Items)`; `AnyCondition(IReadOnlyList<Condition> Items)`; `NotCondition(Condition Inner)`; `CompareCondition(string Field, CompareOperator Op, IReadOnlyList<FieldValue> Values, string? RefField)`
+  - `enum CompareOperator { Eq, Ne, Lt, Le, Gt, Ge, In, NotIn, Between, Exists }`
+  - `static class ConditionEvaluator { static bool Evaluate(Condition c, PolicyFacts f); }`
+
+**Danh mục trường (cố định, khớp contract v2):**
+
+| Đường dẫn | Kiểu | Giá trị |
+| :--- | :--- | :--- |
+| `totalPrice` | Number | `Reservation.TotalPrice` |
+| `currency` | Text | `Reservation.Currency` |
+| `channel` | Text (enum `ONLINE`, `WALK_IN`) | `Reservation.Channel` |
+| `itemCount` | Number | số item |
+| `customer.isGuest` | Bool | |
+| `customer.tier` | Text (enum `STANDARD`…`DIAMOND`) | |
+| `customer.history.completedCount`, `.noShowCount`, `.cancelledCount`, `.lateCancelledCount`, `.paymentExpiredCount` | Number | **0 khi `History` null** (đúng như Default dùng `?? 0`) |
+| `customer.history.exists` | Bool | `History != null` |
+| `localHour` | Number | giờ (0–23) của `EarliestStart` theo giờ chi nhánh |
+| `dayOfWeek` | Text (enum `MONDAY`…`SUNDAY`) | thứ của `EarliestStart` theo giờ chi nhánh |
+| `isPeak` | Bool | `context.Calendar.IsPeak(reservation)` |
+| `leadTimeHours` | Number | `(EarliestStart − RequestedAt).TotalHours` (làm tròn 2 chữ số) |
+| `durationMinutes` | Number | `max(End) − min(Start)` theo phút |
+| `demand.occupancyRate` | Number | null khi `Demand` null |
+| `demand.waitlistCount` | Number | null khi `Demand` null |
+| `metadata.<khóa>` | Text / Number theo khai báo manifest | null khi thiếu khóa |
+
+Ngữ nghĩa null: mọi phép so sánh với null ⇒ `false`; `Exists` ⇒ `true` khi khác null. `Between` gồm hai đầu.
+
+- [ ] **Step 1: Viết test đỏ** (`ConditionEvaluatorTests`):
+
+```csharp
+public class ConditionEvaluatorTests
+{
+    private static PolicyFacts Facts(decimal price = 500_000m, int noShows = 0, CustomerHistory? history = null, DemandSnapshot? demand = null) =>
+        PolicyFacts.From(DomainTestData.Reservation(totalPrice: price, history: history ?? DomainTestData.History(noShow: noShows), demand: demand),
+                         new DecisionContext(DateTimeOffset.Parse("2026-11-20T03:00:00Z"), DomainTestData.Calendar()));
+
+    [Theory]
+    [InlineData(CompareOperator.Ge, 2_000_000, 2_000_000, true)]
+    [InlineData(CompareOperator.Ge, 2_000_000, 1_999_999, false)]
+    [InlineData(CompareOperator.Lt, 100, 99, true)]
+    public void Evaluate_NumberComparison_MatchesOperator(CompareOperator op, double limit, double price, bool expected)
+    {
+        var condition = new CompareCondition("totalPrice", op, [FieldValue.Of((decimal)limit)], null);
+        ConditionEvaluator.Evaluate(condition, Facts(price: (decimal)price)).Should().Be(expected);
+    }
+
+    [Fact]
+    public void Evaluate_NullDemand_ComparisonIsFalse_ExistsIsFalse()
+    {
+        var facts = Facts(demand: null);
+        ConditionEvaluator.Evaluate(new CompareCondition("demand.occupancyRate", CompareOperator.Ge, [FieldValue.Of(0m)], null), facts).Should().BeFalse();
+        ConditionEvaluator.Evaluate(new CompareCondition("demand.occupancyRate", CompareOperator.Exists, [], null), facts).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Evaluate_RefComparison_ComparesTwoFields()
+    {
+        var facts = Facts(history: DomainTestData.History(completed: 3, paymentExpired: 6));
+        var condition = new CompareCondition("customer.history.paymentExpiredCount", CompareOperator.Gt, [], "customer.history.completedCount");
+        ConditionEvaluator.Evaluate(condition, facts).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Evaluate_AllAnyNot_ComposeAsBooleanLogic()
+    {
+        var facts = Facts(price: 3_000_000m, noShows: 1);
+        var high = new CompareCondition("totalPrice", CompareOperator.Ge, [FieldValue.Of(2_000_000m)], null);
+        var noShow = new CompareCondition("customer.history.noShowCount", CompareOperator.Ge, [FieldValue.Of(2m)], null);
+        ConditionEvaluator.Evaluate(new AllCondition([high, noShow]), facts).Should().BeFalse();
+        ConditionEvaluator.Evaluate(new AnyCondition([high, noShow]), facts).Should().BeTrue();
+        ConditionEvaluator.Evaluate(new NotCondition(noShow), facts).Should().BeTrue();
+    }
+}
+```
+
+`PolicyFactsTests`: `localHour` / `dayOfWeek` theo giờ chi nhánh (UTC+7: 03:00Z ⇒ 10 giờ thứ Sáu), `leadTimeHours`, `durationMinutes` với 2 item, `isPeak` khớp `BranchCalendar.IsPeak`, history null ⇒ các bộ đếm 0 và `customer.history.exists = false`, `metadata.market_segment` khi khai báo / không khai báo. (Nếu `DomainTestData` chưa có tham số `demand`, `history` như trên thì thêm overload trong `tests/TADSS.UnitTests/TestData/DomainTestData.cs`.)
+
+- [ ] **Step 2: Chạy, thấy đỏ** — `dotnet test ... --filter "FullyQualifiedName~TADSS.UnitTests.Policy"` ⇒ FAIL (kiểu chưa tồn tại).
+
+- [ ] **Step 3: Cài đặt.** Lõi của bộ đánh giá:
+
+```csharp
+// src/TADSS.Policy/Conditions/ConditionEvaluator.cs
+namespace TADSS.Policy.Conditions;
+
+/// <summary>Đánh giá điều kiện trên các trường đã tính sẵn của một request; hàm thuần, không ném với dữ liệu đã qua bộ kiểm.</summary>
+public static class ConditionEvaluator
+{
+    /// <summary>Trả kết quả của điều kiện.</summary>
+    /// <param name="condition">Điều kiện đã qua kiểm kiểu.</param>
+    /// <param name="facts">Các trường của request.</param>
+    public static bool Evaluate(Condition condition, PolicyFacts facts) => condition switch
+    {
+        AllCondition all => all.Items.All(item => Evaluate(item, facts)),
+        AnyCondition any => any.Items.Any(item => Evaluate(item, facts)),
+        NotCondition not => !Evaluate(not.Inner, facts),
+        CompareCondition compare => Compare(compare, facts),
+        _ => throw new ArgumentOutOfRangeException(nameof(condition), condition.GetType().Name, "Loại điều kiện không hỗ trợ.")
+    };
+
+    private static bool Compare(CompareCondition c, PolicyFacts facts)
+    {
+        var left = facts.Get(c.Field);
+        if (c.Op == CompareOperator.Exists)
+        {
+            return !left.IsNull;
+        }
+
+        if (left.IsNull)
+        {
+            return false;
+        }
+
+        if (c.RefField is not null)
+        {
+            var right = facts.Get(c.RefField);
+            return !right.IsNull && Ordered(left, right, c.Op);
+        }
+
+        return c.Op switch
+        {
+            CompareOperator.In => c.Values.Any(v => v.Equals(left)),
+            CompareOperator.NotIn => c.Values.All(v => !v.Equals(left)),
+            CompareOperator.Between => left.Number >= c.Values[0].Number && left.Number <= c.Values[1].Number,
+            _ => Ordered(left, c.Values[0], c.Op)
+        };
+    }
+
+    private static bool Ordered(FieldValue left, FieldValue right, CompareOperator op) => left.Type switch
+    {
+        FieldType.Number => op switch
+        {
+            CompareOperator.Eq => left.Number == right.Number,
+            CompareOperator.Ne => left.Number != right.Number,
+            CompareOperator.Lt => left.Number < right.Number,
+            CompareOperator.Le => left.Number <= right.Number,
+            CompareOperator.Gt => left.Number > right.Number,
+            CompareOperator.Ge => left.Number >= right.Number,
+            _ => false
+        },
+        _ => op switch
+        {
+            CompareOperator.Eq => left.Equals(right),
+            CompareOperator.Ne => !left.Equals(right),
+            _ => false   // bộ kiểm không cho phép < > với Bool / Text
+        }
+    };
+}
+```
+
+`PolicyFacts.From` tính mọi trường vào một `Dictionary<string, FieldValue>` (metadata: chỉ khóa có trong `Reservation.Metadata`, kiểu ép theo khai báo manifest khi bộ máy dựng facts với `metadataKeys`). Thêm overload `From(Reservation, DecisionContext, IReadOnlyDictionary<string, FieldType> metadataKeys)`; overload hai tham số dùng từ điển rỗng.
+
+- [ ] **Step 4: Test xanh** — `dotnet test ... --filter "FullyQualifiedName~TADSS.UnitTests.Policy"` ⇒ PASS.
+
+---
+
+### Task 3: Mô hình file chính sách, bộ đọc JSON nghiêm ngặt và bộ kiểm ngữ nghĩa
+
+**Files:**
+- Create: `src/TADSS.Policy/Documents/*.cs` (theo bản đồ), `src/TADSS.Policy/Parsing/*.cs`, `src/TADSS.Policy/Validation/PolicyDocumentValidator.cs`, `src/TADSS.Policy/Conditions/CompareOperatorText.cs`
+- Test: `tests/TADSS.UnitTests/Policy/PolicyDocumentParserTests.cs`, `PolicyDocumentValidatorTests.cs`; helper `tests/TADSS.UnitTests/TestData/PolicyTestContext.cs` (`static PolicyParseContext Default()` = metadata rỗng + mã lý do của SDK, `REPEATED_PAYMENT_EXPIRY`, `POLICY_NOT_APPLICABLE`)
+
+**Interfaces:**
+- Consumes: Task 2 (`Condition`, `FieldCatalog`, `FieldType`).
+- Produces:
+  - `sealed record PolicyDocument(int SchemaVersion, string Name, string Version, string Currency, IReadOnlyList<GateRule> RejectGates, IReadOnlyList<GateRule> ApprovalGates, IReadOnlyList<BaseRule> Base, IReadOnlyList<Adjustment> Adjustments, DepositBounds Bounds)`
+  - `sealed record GateRule(string Name, Condition When, string ReasonCode, string Reason, IReadOnlyList<RecommendationSpec> Recommendations)`
+  - `sealed record RecommendationSpec(RecommendationType Type, string Text)`
+  - `sealed record BaseRule(string Name, Condition? When, decimal Rate, string ReasonCode, string Reason)`
+  - `enum AdjustmentOperation { Add, Multiply, CapAt, FloorAt }`
+  - `sealed record Adjustment(string Name, Condition When, AdjustmentOperation Op, decimal Value, string ReasonCode, string Reason)`
+  - `sealed record DepositBounds(decimal Floor, decimal Ceiling, decimal? Step)`
+  - `static class PolicyDocumentParser { static PolicyDocument Parse(ReadOnlySpan<byte> utf8Json, PolicyParseContext context); }`
+  - `sealed record PolicyParseContext(IReadOnlyDictionary<string, FieldType> MetadataKeys, IReadOnlySet<string> AllowedReasonCodes)`
+  - `sealed class PolicyValidationException : Exception { IReadOnlyList<PolicyValidationError> Errors; }`, `sealed record PolicyValidationError(string Path, string Message)`
+
+**Schema v1 (đợt A)** — khóa lạ ở **mọi cấp** là lỗi:
+
+```json
+{
+  "schemaVersion": 1,
+  "name": "smashcourt-default",
+  "version": "2.2.0",
+  "currency": "VND",
+  "rejectGates":   [ { "name": "...", "when": {}, "reasonCode": "...", "reason": "..." } ],
+  "approvalGates": [ { "name": "...", "when": {}, "reasonCode": "...", "reason": "...", "recommendations": [ { "type": "REQUIRE_APPROVAL", "text": "..." } ] } ],
+  "base":          [ { "name": "...", "when": {}, "rate": 0.4, "reasonCode": "TIER_DEPOSIT", "reason": "..." }, { "name": "...", "rate": 0.5, "reasonCode": "TIER_DEPOSIT", "reason": "..." } ],
+  "adjustments":   [ { "name": "...", "when": {}, "op": "capAt", "value": 0.3, "reasonCode": "OFF_PEAK_DEPOSIT", "reason": "..." } ],
+  "bounds": { "floor": 0, "ceiling": 1, "step": 0.05 }
+}
+```
+
+Điều kiện: `{ "field": "...", "op": "<toán tử>", "value": ... }`, `{ "field": "...", "op": "...", "ref": "<trường>" }`, `{ "all": [ ... ] }`, `{ "any": [ ... ] }`, `{ "not": { ... } }`. Toán tử chữ: `== != < <= > >= in notIn between exists`.
+
+**Quy tắc kiểm** (mỗi lỗi một `PolicyValidationError` có đường dẫn, ví dụ `$.approvalGates[1].when.all[0].field`; gom **tất cả** lỗi rồi mới ném):
+
+| # | Quy tắc |
+| :---: | :--- |
+| V1 | `schemaVersion = 1`; `name` khớp `^[a-z0-9][a-z0-9-]{2,63}$`; `version` 1…20 ký tự; `currency` khớp `^[A-Z]{3}$` |
+| V2 | Trường trong điều kiện thuộc danh mục (Task 2) hoặc `metadata.<khóa>` đã khai báo; kiểu giá trị khớp kiểu trường; enum đúng tập giá trị; `<,<=,>,>=,between` chỉ với Number; `between` đúng 2 giá trị tăng dần; `in/notIn` ≥ 1 giá trị; `exists` không có `value`; `ref` cùng kiểu, không kèm `value` |
+| V3 | Độ sâu `all/any/not` ≤ 4; `all/any` ≥ 1 phần tử |
+| V4 | Đợt A: khóa `risk`, `riskModel`, `allowRiskDiscount` và mọi trường `risk.*` ⇒ lỗi "chưa hỗ trợ ở đợt A" (C2, D-B) |
+| V5 | `base` ≥ 1 luật; **luật cuối không có `when`**, các luật trước bắt buộc có `when` (C1 tương tự: không luật nào sau luật không điều kiện) |
+| V6 | Mọi tỷ lệ (`rate`, `value` của `capAt/floorAt`, `floor`, `ceiling`, `step`) ∈ [0, 1] và ≤ 4 chữ số thập phân; `0 ≤ floor ≤ ceiling ≤ 1`; `step` > 0 nếu có |
+| V7 | `multiply.value ∈ [0, 10]`; `add.value ∈ [−1, 1]`; ≤ 4 chữ số thập phân |
+| V8 | `reasonCode` khớp `^[A-Z][A-Z0-9_]{2,63}$` và thuộc `AllowedReasonCodes` (mã SDK `ReasonCodes.*` + `REPEATED_PAYMENT_EXPIRY` + `POLICY_NOT_APPLICABLE` + mã khai báo trong manifest) |
+| V9 | `recommendations` chỉ có ở `approvalGates`; `type` thuộc `RecommendationType` |
+| V10 | `name` của luật duy nhất trong file; `reason` 1…500 ký tự; chỗ giữ `{trường}` trong `reason` phải thuộc danh mục |
+
+- [ ] **Step 1: Test đỏ** — `PolicyDocumentParserTests`: đọc đúng file mẫu tối thiểu; mỗi quy tắc V1…V10 một ca sai cho ra đúng đường dẫn lỗi; nhiều lỗi cùng lúc được gom đủ:
+
+```csharp
+[Fact]
+public void Parse_UnknownKeyAnywhere_ReportsPath()
+{
+    var json = Minimal().Replace("\"bounds\":", "\"allowRiskDiscount\": true, \"bounds\":");
+    var act = () => PolicyDocumentParser.Parse(Encoding.UTF8.GetBytes(json), Context());
+    act.Should().Throw<PolicyValidationException>()
+       .Which.Errors.Should().ContainSingle(e => e.Path == "$.allowRiskDiscount");
+}
+
+[Fact]
+public void Parse_BaseWithoutFinalUnconditionalRule_IsRejected()
+{
+    var json = Minimal().Replace("{ \"name\": \"fallback\", \"rate\": 0.5", "{ \"name\": \"fallback\", \"when\": { \"field\": \"customer.isGuest\", \"op\": \"==\", \"value\": true }, \"rate\": 0.5");
+    PolicyDocumentParser.Invoking(_ => PolicyDocumentParser.Parse(Encoding.UTF8.GetBytes(json), Context()))
+        .Should().Throw<PolicyValidationException>().Which.Errors.Should().Contain(e => e.Path == "$.base");
+}
+
+[Theory]
+[InlineData("\"op\": \"multiply\", \"value\": -1")]
+[InlineData("\"op\": \"add\", \"value\": 1.5")]
+[InlineData("\"op\": \"capAt\", \"value\": 0.12345")]
+public void Parse_AdjustmentOutOfBounds_IsRejected(string fragment)
+{
+    var json = MinimalWithAdjustment(fragment);   // JSON tối thiểu + một adjustment khớp mọi đơn, chèn fragment vào chỗ "op"/"value"
+    PolicyDocumentParser.Invoking(_ => PolicyDocumentParser.Parse(Encoding.UTF8.GetBytes(json), Context()))
+        .Should().Throw<PolicyValidationException>().Which.Errors.Should().Contain(e => e.Path == "$.adjustments[0].value");
+}
+```
+
+(`Minimal()` trả JSON tối thiểu hợp lệ gồm 1 luật base không điều kiện; viết trong file test. Ca `Parse_RiskFieldInGate_IsRejectedInStageA` kiểm V4.)
+
+- [ ] **Step 2: Chạy, thấy đỏ.**
+- [ ] **Step 3: Cài đặt** `PolicyJsonReader` (bọc `JsonElement`, theo dõi đường dẫn, `RequireOnly(params string[] allowedKeys)` báo khóa lạ), `ConditionJsonReader`, `PolicyDocumentParser` (đọc ⇒ dựng record), `PolicyDocumentValidator` (V5–V10 trên record). Số đọc bằng `JsonElement.GetDecimal()` (văn hóa bất biến, không qua `double`).
+- [ ] **Step 4: Test xanh.**
+
+---
+
+### Task 4: Bộ máy quyết định và `PolicyDecisionStrategy`
+
+**Files:**
+- Create: `src/TADSS.Policy/Engine/PolicyEvaluator.cs`, `Engine/ReasonTemplate.cs`, `src/TADSS.Policy/PolicyDecisionStrategy.cs`, `src/TADSS.Policy/PolicyReasonCodes.cs`
+- Test: `tests/TADSS.UnitTests/Policy/PolicyEvaluatorTests.cs`, `PolicyEvaluatorPropertyTests.cs`, `PolicyDecisionStrategyTests.cs`
+
+**Interfaces:**
+- Consumes: Task 2, Task 3.
+- Produces:
+  - `static class PolicyEvaluator { static StrategyDecision Decide(PolicyDocument doc, PolicyFacts facts); }`
+  - `sealed class PolicyDecisionStrategy : IReservationDecisionStrategy` — `PolicyDecisionStrategy(PolicyDocument document, IReadOnlyDictionary<string, FieldType> metadataKeys)`; `StrategyName = document.Name`; `StrategyVersion = document.Version`; `CachePolicy = StrategyCachePolicy.Disabled` (K10).
+  - `static class PolicyReasonCodes { const string PolicyNotApplicable = "POLICY_NOT_APPLICABLE"; const string RepeatedPaymentExpiry = "REPEATED_PAYMENT_EXPIRY"; }`
+
+**Thuật toán (C1, C2 đợt A không có rủi ro):**
+
+```csharp
+// src/TADSS.Policy/Engine/PolicyEvaluator.cs (lõi)
+public static StrategyDecision Decide(PolicyDocument doc, PolicyFacts facts)
+{
+    var reject = doc.RejectGates.FirstOrDefault(g => ConditionEvaluator.Evaluate(g.When, facts));
+    if (reject is not null)
+    {
+        return StrategyDecision.Reject(reject.ReasonCode, [ReasonTemplate.Render(reject.Reason, facts)]);
+    }
+
+    var approval = doc.ApprovalGates.FirstOrDefault(g => ConditionEvaluator.Evaluate(g.When, facts));
+    if (approval is not null)
+    {
+        return StrategyDecision.RequireApproval(
+            approval.ReasonCode,
+            [ReasonTemplate.Render(approval.Reason, facts)],
+            approval.Recommendations.Select(r => new DecisionRecommendation(r.Type, r.Text)).ToArray());
+    }
+
+    var baseRule = doc.Base.First(rule => rule.When is null || ConditionEvaluator.Evaluate(rule.When, facts));
+    var rate = baseRule.Rate;
+    var reasonCode = baseRule.ReasonCode;
+    var reasons = new List<string> { ReasonTemplate.Render(baseRule.Reason, facts) };
+
+    foreach (var adjustment in doc.Adjustments.Where(a => ConditionEvaluator.Evaluate(a.When, facts)))
+    {
+        var next = adjustment.Op switch
+        {
+            AdjustmentOperation.Add => rate + adjustment.Value,
+            AdjustmentOperation.Multiply => rate * adjustment.Value,
+            AdjustmentOperation.CapAt => Math.Min(rate, adjustment.Value),
+            AdjustmentOperation.FloorAt => Math.Max(rate, adjustment.Value),
+            _ => throw new ArgumentOutOfRangeException(nameof(adjustment), adjustment.Op, "Phép điều chỉnh không hỗ trợ.")
+        };
+
+        // Mã lý do của quyết định = mã của điều chỉnh CUỐI CÙNG làm đổi tỷ lệ (Default: chỉ ghi OFF_PEAK_DEPOSIT khi thật sự giảm)
+        if (next != rate)
+        {
+            reasonCode = adjustment.ReasonCode;
+            reasons.Add(ReasonTemplate.Render(adjustment.Reason, facts));
+        }
+
+        rate = next;
+    }
+
+    if (doc.Bounds.Step is { } step)
+    {
+        rate = Math.Ceiling(rate / step) * step;   // làm tròn LÊN theo bước
+    }
+
+    rate = Math.Clamp(rate, doc.Bounds.Floor, doc.Bounds.Ceiling);           // trần là giới hạn tuyệt đối
+    rate = Math.Round(rate, 4, MidpointRounding.AwayFromZero);               // composer đòi ≤ 4 chữ số thập phân
+    return StrategyDecision.Approve(rate, reasonCode, reasons);
+}
+```
+
+`PolicyDecisionStrategy.EvaluateAsync`: nếu `reservation.Currency != document.Currency` ⇒ trả `StrategyDecision.Approve(1m, PolicyReasonCodes.PolicyNotApplicable, ["Chính sách {name} không áp dụng cho tiền tệ {currency}; áp dụng cọc 100 %."])` (điều chỉnh R6: tự trả, không ném); ngược lại dựng `PolicyFacts.From(reservation, context, metadataKeys)` rồi gọi `PolicyEvaluator.Decide`. Không giữ trạng thái đổi được (test `StrategyImplementations_AreStateless_HaveNoMutableFields` phải nhận cả `PolicyDecisionStrategy`).
+
+- [ ] **Step 1: Test đỏ** — `PolicyEvaluatorTests`: cổng từ chối thắng cổng duyệt dù khai báo sau (C1); trong mỗi nhóm luật đầu tiên khớp thắng; base theo thứ tự, luật cuối bắt mọi trường hợp; `capAt` không giảm ⇒ giữ mã base; `capAt` giảm ⇒ mã của điều chỉnh; nhiều điều chỉnh áp theo thứ tự khai báo; `step` làm tròn lên rồi chặn trần (ví dụ `ceiling 0.83`, `step 0.05`, r = 0.82 ⇒ 0.83); kết quả luôn ≤ 4 chữ số thập phân; tiền tệ khác ⇒ `APPROVED` 1.0 `POLICY_NOT_APPLICABLE`.
+  `PolicyEvaluatorPropertyTests` (lưới tất định như `DefaultDecisionPolicyPropertyTests`): với mọi tổ hợp, `rate ∈ [floor, ceiling]`; gọi hai lần cùng đầu vào ⇒ cùng kết quả.
+- [ ] **Step 2: Chạy, thấy đỏ.**
+- [ ] **Step 3: Cài đặt** như trên; `ReasonTemplate.Render` thay `{đường dẫn}` bằng giá trị đã định dạng (số tiền `#,0.##`, tỷ lệ phần trăm `0.##%` khi tên trường là tỷ lệ).
+- [ ] **Step 4: Test xanh**; thêm `PolicyDecisionStrategy` vào dữ liệu của `StrategyDependencyPurityTests` và test không trạng thái.
+
+---
+
+### Task 5: File Default / MockAlternative và test tương đương (O1a phần lưới + replay)
+
+**Files:**
+- Create: `src/TADSS.Runtime.Api/policies/smashcourt-default.json`, `smashcourt-mock.json` (đánh dấu `<None Update="policies\**" CopyToOutputDirectory="PreserveNewest" />` trong `TADSS.Runtime.Api.csproj`)
+- Create: `tests/TADSS.UnitTests/Policy/DefaultPolicyEquivalenceTests.cs`, `MockPolicyEquivalenceTests.cs`, `tests/TADSS.UnitTests/TestData/PolicyJsonFactory.cs`, `tests/TADSS.UnitTests/TestData/DefaultPolicyGrid.cs` (lưới + `OptionsFor(string)` + `Build(...)` chuyển từ `DefaultDecisionPolicyPropertyTests`, lớp cũ gọi lại lớp này), `tests/TADSS.UnitTests/Policy/ReplayEquivalenceTests.cs`, `tests/TADSS.UnitTests/TestData/SmashCourtReplayCsv.cs`
+- Modify: `tests/TADSS.UnitTests/TestData/RepositoryPaths.cs` (thêm `static string PolicyFile(string name)` trỏ `src/TADSS.Runtime.Api/policies/<name>`)
+
+**Interfaces:**
+- Consumes: Task 4.
+- Produces: `static class PolicyJsonFactory { static string Default(DefaultStrategyOptions o, string name, string version); static string Mock(MockAlternativeStrategyOptions o, string name, string version); }` (sinh JSON tương đương từ options, dùng cho lưới cấu hình).
+
+**File Default** (`smashcourt-default.json`, tương đương **cấu hình bản deploy** P6-59):
+
+```json
+{
+  "schemaVersion": 1, "name": "smashcourt-default", "version": "2.2.0", "currency": "VND",
+  "rejectGates": [
+    { "name": "repeated-payment-expiry",
+      "when": { "all": [ { "field": "customer.history.paymentExpiredCount", "op": ">=", "value": 5 },
+                         { "field": "customer.history.paymentExpiredCount", "op": ">", "ref": "customer.history.completedCount" } ] },
+      "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+      "reason": "Khách có {customer.history.paymentExpiredCount} lần giữ chỗ hết hạn thanh toán và {customer.history.completedCount} lần hoàn tất (ngưỡng 5)." } ],
+  "approvalGates": [
+    { "name": "high-value", "when": { "field": "totalPrice", "op": ">=", "value": 2000000 },
+      "reasonCode": "HIGH_VALUE_REVIEW", "reason": "Giá trị đơn {totalPrice} {currency} đạt ngưỡng cần duyệt 2,000,000 {currency}.",
+      "recommendations": [ { "type": "REQUIRE_APPROVAL", "text": "Manager xem xét đơn giá trị lớn và quyết định mức cọc." } ] },
+    { "name": "no-show-history", "when": { "field": "customer.history.noShowCount", "op": ">=", "value": 2 },
+      "reasonCode": "NO_SHOW_HISTORY_REVIEW", "reason": "Khách có {customer.history.noShowCount} lần không đến (ngưỡng 2).",
+      "recommendations": [ { "type": "REQUIRE_APPROVAL", "text": "Manager xem xét lịch sử không đến của khách và quyết định mức cọc." } ] } ],
+  "base": [
+    { "name": "guest", "when": { "field": "customer.isGuest", "op": "==", "value": true }, "rate": 0.5, "reasonCode": "TIER_DEPOSIT", "reason": "Áp dụng cọc 50% cho khách vãng lai." },
+    { "name": "silver", "when": { "field": "customer.tier", "op": "==", "value": "SILVER" }, "rate": 0.4, "reasonCode": "TIER_DEPOSIT", "reason": "Áp dụng cọc 40% cho hạng SILVER." },
+    { "name": "gold", "when": { "field": "customer.tier", "op": "==", "value": "GOLD" }, "rate": 0.3, "reasonCode": "TIER_DEPOSIT", "reason": "Áp dụng cọc 30% cho hạng GOLD." },
+    { "name": "premium", "when": { "field": "customer.tier", "op": "in", "value": ["PLATINUM", "DIAMOND"] }, "rate": 0.2, "reasonCode": "TIER_DEPOSIT", "reason": "Áp dụng cọc 20% cho hạng {customer.tier}." },
+    { "name": "standard", "rate": 0.5, "reasonCode": "TIER_DEPOSIT", "reason": "Áp dụng cọc 50% cho hạng STANDARD." } ],
+  "adjustments": [
+    { "name": "off-peak", "op": "capAt", "value": 0.3, "reasonCode": "OFF_PEAK_DEPOSIT",
+      "when": { "all": [ { "field": "customer.isGuest", "op": "==", "value": false },
+                         { "field": "customer.tier", "op": "in", "value": ["STANDARD", "SILVER"] },
+                         { "field": "customer.history.noShowCount", "op": "<=", "value": 0 },
+                         { "field": "customer.history.paymentExpiredCount", "op": "<=", "value": 0 },
+                         { "field": "isPeak", "op": "==", "value": false } ] },
+      "reason": "Giảm cọc giờ thấp điểm cho khách chưa có lịch sử rủi ro: còn 30%." } ],
+  "bounds": { "floor": 0, "ceiling": 1 }
+}
+```
+
+**File Mock** (`smashcourt-mock.json`, tương đương `MockAlternativeStrategyOptions` mặc định): `approvalGates` = `all[isPeak == true, totalPrice >= 1500000]` ⇒ `HIGH_VALUE_REVIEW` kèm hai khuyến nghị `REQUIRE_APPROVAL`, `ALTERNATIVE_SLOT`; `base` = `isPeak == true` ⇒ 0.5 `PEAK_HOUR_DEPOSIT`, cuối ⇒ 0.3 `OFF_PEAK_DEPOSIT`; không điều chỉnh.
+
+**So sánh tương đương (C5)**: trạng thái, tỷ lệ, `ReasonCode`, danh sách **loại** khuyến nghị. Không so câu chữ `reasons`. (Số tiền cọc, hạn duyệt, loại thực thi do runtime tính từ cùng trạng thái và tỷ lệ ⇒ được bảo đảm khi hai trường trên khớp; test tích hợp Task 8 so cả chúng qua API.)
+
+- [ ] **Step 1: Test đỏ**:
+
+```csharp
+public class DefaultPolicyEquivalenceTests
+{
+    public static IEnumerable<object[]> Grid() =>
+        from configuration in new[] { "deploy", "alternative", "code-default" }
+        from customer in DefaultPolicyGrid.Customers()
+        from start in DefaultPolicyGrid.Starts()
+        from noShow in new[] { 0, 1, 2, 3 }
+        from payment in new[] { (0, 12), (1, 12), (4, 12), (5, 12), (6, 12), (0, 0), (4, 0), (5, 0), (6, 0) }
+        from price in new[] { 0m, 228_000m, 1_999_999m, 2_000_000m, 2_000_001m }
+        select new object[] { configuration, customer!, start, noShow, payment.Item1, payment.Item2, price };
+
+    [Theory]
+    [MemberData(nameof(Grid))]
+    [Trait("CatalogId", "UT-16")]
+    public async Task Decide_SameInput_MatchesCSharpDefault(string configuration, object customer, string start, int noShow, int expired, int completed, decimal price)
+    {
+        var options = DefaultPolicyGrid.OptionsFor(configuration);
+        var csharp = new DefaultDecisionStrategy(options);
+        var policy = new PolicyDecisionStrategy(PolicyDocumentParser.Parse(
+            Encoding.UTF8.GetBytes(PolicyJsonFactory.Default(options, "smashcourt-default", "2.2.0")), PolicyTestContext.Default()), new Dictionary<string, FieldType>());
+
+        var (reservation, context) = DefaultPolicyGrid.Build(customer, start, noShow, expired, completed, price);
+        var expected = await csharp.EvaluateAsync(reservation, context, CancellationToken.None);
+        var actual = await policy.EvaluateAsync(reservation, context, CancellationToken.None);
+
+        actual.Status.Should().Be(expected.Status);
+        actual.DepositRate.Should().Be(expected.DepositRate);
+        actual.ReasonCode.Should().Be(expected.ReasonCode);
+        actual.Recommendations.Select(r => r.Type).Should().Equal(expected.Recommendations.Select(r => r.Type));
+    }
+
+    [Fact]
+    [Trait("CatalogId", "UT-16")]
+    public void ShippedDefaultFile_EqualsFactoryOutputForDeployOptions()
+    {
+        // File đi kèm image phải đúng là cấu hình deploy: so record sau khi đọc, không so chuỗi JSON
+        var shipped = PolicyDocumentParser.Parse(File.ReadAllBytes(RepositoryPaths.PolicyFile("smashcourt-default.json")), PolicyTestContext.Default());
+        var fromOptions = PolicyDocumentParser.Parse(Encoding.UTF8.GetBytes(
+            PolicyJsonFactory.Default(DefaultDecisionStrategyOffPeakDiscountTests.DeployOptions(enabled: true), "smashcourt-default", "2.2.0")), PolicyTestContext.Default());
+        shipped.Should().BeEquivalentTo(fromOptions, o => o.Excluding(m => m.Path.EndsWith("Reason")));
+    }
+}
+```
+
+(Lưới dùng chung nằm ở `TestData/DefaultPolicyGrid.cs`; `DefaultDecisionPolicyPropertyTests` gọi lại lớp này để hai bộ test không chép lưới.) `"code-default"` = `new DefaultStrategyOptions()` (giảm cọc tắt). `MockPolicyEquivalenceTests` tương tự với lưới `isPeak × giá`.
+
+`ReplayEquivalenceTests` (O1a, replay 215 đơn): đọc `data/private/smashcourt_bookings.csv` (gitignore) bằng `SmashCourtReplayCsv` (ánh xạ **cùng quy tắc** với `tools/evidence/replay.py`: `items` JSON, `final_total`, `tier_rank`, `history_*`, `created_at` làm `RequestedAt`; ghi chú tham chiếu dòng của replay.py trong comment lớp); với mỗi đơn so C# Default (cấu hình deploy) và file shipped như trên. **Không có file CSV ⇒ `Skip` có lý do** (máy CI không có dữ liệu riêng), kèm `[Trait("Category", "PrivateData")]`.
+
+- [ ] **Step 2: Chạy, thấy đỏ** (thiếu `PolicyJsonFactory`, file shipped).
+- [ ] **Step 3: Viết `PolicyJsonFactory`** (dựng JSON bằng `Utf8JsonWriter` từ options: ngưỡng, tỷ lệ theo hạng, danh sách hạng giảm cọc, ngưỡng lịch sử; **bỏ** cổng từ chối khi `PaymentExpiryRejectThreshold = 0` và điều chỉnh khi `OffPeakDiscountEnabled = false`), file shipped, `SmashCourtReplayCsv`.
+- [ ] **Step 4: Test xanh** cho cả lưới (khoảng 3 × 6 × 10 × 4 × 9 × 5 = 64.800 ca, chạy dưới vài giây vì thuần). Chạy `ReplayEquivalenceTests` trên máy có dữ liệu: 215/215 khớp ⇒ ghi kết quả vào mục Kết quả cuối file.
+
+---
+
+### Task 6: `manifest.json`, `routing.json` và `PolicySet` (phần thuần của K7, K8)
+
+**Files:**
+- Create: `src/TADSS.Policy/Sets/PolicyManifest.cs`, `ManifestEntry.cs`, `ManifestParser.cs`, `PolicySource.cs`, `PolicySet.cs`, `PolicySetBuilder.cs`; `src/TADSS.Policy/Routing/RoutingDocument.cs`, `RoutingRule.cs`, `Experiment.cs`, `ExperimentArm.cs`, `RoutingDocumentParser.cs`, `ExperimentBucketer.cs`
+- Create: `src/TADSS.Runtime.Api/policies/manifest.json`, `routing.json`
+- Test: `tests/TADSS.UnitTests/Policy/PolicySetBuilderTests.cs`, `RoutingDocumentParserTests.cs`, `ExperimentBucketerTests.cs`
+
+**Interfaces:**
+- Consumes: Task 3, Task 4.
+- Produces:
+  - `sealed record PolicySource(byte[] ManifestBytes, IReadOnlyDictionary<string, byte[]> Files)` (khóa = đường dẫn tương đối trong manifest)
+  - `sealed record PolicyManifest(int SchemaVersion, string SetVersion, string Currency, IReadOnlySet<string> ReasonCodes, IReadOnlyDictionary<string, FieldType> MetadataKeys, ManifestEntry Routing, IReadOnlyList<ManifestEntry> Policies)`; `sealed record ManifestEntry(string Path, string Sha256)`
+  - `sealed record RoutingDocument(int SchemaVersion, string Default, IReadOnlyList<RoutingRule> Rules, Experiment? Experiment)`; `sealed record RoutingRule(string Name, Condition When, string Strategy)`; `sealed record Experiment(string Id, string Salt, string HashVersion, ExperimentUnit Unit, Condition? When, IReadOnlyList<ExperimentArm> Arms)`; `enum ExperimentUnit { Customer, Reservation }`; `sealed record ExperimentArm(string Name, string Strategy, int RangeStart, int RangeEnd, int Active)`
+  - `sealed record PolicySet(string SetVersion, string ContentSha256, string RoutingSha256, PolicyManifest Manifest, RoutingDocument Routing, IReadOnlyList<PolicyDocument> Policies, string ContentJson)`
+  - `static class PolicySetBuilder { static PolicySet Build(PolicySource source, IReadOnlySet<string> externalStrategyNames, bool experimentSecretConfigured); }` — ném `PolicyValidationException` gom mọi lỗi.
+  - `static class ExperimentBucketer { static int Bucket(byte[] secret, string experimentId, string salt, string unitKey); }` (0…9999)
+
+**Định dạng:**
+
+```json
+// manifest.json
+{ "schemaVersion": 1, "setVersion": "2026-12-01.1", "currency": "VND",
+  "reasonCodes": [], "metadataKeys": {},
+  "routing":  { "path": "routing.json", "sha256": "<hex>" },
+  "policies": [ { "path": "smashcourt-default.json", "sha256": "<hex>" }, { "path": "smashcourt-mock.json", "sha256": "<hex>" } ] }
+
+// routing.json
+{ "schemaVersion": 1, "default": "smashcourt-default", "rules": [] }
+```
+
+`experiment` (tùy chọn, tối đa một): `{ "id", "salt", "hashVersion": "HMAC-SHA256-v1", "unit": "customer|reservation", "when"?, "arms": [ { "name", "strategy", "rangeStart", "rangeEnd", "active" } ] }`. Bucket = `HMAC-SHA256(secret, UTF8(id + "|" + salt + "|" + unitKey))`, 8 byte đầu big-endian `ulong` mod 10000. `unit = customer` dùng `CustomerId`, khách vãng lai (không có mã) dùng `ReservationId`. Đơn thuộc nhánh khi `rangeStart ≤ bucket < rangeStart + active`.
+
+**Bốn bước kiểm (K7, phần thuần):**
+1. **Schema:** đọc manifest; mọi file trong manifest có trong `Files` và **SHA-256 khớp** (thiếu / lệch ⇒ lỗi tại `$.policies[i].sha256`); đọc từng file chính sách (Task 3) và `routing.json`.
+2. **Ngữ nghĩa:** `currency` của mọi file chính sách = `currency` của manifest; `name` các file duy nhất; khóa metadata và mã lý do lấy từ manifest.
+3. **Liên kết:** `default`, `rules[].strategy`, `arms[].strategy` thuộc (tên các file chính sách ∪ `externalStrategyNames`, tức hai strategy C# đăng ký sẵn); tên file chính sách không trùng tên strategy C#; `0 ≤ rangeStart < rangeEnd ≤ 10000`, `0 ≤ active ≤ rangeEnd − rangeStart`, các đoạn của nhánh **không chồng nhau**; có `experiment` mà chưa cấu hình bí mật ⇒ lỗi; `hashVersion` khác `HMAC-SHA256-v1` ⇒ lỗi.
+4. **Dựng:** `ContentSha256` = SHA-256 của `ManifestBytes` (manifest đã chứa băm của mọi file); `RoutingSha256` = băm của `routing.json`; `ContentJson` = JSON `{ "manifest": <manifest>, "files": { "<path>": <nội dung file> } }` để lưu `policy_sets` (tái lập).
+
+- [ ] **Step 1: Test đỏ** — `PolicySetBuilderTests`: bộ shipped hợp lệ; SHA-256 lệch; file thiếu; currency lệch; trùng tên; định tuyến trỏ strategy không có; nhánh chồng nhau; có experiment mà không có bí mật; `ContentSha256` đổi khi một file đổi. `ExperimentBucketerTests`: tất định (cùng vào ⇒ cùng ô); phân bố gần đều trên 100.000 khóa ngẫu nhiên cố định seed (mỗi phần mười trong 10 % ± 1 %); **tăng `active` từ 1000 lên 2000 giữ nguyên mọi đơn đã thuộc nhánh** (tính trên 10.000 khóa); đổi `salt` ⇒ xáo lại.
+- [ ] **Step 2: Chạy, thấy đỏ.**
+- [ ] **Step 3: Cài đặt**; tạo `manifest.json` + `routing.json` shipped (tính SHA-256 hai file chính sách bằng `sha256sum` sau khi Task 5 xong).
+- [ ] **Step 4: Test xanh.** Thêm test bảo vệ: `ShippedManifest_HashesMatchFiles` (đọc thư mục `policies/` thật) để quên cập nhật băm thì CI đỏ.
+
+---
+
+### Task 7: Lưu `policy_sets` và năm cột nguồn gốc trong audit
+
+**Files:**
+- Create: `src/TADSS.Application/Abstractions/Persistence/IPolicySetStore.cs`, `PolicySetRecord.cs`
+- Create: `src/TADSS.Infrastructure/Persistence/Entities/PolicySetEntity.cs`, `Configurations/PolicySetConfiguration.cs`, `EfPolicySetStore.cs`
+- Modify: `TadssDbContext.cs` (`DbSet<PolicySetEntity> PolicySets`), `Entities/DecisionExecutionEntity.cs`, `Configurations/DecisionExecutionConfiguration.cs`, `DecisionAuditMapper.cs`, `Abstractions/Persistence/DecisionExecutionRecord.cs`, `PersistenceServiceCollectionExtensions.cs`
+- Create: migration `<timestamp>_PolicySetsAndDecisionProvenance`
+- Test: `tests/TADSS.IntegrationTests/Policy/EfPolicySetStoreTests.cs`, `PolicySetsAppendOnlyTests.cs`
+
+**Interfaces:**
+- Produces:
+  - `sealed record PolicySetRecord(string SetVersion, string ContentSha256, string ContentJson, DateTimeOffset CreatedAt)`
+  - `interface IPolicySetStore { Task<Guid> EnsurePersistedAsync(PolicySetRecord record, CancellationToken ct); }` — **idempotent theo `ContentSha256`**: đã có thì trả id cũ (bắt vi phạm unique `23505` khi hai instance cùng ghi, đọc lại id).
+  - `DecisionExecutionRecord` thêm 5 tham số cuối có mặc định null: `Guid? PolicySetId = null, string? ExperimentId = null, string? Arm = null, Guid? RiskTableId = null, string? RiskFallbackReason = null` (đợt A luôn ghi hai cột rủi ro null).
+
+**Schema:**
+
+| Bảng / cột | Kiểu | Ghi chú |
+| :--- | :--- | :--- |
+| `tadss.policy_sets.id` | `uuid` PK | |
+| `set_version` | `varchar(64)` not null | |
+| `content_sha256` | `char(64)` not null, **unique** | |
+| `content` | `jsonb` not null | `ContentJson` |
+| `created_at` | `timestamptz` not null | µs (như `AuditTimestamps`) |
+| Trigger chỉ ghi thêm | như `decision_overrides` / `decision_outcomes` (chặn UPDATE / DELETE) | chép đúng mẫu trigger trong migration `DecisionPersistenceV2` |
+| `decision_executions.policy_set_id` | `uuid` null, FK `policy_sets(id)` | |
+| `decision_executions.experiment_id` | `varchar(64)` null | |
+| `decision_executions.arm` | `varchar(64)` null | |
+| `decision_executions.risk_table_id` | `uuid` null | FK thêm ở đợt B |
+| `decision_executions.risk_fallback_reason` | `varchar(64)` null | |
+
+- [ ] **Step 1: Test đỏ** (Testcontainers, kế thừa `IntegrationTestBase`, `[Collection(TadssInfrastructureCollection.Name)]`): ghi mới trả id; ghi lại cùng băm trả **cùng id**; hai lời gọi song song cùng băm ⇒ một bản ghi, cùng id; `UPDATE`/`DELETE` trên `policy_sets` bị trigger chặn; ghi quyết định có `PolicySetId`, `ExperimentId`, `Arm` rồi đọc lại đúng; quyết định cũ (cột null) vẫn đọc được.
+- [ ] **Step 2: Chạy, thấy đỏ.**
+- [ ] **Step 3: Cài đặt entity, cấu hình, store, mapper; tạo migration:**
+  `ASPNETCORE_ENVIRONMENT=Testing ConnectionStrings__DefaultConnection="Host=localhost;Database=x" dotnet ef migrations add PolicySetsAndDecisionProvenance --project src/TADSS.Infrastructure --startup-project src/TADSS.Runtime.Api`
+  rồi thêm tay đoạn tạo trigger chỉ ghi thêm (chép mẫu `DecisionPersistenceV2`). **Không** chạy `database update` lên Neon.
+- [ ] **Step 4: Test xanh** — `dotnet test TADSS.slnx -c Release --no-build --filter "FullyQualifiedName~TADSS.IntegrationTests"` (cần Docker).
+
+---
+
+### Task 8: Snapshot bất biến, `DecisionService` và shadow dùng chung snapshot (K1)
+
+**Files:**
+- Create: `src/TADSS.Application/Decisions/DecisionSnapshot.cs`, `IDecisionSnapshotProvider.cs`, `DecisionSnapshotHolder.cs`, `LegacySnapshotFactory.cs`, `SnapshotRoute.cs`
+- Modify: `Decisions/DecisionService.cs`, `Decisions/DecisionComposition.cs`, `Decisions/DecisionResponseComposer.cs` (truyền 3 trường nguồn gốc vào record), `Decisions/DecisionPathWarmup.cs`, `Shadow/ShadowWorkItem.cs`, `Shadow/ShadowDispatcher.cs`, `Shadow/ShadowExecutor.cs`, `ApplicationServiceCollectionExtensions.cs`
+- Test: `tests/TADSS.UnitTests/Application/Decisions/DecisionSnapshotTests.cs`, `DecisionServiceSnapshotTests.cs`, `tests/TADSS.UnitTests/Application/Shadow/ShadowSnapshotTests.cs`
+
+**Interfaces:**
+- Produces:
+  - `sealed record SnapshotRoute(RegisteredStrategy Strategy, string? RuleName, string? ExperimentId, string? Arm)`
+  - `sealed class DecisionSnapshot { IReadOnlyDictionary<string, RegisteredStrategy> Strategies; Guid? PolicySetId; string? PolicySetVersion; string? PolicySetContentSha256; string? RoutingVersion; SnapshotRoute Route(Reservation reservation, DecisionContext context); bool TryResolve(string name, out RegisteredStrategy strategy); }` — `Route` dùng hàm định tuyến truyền vào lúc dựng (`Func<Reservation, DecisionContext, SnapshotRoute>`).
+  - `interface IDecisionSnapshotProvider { DecisionSnapshot Current { get; } }`
+  - `sealed class DecisionSnapshotHolder : IDecisionSnapshotProvider { void Swap(DecisionSnapshot next); }` (dùng `Volatile.Write` / `Volatile.Read`).
+  - `static class LegacySnapshotFactory { static DecisionSnapshot Create(IStrategyRegistry registry, IStrategyRouter router); }` — `PolicySetId = null`, route qua `router.Route(reservation)` (bảng định tuyến nạp nóng của `Tadss:Routing` giữ nguyên hành vi).
+  - `ShadowWorkItem` thêm tham số `DecisionSnapshot Snapshot`.
+
+**Sửa `DecisionService.EvaluateCoreAsync`** (sau bước idempotency, trước `_itemDurationPolicy`):
+
+```csharp
+// K1: lấy snapshot MỘT lần; mọi bước sau (định tuyến, strategy, ghi nguồn gốc, shadow) chỉ dùng biến này
+var snapshot = _snapshots.Current;
+_itemDurationPolicy.EnsureWithinLimits(reservation);
+
+var nowUtc = AuditTimestamps.TruncateToMicroseconds(_timeProvider.GetUtcNow());
+var context = new DecisionContext(nowUtc, _calendar);
+var route = snapshot.Route(reservation, context);
+var registered = route.Strategy;
+// ... evaluator như cũ ...
+var composed = _composer.Compose(new DecisionComposition(
+    /* các tham số hiện có */,
+    PolicySetId: snapshot.PolicySetId,
+    ExperimentId: route.ExperimentId,
+    Arm: route.Arm));
+// ...
+_shadowDispatcher.Dispatch(
+    registered.Strategy.StrategyName,
+    new ShadowWorkItem(request, reservation, requestHash, nowUtc, correlationId, snapshot, activity?.Context));
+```
+
+`ShadowExecutor` lấy strategy shadow bằng `item.Snapshot.TryResolve(shadowName, …)`; không có trong snapshot ⇒ bỏ qua, metric `shadow skipped` với lý do `not_in_snapshot` (không ném, INV-8). `ShadowDispatcher` kiểm tên strategy shadow với snapshot **lúc khởi động** (giữ thông báo lỗi hiện có).
+
+`IStrategyRouter` (legacy) vẫn được dùng bên trong `LegacySnapshotFactory`; snapshot legacy được dựng **mỗi khi** bảng định tuyến legacy đổi (đăng ký callback hiện có của `StrategyRouter` hoặc dựng route lười qua `router.Route` nên luôn đọc bảng hiện hành — chọn cách lười: `Route = (r, _) => Map(router.Route(r))`, vì hành vi legacy là đọc bảng hiện hành).
+
+- [ ] **Step 1: Test đỏ:**
+
+```csharp
+[Fact]
+[Trait("CatalogId", "UT-17")]
+public async Task Evaluate_SnapshotSwappedBetweenCallsWithSameKey_ReplaysFirstDecision()
+{
+    var holder = new DecisionSnapshotHolder(SnapshotWith(rate: 0.5m));
+    var service = DecisionServiceFactory.Create(holder);            // TestDoubles: store trong bộ nhớ có idempotency
+    var first = await service.EvaluateAsync(Request(), "key-1", null, CancellationToken.None);
+
+    holder.Swap(SnapshotWith(rate: 0.9m));
+    var second = await service.EvaluateAsync(Request(), "key-1", null, CancellationToken.None);
+
+    second.Should().BeEquivalentTo(first);
+}
+
+[Fact]
+[Trait("CatalogId", "UT-17")]
+public async Task Evaluate_SnapshotSwappedDuringEvaluation_UsesSnapshotTakenAtStart()
+{
+    var holder = new DecisionSnapshotHolder(SnapshotWith(rate: 0.5m, onEvaluate: () => holder.Swap(SnapshotWith(rate: 0.9m))));
+    var result = await DecisionServiceFactory.Create(holder).EvaluateAsync(Request(), "key-2", null, CancellationToken.None);
+    result.Deposit!.Rate.Should().Be(0.5m);
+}
+
+[Fact]
+[Trait("CatalogId", "UT-17")]
+public async Task Shadow_SnapshotSwappedBeforeShadowRuns_UsesPrimarySnapshot() { /* ShadowExecutor nhận item có Snapshot A; holder đã Swap sang B; strategy shadow lấy từ A */ }
+
+[Fact]
+public async Task Evaluate_PolicySnapshot_RecordsProvenanceColumns() { /* record ghi PolicySetId, ExperimentId, Arm của route */ }
+```
+
+(Test double đặt trong `tests/TADSS.UnitTests/TestDoubles/`: `CallbackStrategy` (strategy trả tỷ lệ cố định, gọi `onEvaluate` trước khi trả) và `DecisionServiceFactory.Create(IDecisionSnapshotProvider)` dựng `DecisionService` với store audit trong bộ nhớ có ràng buộc idempotency, dựa trên các test double `DecisionService` đang có trong thư mục đó.)
+- [ ] **Step 2: Chạy, thấy đỏ.**
+- [ ] **Step 3: Cài đặt**; DI: `DecisionSnapshotHolder` singleton, `IDecisionSnapshotProvider` trỏ tới nó; cờ tắt ⇒ holder khởi tạo bằng `LegacySnapshotFactory.Create(...)`.
+- [ ] **Step 4: Toàn bộ test hiện có phải xanh nguyên vẹn** (cờ tắt) — `dotnet test TADSS.slnx -c Release --no-build` (unit + integration). Đây là bằng chứng "mặc định không đổi hành vi".
+
+---
+
+### Task 9: Bảng định tuyến từ `routing.json` và thí nghiệm (K8)
+
+**Files:**
+- Create: `src/TADSS.Application/Routing/PolicyRoutingTable.cs`
+- Test: `tests/TADSS.UnitTests/Application/Routing/PolicyRoutingTableTests.cs`
+
+**Interfaces:**
+- Consumes: Task 6 (`RoutingDocument`, `ExperimentBucketer`), Task 8 (`SnapshotRoute`).
+- Produces: `sealed class PolicyRoutingTable { static PolicyRoutingTable Compile(RoutingDocument doc, IReadOnlyDictionary<string, RegisteredStrategy> strategies, IReadOnlyDictionary<string, FieldType> metadataKeys, byte[]? experimentSecret); SnapshotRoute Route(Reservation reservation, DecisionContext context); }`
+
+**Thứ tự:** (1) có `experiment`, `when` khớp (hoặc không có `when`), ô thuộc một nhánh đang hoạt động ⇒ strategy của nhánh, ghi `ExperimentId`, `Arm`; (2) luật `rules` đầu tiên khớp ⇒ strategy của luật, `RuleName`; (3) `default`.
+
+- [ ] **Step 1: Test đỏ**: luật đầu tiên khớp thắng; không luật nào ⇒ default; đơn trong nhánh ⇒ strategy nhánh + `ExperimentId`/`Arm`; đơn ngoài mọi nhánh ⇒ đi tiếp luật/default, `ExperimentId` null; khách vãng lai chia theo mã đơn; cùng khách hai đơn ⇒ cùng nhánh (`unit = customer`); `metadata.<khóa>` dùng được trong `when`.
+- [ ] **Step 2: Chạy, thấy đỏ.**
+- [ ] **Step 3: Cài đặt** (facts dựng một lần mỗi lần `Route`, dùng `PolicyFacts.From(reservation, context, metadataKeys)`).
+- [ ] **Step 4: Test xanh.**
+
+---
+
+### Task 10: Nạp lúc khởi động, nạp nóng, cấu hình và metric (K7)
+
+**Files:**
+- Create: `src/TADSS.Application/Options/PolicyOptions.cs`, `PolicyOptionsValidator.cs`, `src/TADSS.Application/Abstractions/Policies/IPolicySourceReader.cs`, `src/TADSS.Application/Policies/PolicySnapshotLoader.cs`, `src/TADSS.Application/Policies/PolicyReloadOutcome.cs`
+- Create: `src/TADSS.Infrastructure/Policies/FilePolicySourceReader.cs`, `PolicyDirectoryWatcherService.cs`
+- Create: `src/TADSS.Runtime.Api/Composition/PolicyServiceCollectionExtensions.cs`
+- Modify: `TADSS.Application/Common/TadssMetrics.cs` + `TadssMetricNames.cs`, `Runtime.Api/Program.cs` hoặc `Composition/StrategyServiceCollectionExtensions.cs` (gọi `AddPolicies`), `src/TADSS.Runtime.Api/appsettings.json` (section mặc định `Enabled: false`), `docs/guides/CONFIGURATION_REFERENCE.md` (DOC-4)
+- Test: `tests/TADSS.UnitTests/Application/Policies/PolicySnapshotLoaderTests.cs`, `tests/TADSS.IntegrationTests/Policy/PolicyHotReloadTests.cs`, `tests/TADSS.UnitTests/Architecture/ConfigurationDocumentationTests.cs` (tự đỏ nếu quên tài liệu)
+
+**Interfaces:**
+- Consumes: Task 6–9.
+- Produces:
+  - `sealed class PolicyOptions { const string SectionName = "Tadss:Policies"; bool Enabled; string Directory = "policies"; string? ExperimentSecret; int ReloadDebounceMs = 1000; }` + validator (`Directory` không rỗng; `ReloadDebounceMs` 100…60000; `ExperimentSecret` nếu có là base64 ≥ 32 byte).
+  - `interface IPolicySourceReader { Task<PolicySource> ReadAsync(CancellationToken ct); }`
+  - `sealed class PolicySnapshotLoader { Task<PolicyReloadOutcome> LoadAsync(CancellationToken ct); }`; `enum PolicyReloadOutcome { Activated, Unchanged, Rejected, PersistenceFailed }`
+  - Metric `tadss.policy.reloads` (counter, nhãn `outcome`), `tadss.policy.active_set` (gauge = 1 với nhãn `set_version`).
+
+**`PolicySnapshotLoader.LoadAsync`:**
+1. `source = await reader.ReadAsync(ct)`.
+2. `set = PolicySetBuilder.Build(source, externalNames: tên hai strategy C# đăng ký, secretConfigured)`; `PolicyValidationException` ⇒ log Warning liệt kê đủ lỗi (đường dẫn + thông điệp), metric `Rejected`, **giữ snapshot cũ**, trả `Rejected`.
+3. `set.ContentSha256 == holder.Current.PolicySetContentSha256` ⇒ `Unchanged`.
+4. `id = await store.EnsurePersistedAsync(...)` (**ghi trước**); lỗi ⇒ `PersistenceFailed`, giữ snapshot cũ.
+5. Dựng `PolicyDecisionStrategy` cho từng file + giữ hai strategy C# (để định tuyến quay về C# bằng cách sửa `routing.json`), biên dịch `PolicyRoutingTable`, dựng `DecisionSnapshot` (`PolicySetId = id`, `PolicySetVersion = set.SetVersion`, `RoutingVersion = set.RoutingSha256`), `holder.Swap(next)`, log Information, metric `Activated`.
+
+**Khởi động** (cờ bật): `StartupTasks` gọi `LoadAsync` **trước khi** nhận request; kết quả khác `Activated` ⇒ **không khởi động** (thông báo lỗi đủ đường dẫn), cùng tinh thần fail-fast hiện có. **Đang chạy**: `PolicyDirectoryWatcherService` dùng `FileSystemWatcher` trên `Directory` (lọc `*.json`), gom sự kiện bằng hẹn giờ `ReloadDebounceMs`, gọi `LoadAsync`; lỗi chỉ log + metric, không dừng tiến trình. `FilePolicySourceReader` đọc `manifest.json` rồi **chỉ** các file liệt kê (đường dẫn tương đối, cấm `..` và đường dẫn tuyệt đối).
+
+- [ ] **Step 1: Test đỏ** — `PolicySnapshotLoaderTests` (reader / store giả): bộ hợp lệ ⇒ `Activated`, holder đổi, store được gọi **trước** `Swap`; SHA lệch ⇒ `Rejected`, holder giữ nguyên; store ném ⇒ `PersistenceFailed`, holder giữ nguyên; cùng nội dung lần hai ⇒ `Unchanged`, store không gọi lại. `PolicyHotReloadTests` (Testcontainers + `WebApplicationFactory`, thư mục tạm): khởi động với bộ hợp lệ ⇒ quyết định đầu ghi `policy_set_id`; ghi đè file Default (đổi một tỷ lệ) **cùng** manifest mới ⇒ trong ≤ 5 s quyết định mới dùng tỷ lệ mới và `policy_set_id` mới; ghi file hỏng ⇒ quyết định tiếp tục dùng bộ cũ, metric `Rejected` tăng; ghi file mới nhưng **chưa** sửa manifest ⇒ `Rejected` (SHA lệch), bộ cũ giữ nguyên.
+- [ ] **Step 2: Chạy, thấy đỏ.**
+- [ ] **Step 3: Cài đặt** + cập nhật `CONFIGURATION_REFERENCE.md` (4 khóa `Tadss:Policies:*`, ghi rõ `ExperimentSecret` là bí mật, chỉ đặt bằng biến môi trường / file bí mật) + `appsettings.json` (`"Policies": { "Enabled": false, "Directory": "policies" }`).
+- [ ] **Step 4: Test xanh** (unit + integration + `ConfigurationDocumentationTests`).
+
+---
+
+### Task 11: Đo hiệu năng O6
+
+**Files:**
+- Create: `tests/TADSS.UnitTests/Policy/PolicyEvaluationBenchmarkTests.cs`
+
+**Interfaces:**
+- Consumes: Task 4, Task 5.
+
+- [ ] **Step 1: Viết test đo, chỉ chạy khi bật** (`TADSS_RUN_BENCH=1`, không thì `Skip` có lý do; `[Trait("Category", "Benchmark")]`): dựng `DefaultDecisionStrategy` (cấu hình deploy) và `PolicyDecisionStrategy` (file shipped, **đã đọc và biên dịch trước**); khởi động 20.000 lần mỗi bên; đo 5 lượt × 200.000 quyết định xen kẽ A B B A A; mỗi lượt ghi p50 / p95 / p99 thời gian một lần `EvaluateAsync` (Stopwatch ticks); ghi kết quả JSON ra `TestResults/policy-bench.json`.
+- [ ] **Step 2: Chạy trên máy nhóm** (không chạy việc nặng khác, theo quy tắc đo hiện có): `TADSS_RUN_BENCH=1 dotnet test TADSS.slnx -c Release --no-build --filter "FullyQualifiedName~PolicyEvaluationBenchmarkTests"`.
+- [ ] **Step 3: Đối chiếu** p95 chênh ≤ 5 ms (O6); ghi số vào mục Kết quả. (Đo trong tiến trình, không qua HTTP: chênh lệch của bộ máy là phần duy nhất thay đổi; ngân sách SC1 150 ms gồm cả HTTP đã đo ở 6C.)
+
+---
+
+### Task 12: Tài liệu, danh mục test và kiểm cuối đợt A
+
+**Files:**
+- Modify: `docs/research/EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md` (mã mới **UT-16** bộ máy chính sách + tương đương (UT-15 đã dùng cho quản trị override/outcome), **UT-17** một snapshot mỗi request, **IT-xx** nạp nóng / `policy_sets` — lấy số kế tiếp chưa dùng trong danh mục), `tests/catalog.yaml` (sinh lại), `docs/architecture/SOFTWARE_ARCHITECTURE_SPECIFICATION.md` (project `TADSS.Policy`, snapshot), `docs/architecture/ARCHITECTURE_DECISION_RECORDS.md` + `docs/architecture/adr/ADR-0xx-policy-as-data.md` (số kế tiếp), `docs/contracts/INTEGRATION_SPEC.md` Mục 6 (giá trị `strategyName` có thể là tên file chính sách; mã `POLICY_NOT_APPLICABLE`), `docs/guides/RUNBOOK.md` (bật cờ, quy trình sửa chính sách: ghi file tạm ⇒ đổi tên ⇒ cập nhật manifest sau cùng; quay về C# bằng `routing.json`), `CLAUDE.md` (bảng project), `spec/PHASE6_PLAN_6D_ADAPTIVE_POLICY.md` + mục Kết quả của file này
+- Test: `python tools/docs/check_docs.py`, `python perf/board.py catalog` rồi `python perf/board.py check`, `CatalogTraceabilityTests`
+
+- [ ] **Step 1:** Cập nhật tài liệu như trên; ADR ghi bối cảnh (bằng chứng PT 118.674 đơn ra một mức 50 %), quyết định (Hướng 1, K1–K10), hệ quả.
+- [ ] **Step 2:** `python perf/board.py catalog` ⇒ `python perf/board.py check` ⇒ đạt; `python tools/docs/check_docs.py` ⇒ DOC-1…3 đạt.
+- [ ] **Step 3: Kiểm cuối đợt** — `dotnet build TADSS.slnx -c Release -nologo -v q --warnaserror` (0 warning); `dotnet test TADSS.slnx -c Release --no-build` (unit + integration, cần Docker); `bash tools/expose/verify-expose.sh` và `docker build` image (Dockerfile mới có dòng `TADSS.Policy`); bộ test BE **không cần chạy** (BE không đổi).
+- [ ] **Step 4: Ghi mục Kết quả** (cuối file này): số test, kết quả O1a (lưới + replay 215), O2, O6, các lệch khỏi plan nếu có.
+- [ ] **Step 5: Gợi ý commit** (người dùng tự commit): `feat(policy): data-driven policy engine with snapshot routing, hot reload and provenance audit (Epic 6D stage A, P6-65)`.
+
+---
+
+## Tiêu chí xong đợt A
+
+| # | Tiêu chí | Bằng chứng |
+| :---: | :--- | :--- |
+| 1 | Cờ tắt: mọi test hiện có xanh nguyên vẹn | Task 8 Step 4, Task 12 Step 3 |
+| 2 | **O1a**: file Default khớp C# trên lưới 3 cấu hình (64.800 ca) và replay 215 đơn; file Mock khớp | Task 5 |
+| 3 | **O2**: tỷ lệ luôn trong [floor, ceiling], xác định; một snapshot mỗi request; replay không đánh giá lại; shadow dùng snapshot của primary | Task 4, Task 8 |
+| 4 | Thêm / sửa chính sách và định tuyến **không build lại**: nạp nóng có kiểm, lỗi giữ bộ cũ | Task 10 |
+| 5 | Audit ghi `policy_set_id`, `experiment_id`, `arm`; nội dung bộ chính sách tái lập được từ `policy_sets` | Task 7, Task 10 |
+| 6 | **O6**: p95 chênh ≤ 5 ms | Task 11 |
+
+## Sau đợt A (không thuộc plan này)
+
+- **Đưa lên deploy (Q4 bước 2)**, làm ở repo BE `deploy/` khi người dùng chọn thời điểm gộp (lưu ý: không gộp giữa lúc chạy E2E / Phase 8): đặt `Tadss__Policies__Enabled: "true"`, giữ thư mục `policies/` đi kèm image (hoặc gắn thư mục đè), kiểm `tadss-flag.sh status`, so 20 quyết định đầu với bản C# (cùng kết quả).
+- **BE gửi `demand`** (Q1): nhánh riêng ở repo BE, độc lập; TADSS bỏ qua khi chưa có luật dùng.
+- **Đợt B** (bảng rủi ro, job hiệu chỉnh G0…G5, kích hoạt / quay về, đánh giá E1 kèm O1b, O3–O5): plan riêng `PHASE6_PLAN_6D-B_*.md`, viết sau khi đợt A xong để dùng đúng kiểu đã có.
+
+## Kết quả
+
+Chưa thực hiện.
