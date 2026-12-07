@@ -16,7 +16,8 @@ namespace TADSS.IntegrationTests.Migrations;
 /// <summary>
 /// IT-15: migration EF Core áp dụng được trên PostgreSQL trống và model snapshot khớp model hiện tại
 /// (không có thay đổi model nào chưa được tạo migration); migration v2 bỏ bảng v1 và tạo ba bảng audit,
-/// <c>Down</c> khôi phục đúng schema v1 và <c>Up</c> lại cho ra đúng schema v2; cờ
+/// <c>Down</c> khôi phục đúng schema v1 và <c>Up</c> lại cho ra đúng schema v2; migration <c>PolicySetsAndDecisionProvenance</c>
+/// (Epic 6D) cũng đi xuống/lên được mà không đụng hàm <c>reject_mutation</c> của v2; cờ
 /// <c>Tadss:Database:ApplyMigrationsOnStartup</c> chỉ tự áp migration khi bật và ghi log Warning.
 /// </summary>
 [Collection(TadssInfrastructureCollection.Name)]
@@ -24,6 +25,10 @@ namespace TADSS.IntegrationTests.Migrations;
 public class MigrationIntegrationTests : IntegrationTestBase
 {
     private static readonly string[] AuditTables = ["decision_executions", "decision_overrides", "decision_outcomes"];
+
+    // Mốc theo tên (không theo vị trí) để migration mới thêm sau không làm lệch các test v1/v2
+    private const string PersistenceV2Migration = "DecisionPersistenceV2";
+    private const string PolicySetsMigration = "PolicySetsAndDecisionProvenance";
 
     public MigrationIntegrationTests(TadssInfrastructureFixture infrastructure) : base(infrastructure)
     {
@@ -105,8 +110,10 @@ public class MigrationIntegrationTests : IntegrationTestBase
         var migrations = db.Database.GetMigrations().ToList();
         var migrator = db.GetService<IMigrator>();
 
+        var v2Index = IndexOf(migrations, PersistenceV2Migration);
+
         // Áp ba migration cũ → schema v1 với một dòng dữ liệu kiểm thử
-        await migrator.MigrateAsync(migrations[^2]);
+        await migrator.MigrateAsync(migrations[v2Index - 1]);
         (await ColumnExistsAsync(connectionString, "decision_executions", "need_approval")).Should().BeTrue("v1 có cột need_approval");
         (await TableExistsAsync(connectionString, "decision_overrides")).Should().BeFalse();
         await AuditSchemaSql.ExecuteAsync(connectionString, """
@@ -116,9 +123,9 @@ public class MigrationIntegrationTests : IntegrationTestBase
             VALUES (gen_random_uuid(), gen_random_uuid(), 'DefaultDecisionStrategy', 'AUTOMATED', 5, 'hash', '{}', now(), now())
             """);
 
-        await migrator.MigrateAsync(migrations[^1]);
+        await migrator.MigrateAsync(migrations[v2Index]);
 
-        (await db.Database.GetAppliedMigrationsAsync()).Should().Equal(migrations);
+        (await db.Database.GetAppliedMigrationsAsync()).Should().Equal(migrations.Take(v2Index + 1));
         foreach (var legacyColumn in new[] { "need_approval", "is_overridden", "updated_at", "version" })
         {
             (await ColumnExistsAsync(connectionString, "decision_executions", legacyColumn)).Should().BeFalse($"cột v1 {legacyColumn} đã bị bỏ");
@@ -143,7 +150,8 @@ public class MigrationIntegrationTests : IntegrationTestBase
         var legacyConnection = Infrastructure.BuildConnectionString(legacyDatabase);
         await using (var legacyDb = CreateDbContext(legacyConnection))
         {
-            var previous = legacyDb.Database.GetMigrations().ToList()[^2];
+            var all = legacyDb.Database.GetMigrations().ToList();
+            var previous = all[IndexOf(all, PersistenceV2Migration) - 1];
             await legacyDb.GetService<IMigrator>().MigrateAsync(previous);
         }
 
@@ -154,10 +162,11 @@ public class MigrationIntegrationTests : IntegrationTestBase
         await using var db = CreateDbContext();
         var migrations = db.Database.GetMigrations().ToList();
         var migrator = db.GetService<IMigrator>();
+        var v2Index = IndexOf(migrations, PersistenceV2Migration);
 
-        // Down: về đúng schema v1
-        await migrator.MigrateAsync(migrations[^2]);
-        (await db.Database.GetAppliedMigrationsAsync()).Should().Equal(migrations.Take(migrations.Count - 1));
+        // Down: về đúng schema v1 (đi qua Down của mọi migration sau v2)
+        await migrator.MigrateAsync(migrations[v2Index - 1]);
+        (await db.Database.GetAppliedMigrationsAsync()).Should().Equal(migrations.Take(v2Index));
         (await AuditSchemaSql.SchemaFingerprintAsync(ConnectionString)).Should().Equal(expectedV1);
         (await FunctionExistsAsync(ConnectionString)).Should().BeFalse("Down phải gỡ hàm reject_mutation");
 
@@ -166,6 +175,50 @@ public class MigrationIntegrationTests : IntegrationTestBase
         (await db.Database.GetAppliedMigrationsAsync()).Should().Equal(migrations);
         (await AuditSchemaSql.SchemaFingerprintAsync(ConnectionString)).Should().Equal(expectedV2);
         HasPendingModelChanges(db).Should().BeFalse();
+    }
+
+    [Fact]
+    [Trait("CatalogId", "IT-15")]
+    public async Task Migrate_PolicySetsDownThenUp_RoundTrips()
+    {
+        // Mốc trước 6D: database trống áp tới đúng migration v2
+        var v2Database = await CreateAdditionalDatabaseAsync(fromTemplate: false);
+        var v2Connection = Infrastructure.BuildConnectionString(v2Database);
+        await using (var v2Db = CreateDbContext(v2Connection))
+        {
+            await v2Db.GetService<IMigrator>().MigrateAsync(PolicySetsTarget(v2Db, offset: -1));
+        }
+
+        var expectedBefore = await AuditSchemaSql.SchemaFingerprintAsync(v2Connection);
+        var expectedAfter = await AuditSchemaSql.SchemaFingerprintAsync(ConnectionString);
+        expectedAfter.Should().NotBeEquivalentTo(expectedBefore);
+
+        await using var db = CreateDbContext();
+        var migrator = db.GetService<IMigrator>();
+
+        // Down: bỏ policy_sets và năm cột nguồn gốc, giữ nguyên hàm append-only của v2
+        await migrator.MigrateAsync(PolicySetsTarget(db, offset: -1));
+        (await AuditSchemaSql.SchemaFingerprintAsync(ConnectionString)).Should().Equal(expectedBefore);
+        (await TableExistsAsync(ConnectionString, "policy_sets")).Should().BeFalse();
+        (await FunctionExistsAsync(ConnectionString)).Should().BeTrue("hàm reject_mutation thuộc migration v2");
+
+        // Up lại: về đúng schema hiện tại
+        await migrator.MigrateAsync(PolicySetsTarget(db, offset: 0));
+        (await AuditSchemaSql.SchemaFingerprintAsync(ConnectionString)).Should().Equal(expectedAfter);
+        HasPendingModelChanges(db).Should().BeFalse();
+    }
+
+    private static string PolicySetsTarget(TadssDbContext db, int offset)
+    {
+        var migrations = db.Database.GetMigrations().ToList();
+        return migrations[IndexOf(migrations, PolicySetsMigration) + offset];
+    }
+
+    private static int IndexOf(IReadOnlyList<string> migrations, string name)
+    {
+        var index = migrations.ToList().FindIndex(id => id.EndsWith("_" + name, StringComparison.Ordinal));
+        index.Should().BeGreaterThan(0, $"phải có migration {name} và có migration trước nó");
+        return index;
     }
 
     private static Task<bool> TableExistsAsync(string connectionString, string table) =>

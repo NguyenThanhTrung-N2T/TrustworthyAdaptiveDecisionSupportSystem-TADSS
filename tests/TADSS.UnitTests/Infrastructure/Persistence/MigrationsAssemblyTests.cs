@@ -12,7 +12,7 @@ using Xunit;
 namespace TADSS.UnitTests.Infrastructure.Persistence;
 
 /// <summary>
-/// Migration nằm trong assembly <c>TADSS.Infrastructure</c> và giữ nguyên bốn ID đã áp lên các database có sẵn
+/// Migration nằm trong assembly <c>TADSS.Infrastructure</c> và giữ nguyên các ID đã áp lên các database có sẵn
 /// (đổi ID hoặc assembly làm EF coi migration là mới và áp lại).
 /// </summary>
 public class MigrationsAssemblyTests
@@ -23,6 +23,7 @@ public class MigrationsAssemblyTests
         "20260915152502_UpdateUniqueIndexes",
         "20260930190021_AddCreatedAtIndex",
         "20261002101457_DecisionPersistenceV2",
+        "20261206173003_PolicySetsAndDecisionProvenance",
     ];
 
     /// <summary>Đọc <see cref="IMigrationsAssembly"/> từ <see cref="TadssDbContext"/> (Npgsql, không kết nối): assembly là Infrastructure và tập ID không đổi.</summary>

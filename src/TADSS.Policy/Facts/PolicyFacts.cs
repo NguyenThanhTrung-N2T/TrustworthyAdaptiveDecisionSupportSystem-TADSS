@@ -89,6 +89,15 @@ public sealed class PolicyFacts
             : throw new ArgumentException($"Trường '{path}' không có trong danh mục hoặc chưa được khai báo.", nameof(path));
     }
 
+    /// <summary>Thử lấy giá trị của một trường; <c>false</c> khi trường không có trong danh mục hoặc chưa được khai báo.</summary>
+    /// <param name="path">Đường dẫn trường.</param>
+    /// <param name="value">Giá trị khi tìm thấy.</param>
+    public bool TryGet(string path, out FieldValue value)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        return _values.TryGetValue(path, out value);
+    }
+
     private static decimal Hours(TimeSpan span) =>
         Math.Round((decimal)span.Ticks / TimeSpan.TicksPerHour, 2, MidpointRounding.AwayFromZero);
 

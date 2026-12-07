@@ -126,6 +126,7 @@ Cột **Xây dựng** là phase viết test; mọi test case được **chạy l
 | IT-13 | Cache trên Redis thật; strategy tắt cache | Có `CACHE_HIT` khi được phép; strategy tắt cache không bao giờ hit |
 | IT-14 | Định tuyến: request giờ cao điểm / thấp điểm theo giờ chi nhánh | Đúng strategy theo quy tắc |
 | IT-15 | Migration trên DB trống; model snapshot | Áp dụng thành công; không có thay đổi chưa tạo migration |
+| IT-16 | Lưu bộ chính sách và nguồn gốc quyết định (Epic 6D, K7): `policy_sets` ghi lại cùng nội dung, kể cả nhiều lời gọi song song; `UPDATE`/`DELETE`/`TRUNCATE` trên `policy_sets`; quyết định ghi `policy_set_id`, `experiment_id`, `arm`; nhánh không kèm mã thí nghiệm | Cùng băm ⇒ đúng 1 dòng và cùng id (đi qua nhánh `23505`); trigger từ chối; ba cột đọc lại đúng, bản ghi trước 6D (cột null) vẫn đọc được; `ck_de_experiment` và khóa ngoại từ chối dòng sai |
 
 ### 4.3. CT — Contract
 

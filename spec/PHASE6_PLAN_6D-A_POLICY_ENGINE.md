@@ -604,7 +604,7 @@ public class DefaultPolicyEquivalenceTests
 
 - [ ] **Step 2: Chạy, thấy đỏ** (thiếu `PolicyJsonFactory`, file shipped).
 - [ ] **Step 3: Viết `PolicyJsonFactory`** (dựng JSON bằng `Utf8JsonWriter` từ options: ngưỡng, tỷ lệ theo hạng, danh sách hạng giảm cọc, ngưỡng lịch sử; **bỏ** cổng từ chối khi `PaymentExpiryRejectThreshold = 0` và điều chỉnh khi `OffPeakDiscountEnabled = false`), file shipped, `SmashCourtReplayCsv`.
-- [ ] **Step 4: Test xanh** cho cả lưới (khoảng 3 × 6 × 10 × 4 × 9 × 5 = 64.800 ca, chạy dưới vài giây vì thuần). Chạy `ReplayEquivalenceTests` trên máy có dữ liệu: 215/215 khớp ⇒ ghi kết quả vào mục Kết quả cuối file.
+- [ ] **Step 4: Test xanh** cho cả lưới (dự tính ban đầu 3 cấu hình × 6 × 10 × 4 × 9 × 5 = 32.400 ca — bản trước ghi nhầm 64.800; thực hiện: 4 cấu hình × 11.100 = 44.400 ca, xem mục Kết quả; chạy dưới vài giây vì thuần). Chạy `ReplayEquivalenceTests` trên máy có dữ liệu: 215/215 khớp ⇒ ghi kết quả vào mục Kết quả cuối file.
 
 ---
 
@@ -689,7 +689,7 @@ public class DefaultPolicyEquivalenceTests
 - [ ] **Step 3: Cài đặt entity, cấu hình, store, mapper; tạo migration:**
   `ASPNETCORE_ENVIRONMENT=Testing ConnectionStrings__DefaultConnection="Host=localhost;Database=x" dotnet ef migrations add PolicySetsAndDecisionProvenance --project src/TADSS.Infrastructure --startup-project src/TADSS.Runtime.Api`
   rồi thêm tay đoạn tạo trigger chỉ ghi thêm (chép mẫu `DecisionPersistenceV2`). **Không** chạy `database update` lên Neon.
-- [ ] **Step 4: Test xanh** — `dotnet test TADSS.slnx -c Release --no-build --filter "FullyQualifiedName~TADSS.IntegrationTests"` (cần Docker).
+- [ ] **Step 4: Test xanh** — `dotnet test TADSS.slnx -c Release --no-build --filter "FullyQualifiedName~TADSS.IntegrationTests"` (cần Docker). Thực hiện: test nằm ở `Migrations/PolicySetSchemaTests.cs` và `Persistence/EfPolicySetStoreTests.cs` (mã IT-16), xem mục Kết quả.
 
 ---
 
@@ -789,6 +789,8 @@ public async Task Evaluate_PolicySnapshot_RecordsProvenanceColumns() { /* record
 
 **Thứ tự:** (1) có `experiment`, `when` khớp (hoặc không có `when`), ô thuộc một nhánh đang hoạt động ⇒ strategy của nhánh, ghi `ExperimentId`, `Arm`; (2) luật `rules` đầu tiên khớp ⇒ strategy của luật, `RuleName`; (3) `default`.
 
+**Tiền tệ (ghi 07/12 sau soát Task 3–5):** file chính sách gắn một tiền tệ (Default, Mock là `VND`); đơn khác tiền tệ nhận cọc 100 % `POLICY_NOT_APPLICABLE` (R6), trong khi strategy C# chạy được mọi tiền tệ. Nên `routing.json` đi kèm image phải có luật `currency != VND` (hoặc `currency == EUR`) ⇒ strategy C# `DefaultDecisionStrategy` đặt **trước** default là file chính sách, và bộ nạp (Task 10) cảnh báo khi một tiền tệ chỉ đi tới chính sách khác tiền tệ. Thiếu luật này thì lượt đánh giá tính di động (PT chạy bằng EUR, SC7) ra toàn cọc 100 % khi bật cờ chính sách. Test Task 9 thêm ca: đơn EUR ⇒ strategy C#; đơn VND ⇒ chính sách.
+
 - [ ] **Step 1: Test đỏ**: luật đầu tiên khớp thắng; không luật nào ⇒ default; đơn trong nhánh ⇒ strategy nhánh + `ExperimentId`/`Arm`; đơn ngoài mọi nhánh ⇒ đi tiếp luật/default, `ExperimentId` null; khách vãng lai chia theo mã đơn; cùng khách hai đơn ⇒ cùng nhánh (`unit = customer`); `metadata.<khóa>` dùng được trong `when`.
 - [ ] **Step 2: Chạy, thấy đỏ.**
 - [ ] **Step 3: Cài đặt** (facts dựng một lần mỗi lần `Route`, dùng `PolicyFacts.From(reservation, context, metadataKeys)`).
@@ -862,7 +864,7 @@ public async Task Evaluate_PolicySnapshot_RecordsProvenanceColumns() { /* record
 | # | Tiêu chí | Bằng chứng |
 | :---: | :--- | :--- |
 | 1 | Cờ tắt: mọi test hiện có xanh nguyên vẹn | Task 8 Step 4, Task 12 Step 3 |
-| 2 | **O1a**: file Default khớp C# trên lưới 3 cấu hình (64.800 ca) và replay 215 đơn; file Mock khớp | Task 5 |
+| 2 | **O1a**: file Default khớp C# trên lưới 4 cấu hình × 11.100 ca = 44.400 ca (6 khách × 10 giờ × 4 × 9 × 5 = 10.800 ô + 300 ô không gửi lịch sử mỗi cấu hình) và replay 215 đơn; file Mock khớp | Task 5 |
 | 3 | **O2**: tỷ lệ luôn trong [floor, ceiling], xác định; một snapshot mỗi request; replay không đánh giá lại; shadow dùng snapshot của primary | Task 4, Task 8 |
 | 4 | Thêm / sửa chính sách và định tuyến **không build lại**: nạp nóng có kiểm, lỗi giữ bộ cũ | Task 10 |
 | 5 | Audit ghi `policy_set_id`, `experiment_id`, `arm`; nội dung bộ chính sách tái lập được từ `policy_sets` | Task 7, Task 10 |
@@ -876,4 +878,17 @@ public async Task Evaluate_PolicySnapshot_RecordsProvenanceColumns() { /* record
 
 ## Kết quả
 
-Chưa thực hiện.
+Đang thực hiện (từ 06/12/2026, nhánh `feat/phase-6d-adaptive-policy`, thư mục chính `TADSS-Runtime`). Commit đầu `5f22337` (Task 1, 2 và kiểu dữ liệu của Task 3).
+
+| Task | Trạng thái | Ghi chú |
+| :---: | :--- | :--- |
+| 1 | Xong | Project `TADSS.Policy` (chỉ SDK, 0 NuGet), nối vào slnx, Dockerfile, Application, Runtime.Api, test; UT-14 thêm allowlist và test "Policy không gói NuGet" |
+| 2 | Xong | `PolicyFacts` có thêm `TryGet` (dùng cho `ReasonTemplate`); số metadata không đọc được theo văn hóa bất biến coi như thiếu |
+| 3 | Xong | Hai tầng kiểm, mỗi tầng gom đủ lỗi: tầng đọc (JSON, khóa lạ / lặp / thiếu, kiểu, V2–V4, V9), tầng record `PolicyDocumentValidator` (V1, V5–V8, V10) chỉ chạy khi tầng đọc sạch vì record chưa dựng được. `PolicyReasonCodes` tạo sớm ở Task 3 (tập `BuiltIn` không gồm mã fallback / hết cửa sổ duyệt của runtime) |
+| 4 | Xong | Chỗ giữ trong mô tả khuyến nghị cũng được thay; `PolicyDecisionStrategy` chép từ điển metadata khi khởi tạo (không giữ tham chiếu đổi được) |
+| 5 | Xong | **O1a đạt**: Default khớp C# trên lưới **4** cấu hình (`deploy`, `alternative`, `code-default`, thêm `no-reject`: tắt cổng từ chối, đổi ngưỡng và tỷ lệ) × 11.100 ca = 44.400 ca (10.800 ca lưới + 300 ca khách không gửi lịch sử, mỗi cấu hình; rộng hơn dự tính 32.400 ca của plan, plan cũ ghi nhầm 64.800); file đi kèm image khớp cấu hình deploy trên lưới và khớp record của file sinh từ tham số (bỏ câu chữ); Mock khớp trên 2 cấu hình × 140 ca; **replay 215/215 đơn khớp** (test chốt đúng 215 đơn). Thử đột biến (đổi mức giảm 0.3 ⇒ 0.35 trong file) làm cả ba test của file đi kèm image đỏ. Lệch plan: lưới chạy thành vòng lặp trong một test mỗi cấu hình thay vì 64.800 dòng `[Theory]` (nạp danh sách test quá chậm); thêm ô "không gửi lịch sử" vì đó là chỗ C# (`?? 0`) và chính sách (bộ đếm 0) dễ lệch; `PrivateDataFactAttribute` tự bỏ qua khi thiếu CSV (xunit 2 không có bỏ qua động) |
+| 6 | Xong | `manifest.json` (setVersion `2026-12-07.1`) + `routing.json` (default `smashcourt-default`, luật `other-currency`: đơn khác VND ⇒ `DefaultDecisionStrategy`, theo ghi chú tiền tệ ở Task 9). Thêm so với plan: `.gitattributes` cố định LF cho `policies/*.json` (máy dev `core.autocrlf=true` sẽ đổi byte ⇒ lệch băm); lỗi mang tiền tố tên file (`smashcourt-default.json:$.currency`); `ContentJson` lưu **nguyên văn** từng file (băm lại ra đúng băm của manifest, test kiểm); file hỏng vẫn được đọc tạm `name` để định tuyến không báo thêm lỗi "không có strategy" gây hiểu lầm; chấp nhận BOM UTF-8; bước 3 tách `PolicySetLinkValidator`. Ô chia nhánh khớp giá trị tham chiếu tính bằng Python; `dotnet publish` mang đủ 4 file, giống từng byte |
+| 7 | Mã + migration xong; **test tích hợp chưa chạy** (Docker tắt) | Migration `20261206173003_PolicySetsAndDecisionProvenance` (chỉ tạo, **chưa áp** lên Neon hay deploy), trigger `trg_ps_append_only` / `trg_ps_no_truncate` dùng lại `reject_mutation()`. Thêm so với plan: CHECK `ck_de_experiment` (`arm` có ⇔ `experiment_id` có; có `experiment_id` thì phải có `policy_set_id`, khớp Task 9 "đơn ngoài mọi nhánh ⇒ `ExperimentId` null"); khóa ngoại `policy_set_id` **không index** (tắt quy ước tự sinh index cho khóa ngoại trong `TadssDbContext`: `policy_sets` không bị xóa, đợt A không truy vấn theo cột này, index thừa trên `decision_executions` tăng khóa lúc lập kế hoạch — P6-53); mã danh mục mới **IT-16**. Lệch plan về vị trí test: schema ở `Migrations/PolicySetSchemaTests.cs`, store ở `Persistence/EfPolicySetStoreTests.cs` (theo cây có sẵn, không mở thư mục `Policy/`). `MigrationIntegrationTests` đổi mốc v1/v2 từ vị trí (`[^2]`) sang tên migration, thêm round-trip cho migration mới. Unit test chốt chặn (danh sách ID migration, cột của `decision_executions`) cập nhật theo; thêm test model cho `policy_sets`, `ck_de_experiment`, FK. `dotnet ef migrations has-pending-model-changes`: không lệch. Tài liệu: `DECISION_PERSISTENCE_INVARIANTS.md` Mục A, A.1, B.6 mới, INV-4, INV-11 |
+| 8–12 | Chưa làm | |
+
+Unit test sau Task 7: 2.247 đạt, build `--warnaserror` 0 cảnh báo. Test tích hợp IT-15 / IT-16 / IT-05 chạy khi Docker bật và không có lượt E2E nào đang chạy.

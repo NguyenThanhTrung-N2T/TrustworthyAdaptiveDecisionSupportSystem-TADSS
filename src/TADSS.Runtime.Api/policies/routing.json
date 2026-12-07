@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "default": "smashcourt-default",
+  "rules": [
+    {
+      "name": "other-currency",
+      "when": { "field": "currency", "op": "!=", "value": "VND" },
+      "strategy": "DefaultDecisionStrategy"
+    }
+  ]
+}

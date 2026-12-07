@@ -12,8 +12,9 @@ internal static class AuditSchemaSql
     public const string Executions = "tadss.decision_executions";
     public const string Overrides = "tadss.decision_overrides";
     public const string Outcomes = "tadss.decision_outcomes";
+    public const string PolicySets = "tadss.policy_sets";
 
-    private static readonly HashSet<string> JsonbColumns = new(StringComparer.Ordinal) { "request_payload", "response_payload" };
+    private static readonly HashSet<string> JsonbColumns = new(StringComparer.Ordinal) { "request_payload", "response_payload", "content" };
 
     /// <summary>Dòng <c>decision_executions</c> hợp lệ (PRIMARY, APPROVED, có mức cọc).</summary>
     public static Dictionary<string, object?> ValidExecution(Guid? decisionId = null) => new()
@@ -64,6 +65,24 @@ internal static class AuditSchemaSql
         ["occurred_at"] = new DateTimeOffset(2026, 10, 3, 10, 0, 0, TimeSpan.Zero),
         ["reported_at"] = new DateTimeOffset(2026, 10, 3, 10, 5, 0, TimeSpan.Zero),
     };
+
+    /// <summary>Một bộ chính sách hợp lệ (Epic 6D); <c>id</c> sinh sẵn để test dùng làm <c>policy_set_id</c>.</summary>
+    public static Dictionary<string, object?> ValidPolicySet(Guid? id = null) => new()
+    {
+        ["id"] = id ?? Guid.NewGuid(),
+        ["set_version"] = "2026-12-07.1",
+        ["content_sha256"] = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"),
+        ["content"] = """{"manifest":"{}","files":{}}""",
+        ["created_at"] = new DateTimeOffset(2026, 12, 7, 8, 0, 0, TimeSpan.Zero),
+    };
+
+    /// <summary>Chèn một bộ chính sách hợp lệ rồi trả về <c>id</c> của nó.</summary>
+    public static async Task<Guid> InsertValidPolicySetAsync(string connectionString)
+    {
+        var id = Guid.NewGuid();
+        await InsertAsync(connectionString, PolicySets, ValidPolicySet(id));
+        return id;
+    }
 
     /// <summary>Chèn một dòng vào <paramref name="table"/> bằng các cột/giá trị trong <paramref name="values"/>.</summary>
     public static async Task InsertAsync(string connectionString, string table, IReadOnlyDictionary<string, object?> values)

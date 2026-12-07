@@ -18,4 +18,7 @@ internal static class RepositoryPaths
 
         return Path.Combine([directory.FullName, .. relativeParts]);
     }
+
+    /// <summary>File chính sách đi kèm image (<c>src/TADSS.Runtime.Api/policies/&lt;tên&gt;</c>).</summary>
+    public static string PolicyFile(string name) => Resolve("src", "TADSS.Runtime.Api", "policies", name);
 }

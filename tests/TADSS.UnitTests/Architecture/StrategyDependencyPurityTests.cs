@@ -1,5 +1,6 @@
 using System.Reflection;
 using FluentAssertions;
+using TADSS.Policy;
 using TADSS.Strategies.Default;
 using TADSS.Strategies.MockAlternative;
 using Xunit;
@@ -32,6 +33,7 @@ public class StrategyDependencyPurityTests
     [Trait("CatalogId", "UT-09")]
     [InlineData(typeof(DefaultDecisionStrategy))]
     [InlineData(typeof(MockAlternativeDecisionStrategy))]
+    [InlineData(typeof(PolicyDecisionStrategy))]
     public void StrategyAssembly_DoesNotReference_ForbiddenInfrastructureOrRuntimeAssemblies(Type strategyType)
     {
         var strategyAssembly = strategyType.Assembly;
@@ -63,6 +65,7 @@ public class StrategyDependencyPurityTests
     [Trait("CatalogId", "UT-09")]
     [InlineData(typeof(DefaultDecisionStrategy))]
     [InlineData(typeof(MockAlternativeDecisionStrategy))]
+    [InlineData(typeof(PolicyDecisionStrategy))]
     public void StrategyImplementations_AreStateless_HaveNoMutableFields(Type strategyType)
     {
         var fields = strategyType.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static)
