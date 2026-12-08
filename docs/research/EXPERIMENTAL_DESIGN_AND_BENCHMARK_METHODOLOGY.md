@@ -395,6 +395,7 @@ Các mã của [plan 6C](../../spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md)
 | OPS-08 | CD từ chối khi sha sai dạng, image `sha-<7>` không có trên GHCR hoặc nhãn revision lệch sha | CD (`deploy/cd.sh`, thoát 3) | P6 |
 | OPS-09 | CD triển khai đúng service vừa push (service khác không khởi động lại), kiểm health + smoke chỉ đọc | CD | P6 |
 | OPS-10 | Bản mới hỏng ⇒ tự quay về bản trước và kiểm lại (thoát 1); quay về cũng hỏng ⇒ `UNSAFE` (thoát 2) | CD (diễn tập) | P6 |
+| OPS-11 | Bộ máy chính sách (Epic 6D, plan 6D Q4 bước 2) bật trên bản deploy (`Tadss__Policies__Enabled: "true"`): TADSS khởi động với bộ đi kèm image (log `Activated`, gauge `tadss.policy.active_set`), mọi quyết định mới ghi `policy_set_id`; **phát lại mọi quyết định thật** của `DefaultDecisionStrategy` 2.2.0 đã lưu trên deploy (giờ chơi và `requestedAt` dời cùng bội số 7 ngày, gửi từ container BE bằng khóa của BE) và 11 ca nghiệp vụ của `PolicyApiParityTests` qua TADSS đang chạy: trạng thái, tỷ lệ cọc, `reasonCode` trùng quyết định C# | thủ công trên deploy (`tests/manual-results.yaml`) | P6 |
 
 **OB-BE, OB-AI — Quan sát BE và AI**
 

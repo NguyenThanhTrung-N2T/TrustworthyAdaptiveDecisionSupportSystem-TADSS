@@ -1,0 +1,200 @@
+[
+ {
+  "case": "gold-peak",
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "smashcourt-default"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "smashcourt-default",
+   "decisionId": "1229008f-6c05-4c7e-b069-5ce615a765e6"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "case": "platinum-peak",
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.2,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "smashcourt-default"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.2,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "smashcourt-default",
+   "decisionId": "5d90906d-fd54-4455-8233-4d7ade90a358"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "case": "silver-peak",
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "smashcourt-default"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "smashcourt-default",
+   "decisionId": "12b72dae-7f13-410e-8d17-99c05c49ff95"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "case": "silver-offpeak-clean",
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT",
+   "strategyName": "smashcourt-default"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT",
+   "strategyName": "smashcourt-default",
+   "decisionId": "d8f27199-cb50-4312-902d-929ae0d598fe"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "case": "standard-offpeak-clean",
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT",
+   "strategyName": "smashcourt-default"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT",
+   "strategyName": "smashcourt-default",
+   "decisionId": "b0588108-d132-4036-8294-b3d965a8d3e6"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "case": "standard-offpeak-noshow",
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "smashcourt-default"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "smashcourt-default",
+   "decisionId": "8916f44b-ef16-4e46-98fc-32f2d90d5646"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "case": "guest-offpeak",
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "smashcourt-default"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "smashcourt-default",
+   "decisionId": "db2c7fbf-94fa-4ebb-bb0f-895a8fba9457"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "case": "high-value",
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "smashcourt-default"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "smashcourt-default",
+   "decisionId": "29d1afe1-5f71-495f-a66c-8d72d5fb8625"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "case": "no-show-history",
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "smashcourt-default"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "smashcourt-default",
+   "decisionId": "246f2fc7-8e1d-4772-961d-0ea00b039a8f"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "case": "repeated-payment-expiry",
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "smashcourt-default"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "smashcourt-default",
+   "decisionId": "43dcc8fd-d029-45fc-bd2b-3f11f7b8bc74"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "case": "eur-routed-to-csharp",
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "bed75984-c390-49ef-9ba1-2178cf4a25fa"
+  },
+  "error": null,
+  "match": true
+ }
+]

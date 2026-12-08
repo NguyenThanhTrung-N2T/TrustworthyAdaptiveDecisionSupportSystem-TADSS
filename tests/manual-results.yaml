@@ -52,6 +52,14 @@
   detail: "cả 3 service. TADSS bằng cấu hình sai thật (khóa OffPeakDiscountRat): từ 2.1.0 ⇒ thoát 1 sau 18 s, từ 2.2.0 ⇒ thoát 2. BE, AI bằng image hỏng giả (override tạm làm container của tag mới thoát ngay): thoát 1 sau 18–19 s, cả hai hỏng ⇒ thoát 2 sau 10–13 s; sau mỗi ca bản tốt chạy lại healthy"
   plain: Bản mới bị lỗi thì hệ thống tự quay về bản cũ trong khoảng 20 giây; nếu bản cũ cũng lỗi thì báo động để người xử lý.
 
+- code: OPS-11
+  state: passed
+  date: 2026-12-08
+  by: Claude
+  evidence: perf/evidence/6D-DEPLOY-20261208/ (README.md, replay-summary.json, cases-results.json); TADSS sha-5f36739 (PR #17), BE deploy/docker-compose.yml aa0cf18
+  detail: Tadss__Policies__Enabled=true; khởi động tự áp migration PolicySetsAndDecisionProvenance, lưu rồi kích hoạt bộ 2026-12-07.1 (policy_set_id 62074a2c…); phát lại 255/255 quyết định thật của DefaultDecisionStrategy 2.2.0 khớp trạng thái, tỷ lệ, reasonCode; 11/11 ca nghiệp vụ khớp, đơn EUR sang C#; E2E nhóm A + B qua FE + BE 18/18 đạt, 18 quyết định của BE đều qua file chính sách; mọi quyết định mới có policy_set_id
+  plain: Bộ máy chính sách mới chạy thật trên máy chủ và cho đúng y hệt mọi quyết định cọc mà mã cũ đã đưa ra trước đó.
+
 - code: OB-BE-4
   state: passed
   date: 2026-11-01
