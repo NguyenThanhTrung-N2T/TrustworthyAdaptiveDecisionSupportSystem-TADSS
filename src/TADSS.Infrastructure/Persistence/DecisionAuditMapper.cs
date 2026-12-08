@@ -36,6 +36,20 @@ internal static class DecisionAuditMapper
         IdempotencyKey = record.IdempotencyKey,
         CorrelationId = record.CorrelationId,
         CreatedAt = record.CreatedAt,
+        PolicySetId = record.PolicySetId,
+        ExperimentId = record.ExperimentId,
+        Arm = record.Arm,
+        RiskTableId = record.RiskTableId,
+        RiskFallbackReason = record.RiskFallbackReason,
+    };
+
+    /// <summary>Tạo entity bộ chính sách chưa lưu từ <paramref name="record"/>; <see cref="PolicySetEntity.Id"/> do cơ sở dữ liệu sinh.</summary>
+    public static PolicySetEntity ToEntity(PolicySetRecord record) => new()
+    {
+        SetVersion = record.SetVersion,
+        ContentSha256 = record.ContentSha256,
+        Content = record.ContentJson,
+        CreatedAt = record.CreatedAt,
     };
 
     /// <summary>Tạo entity override chưa lưu từ <paramref name="record"/>; <see cref="DecisionOverrideEntity.Id"/> do cơ sở dữ liệu sinh.</summary>
@@ -84,7 +98,12 @@ internal static class DecisionAuditMapper
         ResponsePayload: entity.ResponsePayload,
         IdempotencyKey: entity.IdempotencyKey,
         CorrelationId: entity.CorrelationId,
-        CreatedAt: entity.CreatedAt);
+        CreatedAt: entity.CreatedAt,
+        PolicySetId: entity.PolicySetId,
+        ExperimentId: entity.ExperimentId,
+        Arm: entity.Arm,
+        RiskTableId: entity.RiskTableId,
+        RiskFallbackReason: entity.RiskFallbackReason);
 
     /// <summary>Dựng record override từ entity đã đọc.</summary>
     public static DecisionOverrideRecord ToRecord(DecisionOverrideEntity entity) => new(

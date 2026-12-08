@@ -1,7 +1,9 @@
 using FluentAssertions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Shared.DecisionContractSDK.DTOs.Decisions;
 using TADSS.Application.Common;
+using TADSS.Application.Decisions;
 using TADSS.Application.Options;
 using TADSS.Application.Routing;
 using TADSS.Application.Shadow;
@@ -29,14 +31,20 @@ public class ShadowDispatcherTests
             DomainTestData.CreateReservation(),
             RequestHash: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
             NowUtc: new DateTimeOffset(2026, 11, 18, 2, 15, 0, TimeSpan.Zero),
-            CorrelationId: "corr-0001");
+            CorrelationId: "corr-0001",
+            Snapshot: Snapshot(StrategyRouterTests.Registry()));
 
-    private static ShadowDispatcher Create(ShadowOptions options, TadssMetrics? metrics = null, IStrategyRegistry? registry = null) =>
+    private static DecisionSnapshot Snapshot(IStrategyRegistry registry) =>
+        TestSnapshots.Legacy(new FakeStrategyRouter(), [.. registry.All]);
+
+    private static ShadowDispatcher Create(
+        ShadowOptions options, TadssMetrics? metrics = null, IStrategyRegistry? registry = null, ILogger<ShadowDispatcher>? logger = null) =>
         new(
             MsOptions.Create(options),
-            registry ?? StrategyRouterTests.Registry(),
+            MsOptions.Create(new PolicyOptions()),
+            new DecisionSnapshotHolder(Snapshot(registry ?? StrategyRouterTests.Registry())),
             metrics ?? new TadssMetrics(),
-            NullLogger<ShadowDispatcher>.Instance);
+            logger ?? NullLogger<ShadowDispatcher>.Instance);
 
     /// <summary>Tắt thì không có việc nào được xếp hàng, kể cả strategy shadow là tên lạ (không bị kiểm khi tắt).</summary>
     [Fact]
@@ -88,6 +96,43 @@ public class ShadowDispatcherTests
         dispatcher.Dispatch(Default, Item());
 
         dispatcher.Reader.Count.Should().Be(expectedQueued);
+    }
+
+    /// <summary>
+    /// <c>SampleRate</c> giữa 0 và 1 lấy mẫu ngẫu nhiên: 400 lần gửi với tỷ lệ 0,5 thì có việc được gửi lẫn việc bị bỏ qua
+    /// (xác suất test sai là 2 × 0,5^400, không đáng kể) và việc bị bỏ qua vì lấy mẫu không tính là bị bỏ do đầy.
+    /// </summary>
+    [Fact]
+    [Trait("CatalogId", "IT-12")]
+    public void Dispatch_FractionalSampleRate_QueuesSomeButNotAll()
+    {
+        const int attempts = 400;
+        using var metrics = new TadssMetrics();
+        using var recorder = new MetricRecorder(metrics.Meter);
+        var dispatcher = Create(new ShadowOptions { Enabled = true, Strategy = Mock, SampleRate = 0.5, QueueCapacity = attempts }, metrics);
+
+        for (var i = 0; i < attempts; i++)
+        {
+            dispatcher.Dispatch(Default, Item());
+        }
+
+        dispatcher.Reader.Count.Should().BeInRange(1, attempts - 1);
+        recorder.Sum(TadssMetricNames.ShadowDropped).Should().Be(0);
+    }
+
+    /// <summary>Lỗi bất ngờ bên trong <c>Dispatch</c> (ở đây: logger ném) bị nuốt và để lại cảnh báo: shadow không bao giờ làm hỏng request chính (INV-8).</summary>
+    [Fact]
+    [Trait("CatalogId", "IT-12")]
+    public void Dispatch_UnexpectedException_IsSwallowedAndLogged()
+    {
+        var logger = new ThrowingLogger<ShadowDispatcher>(LogLevel.Debug);
+        var dispatcher = Create(new ShadowOptions { Enabled = true, Strategy = Mock }, logger: logger);
+
+        dispatcher.Invoking(d => d.Dispatch(Mock, Item())).Should().NotThrow();
+
+        dispatcher.Reader.Count.Should().Be(0);
+        logger.Entries.Should().ContainSingle(entry => entry.Level == LogLevel.Warning)
+            .Which.Message.Should().Contain(nameof(InvalidOperationException));
     }
 
     /// <summary>Hàng đợi sức chứa 1, gửi 3 việc mà không ai đọc: còn 1 việc, 2 việc bị bỏ và đếm đúng.</summary>

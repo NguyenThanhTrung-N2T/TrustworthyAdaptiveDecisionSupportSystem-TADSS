@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "name": "smashcourt-default",
+  "version": "2.2.0",
+  "currency": "VND",
+  "rejectGates": [
+    {
+      "name": "repeated-payment-expiry",
+      "when": {
+        "all": [
+          { "field": "customer.history.paymentExpiredCount", "op": ">=", "value": 5 },
+          { "field": "customer.history.paymentExpiredCount", "op": ">", "ref": "customer.history.completedCount" }
+        ]
+      },
+      "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+      "reason": "Khách có {customer.history.paymentExpiredCount} lần giữ chỗ hết hạn thanh toán và {customer.history.completedCount} lần hoàn tất (ngưỡng 5)."
+    }
+  ],
+  "approvalGates": [
+    {
+      "name": "high-value",
+      "when": { "field": "totalPrice", "op": ">=", "value": 2000000 },
+      "reasonCode": "HIGH_VALUE_REVIEW",
+      "reason": "Giá trị đơn {totalPrice} {currency} đạt ngưỡng cần duyệt 2,000,000 {currency}.",
+      "recommendations": [ { "type": "REQUIRE_APPROVAL", "text": "Manager xem xét đơn giá trị lớn và quyết định mức cọc." } ]
+    },
+    {
+      "name": "no-show-history",
+      "when": { "field": "customer.history.noShowCount", "op": ">=", "value": 2 },
+      "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+      "reason": "Khách có {customer.history.noShowCount} lần không đến (ngưỡng 2).",
+      "recommendations": [ { "type": "REQUIRE_APPROVAL", "text": "Manager xem xét lịch sử không đến của khách và quyết định mức cọc." } ]
+    }
+  ],
+  "base": [
+    { "name": "guest", "when": { "field": "customer.isGuest", "op": "==", "value": true }, "rate": 0.5, "reasonCode": "TIER_DEPOSIT", "reason": "Áp dụng cọc 50% cho khách vãng lai." },
+    { "name": "silver", "when": { "field": "customer.tier", "op": "==", "value": "SILVER" }, "rate": 0.4, "reasonCode": "TIER_DEPOSIT", "reason": "Áp dụng cọc 40% cho hạng SILVER." },
+    { "name": "gold", "when": { "field": "customer.tier", "op": "==", "value": "GOLD" }, "rate": 0.3, "reasonCode": "TIER_DEPOSIT", "reason": "Áp dụng cọc 30% cho hạng GOLD." },
+    { "name": "premium", "when": { "field": "customer.tier", "op": "in", "value": [ "PLATINUM", "DIAMOND" ] }, "rate": 0.2, "reasonCode": "TIER_DEPOSIT", "reason": "Áp dụng cọc 20% cho hạng {customer.tier}." },
+    { "name": "standard", "rate": 0.5, "reasonCode": "TIER_DEPOSIT", "reason": "Áp dụng cọc 50% cho hạng STANDARD." }
+  ],
+  "adjustments": [
+    {
+      "name": "off-peak",
+      "when": {
+        "all": [
+          { "field": "customer.isGuest", "op": "==", "value": false },
+          { "field": "customer.tier", "op": "in", "value": [ "STANDARD", "SILVER" ] },
+          { "field": "customer.history.noShowCount", "op": "<=", "value": 0 },
+          { "field": "customer.history.paymentExpiredCount", "op": "<=", "value": 0 },
+          { "field": "isPeak", "op": "==", "value": false }
+        ]
+      },
+      "op": "capAt",
+      "value": 0.3,
+      "reasonCode": "OFF_PEAK_DEPOSIT",
+      "reason": "Giảm cọc giờ thấp điểm cho khách chưa có lịch sử rủi ro: còn 30%."
+    }
+  ],
+  "bounds": { "floor": 0, "ceiling": 1 }
+}

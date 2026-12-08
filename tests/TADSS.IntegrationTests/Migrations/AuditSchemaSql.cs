@@ -12,8 +12,9 @@ internal static class AuditSchemaSql
     public const string Executions = "tadss.decision_executions";
     public const string Overrides = "tadss.decision_overrides";
     public const string Outcomes = "tadss.decision_outcomes";
+    public const string PolicySets = "tadss.policy_sets";
 
-    private static readonly HashSet<string> JsonbColumns = new(StringComparer.Ordinal) { "request_payload", "response_payload" };
+    private static readonly HashSet<string> JsonbColumns = new(StringComparer.Ordinal) { "request_payload", "response_payload", "content" };
 
     /// <summary>Dòng <c>decision_executions</c> hợp lệ (PRIMARY, APPROVED, có mức cọc).</summary>
     public static Dictionary<string, object?> ValidExecution(Guid? decisionId = null) => new()
@@ -64,6 +65,24 @@ internal static class AuditSchemaSql
         ["occurred_at"] = new DateTimeOffset(2026, 10, 3, 10, 0, 0, TimeSpan.Zero),
         ["reported_at"] = new DateTimeOffset(2026, 10, 3, 10, 5, 0, TimeSpan.Zero),
     };
+
+    /// <summary>Một bộ chính sách hợp lệ (Epic 6D); <c>id</c> sinh sẵn để test dùng làm <c>policy_set_id</c>.</summary>
+    public static Dictionary<string, object?> ValidPolicySet(Guid? id = null) => new()
+    {
+        ["id"] = id ?? Guid.NewGuid(),
+        ["set_version"] = "2026-12-07.1",
+        ["content_sha256"] = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"),
+        ["content"] = """{"manifest":"{}","files":{}}""",
+        ["created_at"] = new DateTimeOffset(2026, 12, 7, 8, 0, 0, TimeSpan.Zero),
+    };
+
+    /// <summary>Chèn một bộ chính sách hợp lệ rồi trả về <c>id</c> của nó.</summary>
+    public static async Task<Guid> InsertValidPolicySetAsync(string connectionString)
+    {
+        var id = Guid.NewGuid();
+        await InsertAsync(connectionString, PolicySets, ValidPolicySet(id));
+        return id;
+    }
 
     /// <summary>Chèn một dòng vào <paramref name="table"/> bằng các cột/giá trị trong <paramref name="values"/>.</summary>
     public static async Task InsertAsync(string connectionString, string table, IReadOnlyDictionary<string, object?> values)
@@ -122,16 +141,19 @@ internal static class AuditSchemaSql
 
     /// <summary>
     /// Chụp cấu trúc schema <c>tadss</c> (cột, index, ràng buộc, trigger, hàm) thành danh sách dòng có thứ tự,
-    /// bỏ qua bảng lịch sử migration, để so sánh hai database có cùng schema hay không.
+    /// bỏ qua bảng lịch sử migration, để so sánh hai database có cùng schema hay không. Vị trí cột là thứ hạng trong bảng, không phải <c>ordinal_position</c> (DROP COLUMN để lại khoảng trống, nên Down rồi Up đổi số thứ tự mà cấu trúc vẫn như cũ).
     /// </summary>
     public static async Task<IReadOnlyList<string>> SchemaFingerprintAsync(string connectionString)
     {
         const string sql = """
-            SELECT 'column|' || table_name || '|' || ordinal_position || '|' || column_name || '|' || data_type
+            SELECT 'column|' || table_name || '|' || rank_in_table || '|' || column_name || '|' || data_type
                    || '|' || coalesce(character_maximum_length::text, '') || '|' || coalesce(numeric_precision::text, '')
                    || '|' || coalesce(numeric_scale::text, '') || '|' || is_nullable || '|' || coalesce(column_default, '')
-            FROM information_schema.columns
-            WHERE table_schema = 'tadss' AND table_name <> '__EFMigrationsHistory'
+            FROM (
+                SELECT *, row_number() OVER (PARTITION BY table_name ORDER BY ordinal_position) AS rank_in_table
+                FROM information_schema.columns
+                WHERE table_schema = 'tadss' AND table_name <> '__EFMigrationsHistory'
+            ) AS ordered_columns
             UNION ALL
             SELECT 'index|' || tablename || '|' || indexname || '|' || indexdef
             FROM pg_indexes

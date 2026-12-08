@@ -1,6 +1,6 @@
 # ARCHITECTURE DECISION RECORDS (ADR) — TỔNG HỢP
 
-> Tài liệu tổng hợp các quyết định kiến trúc của TADSS. ADR-001 → ADR-005 có file chi tiết trong [`adr/`](adr/). ADR-006 → ADR-012 được chốt khi re-baseline (01/10/2026) và ADR-013 khi hoàn tất gói 5.2d (03/10/2026); tất cả ghi trực tiếp tại đây.
+> Tài liệu tổng hợp các quyết định kiến trúc của TADSS. ADR-001 → ADR-005 và ADR-014 có file chi tiết trong [`adr/`](adr/). ADR-006 → ADR-012 được chốt khi re-baseline (01/10/2026) và ADR-013 khi hoàn tất gói 5.2d (03/10/2026); tất cả ghi trực tiếp tại đây. ADR-014 chốt khi hiện thực đợt A của Epic 6D (07/12/2026).
 
 | ADR | Quyết định | Trạng thái | Phạm vi |
 | :--- | :--- | :--- | :--- |
@@ -17,6 +17,7 @@
 | 011 | Định tuyến strategy theo request + shadow mode | Đã duyệt | Đồ án 2 |
 | 012 | Evidence Pack & nguồn dữ liệu minh chứng | Đã duyệt | Đồ án 2 |
 | 013 | Clean Architecture nhiều project | Đã hiện thực (gói 5.2d) | Đồ án 2 |
+| 014 | Chính sách quyết định là dữ liệu (file JSON, nạp nóng, truy vết) | Đã hiện thực đợt A (cờ tắt mặc định) | Đồ án 2 (Epic 6D) |
 
 ---
 
@@ -92,3 +93,9 @@ Tóm tắt (chi tiết trong file riêng):
   - *Để lại cho 5.4 — đã xử lý ở gói 5.4:* (i) tiền tố khóa cache giờ là `CacheOptions.InstanceName` (mặc định `tadss:` nên khóa đầy đủ `tadss:v2:...` giữ nguyên; `StrategyDecisionCacheKey` không còn tiền tố); (ii) tên health check PostgreSQL/Redis đã là hằng ở một nơi (`PersistenceHealthChecks.Name`, `RedisHealthCheck.Name`), không đổi mã; (iii) `CacheOptions.TtlHours` đã xóa (TTL lấy từ tham số lời gọi cache), `InstanceName` có tác dụng và được validator kiểm (không rỗng, ≤ 32 ký tự, không khoảng trắng).
   - *Chi phí:* thêm hai project, thêm bước đăng ký qua bốn hàm `Add*`; bù lại thêm port mới ở 5.3/5.4 chỉ cần khai báo ở `Application/Abstractions` và hiện thực ở Infrastructure, còn compiler chặn mọi phụ thuộc ngược. Kiểu mới đặt sai chỗ hoặc vi phạm quy ước làm UT-14 đỏ.
   - *Việc mang sang 5.3 (đã hiện thực ở 5.3; truy vấn hàng chờ nằm ở `IDecisionQueryStore` vì là thao tác đọc):* `IDecisionGovernanceStore` (đặt ở `Application/Abstractions/Persistence`), `DecisionStateConflictException` (đặt ở `Application/Exceptions`), middleware bảo mật chèn vào `UseTadssRequestPipeline`; fail-fast khi thiếu connection string, nới options đọc payload audit, log 503 giả khi client hủy trong pha SQL.
+
+## ADR-014: Chính sách quyết định là dữ liệu
+
+- **Bối cảnh:** strategy mặc định là bảng tra tĩnh trong mã C#; trên 118.674 đơn khách sạn của lượt đánh giá thực tế mọi đơn được duyệt ra đúng một mức cọc 50 %; thêm strategy hoặc đổi luật chọn phải sửa mã và build lại.
+- **Quyết định:** chính sách và luật chọn strategy là file JSON (danh mục trường cố định có kiểu), nạp nóng, mỗi request dùng một snapshot bất biến, bộ chính sách ghi vào `policy_sets` và mỗi quyết định ghi `policy_set_id`, `experiment_id`, `arm`. Cờ `Tadss:Policies:Enabled` mặc định tắt.
+- **Hệ quả:** chi tiết (bối cảnh, K1…K10, hệ quả, phương án đã loại) ở [`adr/ADR-014-policy-as-data.md`](adr/ADR-014-policy-as-data.md).

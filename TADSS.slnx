@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Shared.DecisionContractSDK/Shared.DecisionContractSDK.csproj" />
+    <Project Path="src/TADSS.Policy/TADSS.Policy.csproj" />
     <Project Path="src/TADSS.Application/TADSS.Application.csproj" />
     <Project Path="src/TADSS.Infrastructure/TADSS.Infrastructure.csproj" />
     <Project Path="src/TADSS.Runtime.Api/TADSS.Runtime.Api.csproj" />

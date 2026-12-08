@@ -222,6 +222,13 @@
         "dependencies": {
           "Microsoft.Extensions.Logging.Abstractions": "[8.0.3, )",
           "Microsoft.Extensions.Options.ConfigurationExtensions": "[8.0.0, )",
+          "TADSS.Policy": "[1.0.0, )",
+          "TADSS.Shared.DecisionContractSDK": "[2.0.0, )"
+        }
+      },
+      "tadss.policy": {
+        "type": "Project",
+        "dependencies": {
           "TADSS.Shared.DecisionContractSDK": "[2.0.0, )"
         }
       },

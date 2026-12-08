@@ -31,7 +31,12 @@ public class ShadowExecutorTests
             DomainTestData.CreateReservation(),
             RequestHash: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
             NowUtc: Now,
-            CorrelationId: "corr-0001");
+            CorrelationId: "corr-0001",
+            Snapshot: Snapshot());
+
+    /// <summary>Snapshot legacy của registry thật (Default, MockAlternative); router không bao giờ được gọi vì shadow chỉ phân giải theo tên.</summary>
+    private static DecisionSnapshot Snapshot() =>
+        TestSnapshots.Legacy(new FakeStrategyRouter(), [.. StrategyRouterTests.Registry().All]);
 
     private sealed class Fixture : IDisposable
     {
@@ -43,7 +48,6 @@ public class ShadowExecutorTests
             Recorder = new MetricRecorder(Metrics.Meter);
             Executor = new ShadowExecutor(
                 MsOptions.Create(new ShadowOptions { Enabled = true, Strategy = StrategyRouterTests.Mock }),
-                StrategyRouterTests.Registry(),
                 Pipeline,
                 new DecisionResponseComposer(
                     new DepositCalculator(),
