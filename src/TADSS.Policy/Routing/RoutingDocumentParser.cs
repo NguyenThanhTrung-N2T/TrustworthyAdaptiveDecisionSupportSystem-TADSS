@@ -109,7 +109,6 @@ public static class RoutingDocumentParser
         {
             "customer" => ExperimentUnit.Customer,
             "reservation" => ExperimentUnit.Reservation,
-            null => null,
             _ => null
         };
         if (unitText is not null && unit is null)

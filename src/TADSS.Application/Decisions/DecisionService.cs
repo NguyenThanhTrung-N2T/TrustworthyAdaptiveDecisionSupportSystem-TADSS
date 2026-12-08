@@ -8,14 +8,13 @@ using Shared.DecisionContractSDK.Enums;
 using TADSS.Application.Abstractions.Persistence;
 using TADSS.Application.Common;
 using TADSS.Application.Exceptions;
-using TADSS.Application.Routing;
 using TADSS.Application.Shadow;
 
 namespace TADSS.Application.Decisions;
 
 /// <summary>
 /// Hiện thực <see cref="IDecisionService"/> theo luồng spec 4.2.3: kiểm tra khóa → dựng domain → hash → tra idempotency
-/// → kiểm tra thời lượng item (P-01) → định tuyến strategy theo request (<see cref="IStrategyRouter"/>, A-01) → đánh giá (cache + pipeline, do <see cref="StrategyEvaluator"/>) → approval
+/// → lấy snapshot một lần (K1) → kiểm tra thời lượng item (P-01) → định tuyến strategy theo request qua snapshot (<see cref="DecisionSnapshot"/>, A-01) → đánh giá (cache + pipeline, do <see cref="StrategyEvaluator"/>) → approval
 /// window và cọc → ghi audit đồng bộ (fail-closed, INV-10) → gửi việc shadow (nếu bật) → response.
 /// <para>
 /// Một mốc <c>nowUtc</c> duy nhất lấy từ <see cref="TimeProvider"/>, cắt phần dưới micro giây, cho cả lần đánh giá (B-03, C-08). Lỗi trước bước ghi audit
@@ -26,7 +25,7 @@ namespace TADSS.Application.Decisions;
 public sealed class DecisionService : IDecisionService
 {
     private readonly IDecisionEvaluationStore _evaluationStore;
-    private readonly IStrategyRouter _router;
+    private readonly IDecisionSnapshotProvider _snapshots;
     private readonly StrategyEvaluator _evaluator;
     private readonly ItemDurationPolicy _itemDurationPolicy;
     private readonly DecisionResponseComposer _composer;
@@ -38,7 +37,7 @@ public sealed class DecisionService : IDecisionService
 
     /// <summary>Khởi tạo service điều phối.</summary>
     /// <param name="evaluationStore">Kho audit (tra idempotency, ghi bản ghi <c>PRIMARY</c>).</param>
-    /// <param name="router">Bộ định tuyến strategy theo request (<c>Tadss:Routing</c>).</param>
+    /// <param name="snapshots">Nguồn snapshot định tuyến/strategy hiện hành (K1: lấy một lần mỗi lần đánh giá mới).</param>
     /// <param name="evaluator">Bộ đánh giá strategy (cache + pipeline chịu lỗi).</param>
     /// <param name="itemDurationPolicy">Chính sách thời lượng item (P-01).</param>
     /// <param name="composer">Ghép response và bản ghi audit.</param>
@@ -49,7 +48,7 @@ public sealed class DecisionService : IDecisionService
     /// <param name="logger">Logger.</param>
     public DecisionService(
         IDecisionEvaluationStore evaluationStore,
-        IStrategyRouter router,
+        IDecisionSnapshotProvider snapshots,
         StrategyEvaluator evaluator,
         ItemDurationPolicy itemDurationPolicy,
         DecisionResponseComposer composer,
@@ -60,7 +59,7 @@ public sealed class DecisionService : IDecisionService
         ILogger<DecisionService> logger)
     {
         _evaluationStore = evaluationStore ?? throw new ArgumentNullException(nameof(evaluationStore));
-        _router = router ?? throw new ArgumentNullException(nameof(router));
+        _snapshots = snapshots ?? throw new ArgumentNullException(nameof(snapshots));
         _evaluator = evaluator ?? throw new ArgumentNullException(nameof(evaluator));
         _itemDurationPolicy = itemDurationPolicy ?? throw new ArgumentNullException(nameof(itemDurationPolicy));
         _composer = composer ?? throw new ArgumentNullException(nameof(composer));
@@ -120,12 +119,14 @@ public sealed class DecisionService : IDecisionService
             return replayed;
         }
 
+        // K1: lấy snapshot MỘT lần; mọi bước sau (định tuyến, strategy, ghi nguồn gốc, shadow) chỉ dùng biến này
+        var snapshot = _snapshots.Current;
         _itemDurationPolicy.EnsureWithinLimits(reservation);
 
         var nowUtc = AuditTimestamps.TruncateToMicroseconds(_timeProvider.GetUtcNow());
-        var route = _router.Route(reservation);
-        var registered = route.Strategy;
         var context = new DecisionContext(nowUtc, _calendar);
+        var route = snapshot.Route(reservation, context);
+        var registered = route.Strategy;
         activity?.SetTag(TadssActivitySource.TagStrategy, registered.Strategy.StrategyName);
         activity?.SetTag(TadssActivitySource.TagRoutingRule, route.RuleName);
 
@@ -144,7 +145,10 @@ public sealed class DecisionService : IDecisionService
             NowUtc: nowUtc,
             RequestHash: requestHash,
             IdempotencyKey: idempotencyKey,
-            CorrelationId: correlationId));
+            CorrelationId: correlationId,
+            PolicySetId: snapshot.PolicySetId,
+            ExperimentId: route.ExperimentId,
+            Arm: route.Arm));
 
         activity?.SetTag(TadssActivitySource.TagStatus, composed.Record.Status.ToString());
         activity?.SetTag(TadssActivitySource.TagExecutionType, composed.Record.ExecutionType.ToString());
@@ -169,7 +173,7 @@ public sealed class DecisionService : IDecisionService
         // Shadow chỉ chạy khi chính request này vừa ghi bản PRIMARY mới (không phải replay hay thua tranh chấp); không chờ và không ném (INV-8)
         _shadowDispatcher.Dispatch(
             registered.Strategy.StrategyName,
-            new ShadowWorkItem(request, reservation, requestHash, nowUtc, correlationId, activity?.Context));
+            new ShadowWorkItem(request, reservation, requestHash, nowUtc, correlationId, snapshot, activity?.Context));
 
         return composed.Response;
     }

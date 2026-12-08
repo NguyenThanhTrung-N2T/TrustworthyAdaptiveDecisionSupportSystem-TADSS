@@ -619,6 +619,7 @@
           "Polly.Core": "[8.4.2, )",
           "StackExchange.Redis": "[2.8.16, )",
           "TADSS.Application": "[1.0.0, )",
+          "TADSS.Policy": "[1.0.0, )",
           "TADSS.Shared.DecisionContractSDK": "[2.0.0, )"
         }
       },

@@ -157,8 +157,8 @@ codes:
     group: "UT"
     group_label: "Unit TADSS"
     systems: ["TADSS"]
-    title: "Bộ máy chính sách dạng dữ liệu TADSS.Policy (Epic 6D, P6-65): danh mục trường và ngữ nghĩa null, bộ đánh giá điều kiện, bộ đọc JSON nghiêm ngặt và bộ kiểm ngữ nghĩa, đánh giá cổng…"
-    criteria: "Mỗi trường, toán tử và lỗi kiểm có test; file chính sách và strategy C# cho cùng status, rate, reasonCode, loại khuyến nghị trên toàn lưới"
+    title: "Bộ máy chính sách dạng dữ liệu TADSS.Policy và nạp chính sách (Epic 6D đợt A, P6-65): danh mục trường và ngữ nghĩa null, bộ đánh giá điều kiện, bộ đọc JSON nghiêm ngặt và bộ kiểm…"
+    criteria: "Mỗi trường, toán tử và lỗi kiểm có test; file chính sách và strategy C# cho cùng status, rate, reasonCode, loại khuyến nghị trên toàn lưới và replay; mỗi kết quả nạp và mỗi nhánh…"
     runner: ""
     tool: "xUnit"
     section: "4.1. UT — Unit test (TADSS)"
@@ -167,8 +167,8 @@ codes:
     group: "UT"
     group_label: "Unit TADSS"
     systems: ["TADSS"]
-    title: "Một snapshot chính sách mỗi request (Epic 6D, K1): định tuyến, strategy primary và shadow dùng cùng snapshot; cột truy vết (policy_set_id, experiment_id, arm) ghi đúng"
-    criteria: "Nạp lại giữa chừng không làm request đang chạy đổi bộ chính sách; shadow dùng snapshot của primary"
+    title: "Một snapshot chính sách mỗi request (Epic 6D, K1): DecisionService lấy snapshot một lần sau bước idempotency; định tuyến, strategy primary, bản ghi audit và việc shadow dùng cùng…"
+    criteria: "Nạp lại giữa chừng không làm request đang chạy đổi bộ chính sách; bản ghi lưu policy_set_id của snapshot primary, không phải của snapshot thay vào; shadow dùng snapshot của primary"
     runner: ""
     tool: "xUnit"
     section: "4.1. UT — Unit test (TADSS)"
@@ -327,7 +327,7 @@ codes:
     group: "IT"
     group_label: "Integration TADSS"
     systems: ["TADSS"]
-    title: "Lưu bộ chính sách và nguồn gốc quyết định (Epic 6D, K7): policy_sets ghi lại cùng nội dung, kể cả nhiều lời gọi song song; UPDATE/DELETE/TRUNCATE trên policy_sets; quyết định ghi…"
+    title: "Lưu bộ chính sách, nguồn gốc quyết định và nạp chính sách trên hạ tầng thật (Epic 6D, K7): policy_sets ghi lại cùng nội dung, kể cả nhiều lời gọi song song; UPDATE/DELETE/TRUNCATE…"
     criteria: "Cùng băm ⇒ đúng 1 dòng và cùng id (đi qua nhánh 23505); trigger từ chối; ba cột đọc lại đúng, bản ghi trước 6D (cột null) vẫn đọc được; ck_de_experiment và khóa ngoại từ chối dòng…"
     runner: ""
     tool: "xUnit + Testcontainers"

@@ -174,6 +174,9 @@ public class PolicyDocumentParserTests
     [InlineData("""{ "all": [ { "field": "totalPrice", "op": "exists" } ], "field": "itemCount" }""", "$.approvalGates[0].when")]
     [InlineData("""{ }""", "$.approvalGates[0].when")]
     [InlineData("""[ ]""", "$.approvalGates[0].when")]
+    [InlineData("""{ "field": 5, "op": "exists" }""", "$.approvalGates[0].when.field")]
+    [InlineData("""{ "any": [ { "field": "totalPrice", "op": "exists" }, { "field": "totalPrice", "op": "=~", "value": 1 } ] }""", "$.approvalGates[0].when.any[1].op")]
+    [InlineData("""{ "not": { "all": [ { "field": "risk.p", "op": "exists" } ] } }""", "$.approvalGates[0].when.not.all[0].field")]
     public void Parse_InvalidCondition_ReportsPath(string condition, string expectedPath)
     {
         Errors(PolicyTestContext.WithGateCondition(condition)).Should().ContainSingle(e => e.Path == expectedPath);
@@ -240,6 +243,28 @@ public class PolicyDocumentParserTests
         recommendation[key] = JsonNode.Parse(value);
 
         Errors(json).Should().ContainSingle(e => e.Path == expectedPath);
+    }
+
+    [Fact]
+    [Trait("CatalogId", "UT-16")]
+    public void Parse_RecommendationsNotArray_ReportsPath()
+    {
+        var json = PolicyTestContext.MinimalJson();
+        PolicyTestContext.Item(json, "approvalGates", 0)["recommendations"] = new JsonObject { ["type"] = "CALL_CUSTOMER" };
+
+        Errors(json).Should().ContainSingle(e => e.Path == "$.approvalGates[0].recommendations");
+    }
+
+    [Fact]
+    [Trait("CatalogId", "UT-16")]
+    public void Parse_RecommendationNotObject_ReportsPath()
+    {
+        var json = PolicyTestContext.MinimalJson();
+        var recommendations = PolicyTestContext.Item(json, "approvalGates", 0)["recommendations"]?.AsArray()
+            ?? throw new InvalidOperationException("Thiếu khuyến nghị mẫu.");
+        recommendations.Insert(0, "Gọi khách");
+
+        Errors(json).Should().ContainSingle(e => e.Path == "$.approvalGates[0].recommendations[0]");
     }
 
     [Fact]

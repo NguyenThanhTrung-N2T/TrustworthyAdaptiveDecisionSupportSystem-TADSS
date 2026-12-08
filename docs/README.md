@@ -36,12 +36,13 @@ Cột *File* ghi đường dẫn tính từ gốc repo. Bảng này do `tools/do
 | `docs/architecture/SOFTWARE_ARCHITECTURE_SPECIFICATION.md` | hiện hành | Cấu trúc solution, các project và quy tắc phụ thuộc |
 | `docs/architecture/DECISION_PERSISTENCE_INVARIANTS.md` | hiện hành | Schema `tadss` và bất biến lưu trữ quyết định |
 | `docs/architecture/RESILIENCE_AND_FAULT_TAXONOMY.md` | hiện hành | Pipeline chịu lỗi và phân loại lỗi (FI-xx) |
-| `docs/architecture/ARCHITECTURE_DECISION_RECORDS.md` | hiện hành | Bảng tổng hợp ADR-001…013 |
+| `docs/architecture/ARCHITECTURE_DECISION_RECORDS.md` | hiện hành | Bảng tổng hợp ADR-001…014 |
 | `docs/architecture/adr/ADR-001-why-strategy-pattern.md` | hiện hành | ADR-001, Strategy Pattern (Accepted) |
 | `docs/architecture/adr/ADR-002-why-sdk-first-approach.md` | hiện hành | ADR-002, SDK-first (Accepted) |
 | `docs/architecture/adr/ADR-003-why-polly-resilience.md` | hiện hành | ADR-003, Polly v8 (Accepted) |
 | `docs/architecture/adr/ADR-004-why-rich-domain-model.md` | hiện hành | ADR-004, Rich Domain Model (Accepted) |
 | `docs/architecture/adr/ADR-005-why-catboost-ml.md` | hiện hành | ADR-005, định hướng Khóa luận (ngoài phạm vi Đồ án 2) |
+| `docs/architecture/adr/ADR-014-policy-as-data.md` | hiện hành | ADR-014, chính sách quyết định là dữ liệu (Epic 6D, đợt A; Accepted) |
 | `docs/contracts/INTEGRATION_SPEC.md` | hiện hành | Contract v2, luồng tích hợp BE ↔ TADSS và bộ JSON schema v2 theo endpoint |
 | `docs/contracts/openapi-v2.yaml` | hiện hành | OpenAPI v2 sinh từ mã, khóa bởi `OpenApiDriftTests` |
 | `docs/contracts/baseline_public_api.txt` | hiện hành | Baseline bề mặt public của SDK, khóa bởi `PublicApiSurfaceTests` |

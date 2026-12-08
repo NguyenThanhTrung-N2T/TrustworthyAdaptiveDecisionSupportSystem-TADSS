@@ -137,6 +137,17 @@ public class PolicyDocumentValidatorTests
         act.Should().NotThrow();
     }
 
+    [Theory]
+    [Trait("CatalogId", "UT-16")]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("a-rule-name-that-is-longer-than-sixty-four-characters-for-sure-xyz")]
+    public void Validate_BlankOrTooLongRuleName_ReportsPath(string name)
+    {
+        Errors(Minimal(j => PolicyTestContext.Item(j, "base", 1)["name"] = name))
+            .Should().ContainSingle(e => e.Path == "$.base[1].name");
+    }
+
     [Fact]
     [Trait("CatalogId", "UT-16")]
     public void Validate_DuplicateRuleNameAcrossSections_ReportsSecondOccurrence()

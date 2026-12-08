@@ -82,4 +82,32 @@ public class ManifestParserTests
     {
         Errors(Manifest().Replace(from, to)).Should().ContainSingle(e => e.Path == expectedPath);
     }
+
+    /// <summary>Manifest hỏng hoặc sai dạng ở từng cấp: báo lỗi có tiền tố tên file và đường dẫn thay vì ném lỗi lạ.</summary>
+    [Theory]
+    [Trait("CatalogId", "UT-16")]
+    [InlineData("""{ "schemaVersion": 1, """, "manifest.json:$")]
+    [InlineData("""[ { "schemaVersion": 1 } ]""", "manifest.json:$")]
+    public void Parse_MalformedDocument_ReportsRoot(string json, string expectedPath)
+    {
+        Errors(json).Should().ContainSingle(e => e.Path == expectedPath);
+    }
+
+    [Theory]
+    [Trait("CatalogId", "UT-16")]
+    [InlineData(""" "metadataKeys": ["segment"], """, "manifest.json:$.metadataKeys")]
+    [InlineData(""" "metadataKeys": { "vip": "bool", "vip": "text" }, """, "manifest.json:$.metadataKeys.vip")]
+    public void Parse_MalformedMetadataKeys_ReportPath(string extra, string expectedPath)
+    {
+        Errors(Manifest(extra)).Should().ContainSingle(e => e.Path == expectedPath);
+    }
+
+    [Theory]
+    [Trait("CatalogId", "UT-16")]
+    [InlineData("\"policies\": [ {", "\"policies\": [ \"a.json\", {", "manifest.json:$.policies[0]")]
+    [InlineData("\"routing\": {", "\"routing\": \"routing.json\", \"x\": {", "manifest.json:$.routing")]
+    public void Parse_EntryNotObject_ReportsPath(string from, string to, string expectedPath)
+    {
+        Errors(Manifest().Replace(from, to)).Should().ContainSingle(e => e.Path == expectedPath);
+    }
 }

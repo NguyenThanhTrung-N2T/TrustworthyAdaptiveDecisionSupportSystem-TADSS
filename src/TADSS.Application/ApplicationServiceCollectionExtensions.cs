@@ -51,6 +51,13 @@ public static class ApplicationServiceCollectionExtensions
             .ValidateOnStart();
         services.AddSingleton<IValidateOptions<WarmupOptions>, WarmupOptionsValidator>();
 
+        // Engine chính sách (section Tadss:Policies, mặc định tắt): options fail-fast như các section khác. PolicySnapshotLoader (singleton) cần port IPolicySourceReader
+        // nên do composition root đăng ký cùng bộ đọc và watcher (đăng ký ở đây sẽ làm ValidateOnBuild hỏng khi chưa có bộ đọc)
+        services.AddOptions<PolicyOptions>()
+            .Bind(configuration.GetSection(PolicyOptions.SectionName))
+            .ValidateOnStart();
+        services.AddSingleton<IValidateOptions<PolicyOptions>, PolicyOptionsValidator>();
+
         // Lịch cao điểm dùng chung cho router và mọi strategy (nguồn duy nhất của "giờ cao điểm")
         services.AddSingleton(sp => sp.GetRequiredService<IOptions<CalendarOptions>>().Value.ToCalendar());
 
@@ -66,6 +73,13 @@ public static class ApplicationServiceCollectionExtensions
             .ValidateOnStart();
         services.AddSingleton<IValidateOptions<StrategyRoutingOptions>, StrategyRoutingOptionsValidator>();
         services.AddSingleton<IStrategyRouter, StrategyRouter>();
+
+        // Snapshot bất biến mỗi request (K1): holder singleton, IDecisionSnapshotProvider trỏ tới nó. Holder luôn khởi tạo bằng snapshot legacy
+        // (strategy từ registry, định tuyến qua IStrategyRouter): cờ Tadss:Policies:Enabled tắt thì đó là snapshot dùng mãi (hành vi như trước khi có engine
+        // chính sách); cờ bật thì đó chỉ là giá trị đầu cho tới khi PolicySnapshotLoader nạp bộ chính sách lúc khởi động và Swap sang snapshot chính sách
+        services.AddSingleton(sp => new DecisionSnapshotHolder(
+            LegacySnapshotFactory.Create(sp.GetRequiredService<IStrategyRegistry>(), sp.GetRequiredService<IStrategyRouter>())));
+        services.AddSingleton<IDecisionSnapshotProvider>(sp => sp.GetRequiredService<DecisionSnapshotHolder>());
 
         // Shadow (A-11, section Tadss:Shadow, mặc định tắt): hàng đợi có giới hạn (singleton) và bộ thực thi mỗi việc (scoped vì dùng kho audit scoped);
         // worker nền đọc hàng đợi do AddInfrastructure đăng ký. Bật mà strategy shadow không có trong registry thì không khởi động

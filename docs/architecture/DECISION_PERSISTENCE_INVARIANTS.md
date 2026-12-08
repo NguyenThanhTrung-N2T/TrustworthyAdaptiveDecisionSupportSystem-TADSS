@@ -12,7 +12,7 @@
 | :--- | :--- |
 | `20260912105336_InitialCreate`, `20260915152502_UpdateUniqueIndexes`, `20260930190021_AddCreatedAtIndex` | Schema của Phase 1–4 (một bảng `decision_executions`). Giữ lại chỉ để lịch sử migration khớp với database đã áp chúng (Neon); không có mã nào dùng schema này |
 | `20261002101457_DecisionPersistenceV2` | **Xóa** bảng cũ (kể cả dữ liệu — chỉ là dữ liệu kiểm thử) rồi tạo ba bảng, hàm và trigger ở Mục B; `Down` dựng lại bảng cũ rỗng. Đã áp lên Neon 10/10/2026 (người dùng cho phép) |
-| `20261206173003_PolicySetsAndDecisionProvenance` | Epic 6D đợt A: bảng `policy_sets` và năm cột nguồn gốc null được trên `decision_executions` (Mục B.6); `Down` bỏ cả hai, giữ hàm `reject_mutation()`. **Chưa áp** lên Neon hay bản deploy (chỉ áp khi người dùng cho phép) |
+| `20261206173003_PolicySetsAndDecisionProvenance` | Epic 6D đợt A: bảng `policy_sets` và năm cột nguồn gốc null được trên `decision_executions` (Mục B.6); `Down` bỏ cả hai, giữ hàm `reject_mutation()`. **Điều kiện của image mới kể cả khi cờ `Tadss:Policies:Enabled` tắt** (entity ánh xạ các cột mới; thiếu migration thì INSERT và truy vấn idempotency lỗi Postgres 42703). Bản deploy tự áp lúc khởi động (`Tadss__Database__ApplyMigrationsOnStartup: "true"` trong compose deploy); **Neon dev chưa áp** (`ApplyMigrationsOnStartup=false`), người dùng tự áp trước khi chạy bản mới |
 
 Thiết kế ở Mục B khắc phục các hạn chế của schema cũ: override sửa trực tiếp bản ghi máy (DB không chặn), không lưu trạng thái đích và mức cọc của override, không lưu input quyết định, không có `branch_id` cho hàng chờ.
 

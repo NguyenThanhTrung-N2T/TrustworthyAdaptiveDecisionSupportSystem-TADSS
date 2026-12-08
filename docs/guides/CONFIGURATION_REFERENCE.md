@@ -77,7 +77,18 @@ Lớp `ShadowOptions`, project `TADSS.Application`. Chạy thêm một strategy 
 | `Tadss:Shadow:Enabled` | `bool` | `false` | Bật shadow. Không nạp lại nóng. |
 | `Tadss:Shadow:Strategy` | `string` | `""` | Tên strategy chạy shadow, phải có trong registry; bắt buộc không rỗng khi `Enabled` là `true`. Trùng strategy chính của request thì bỏ qua. |
 | `Tadss:Shadow:SampleRate` | `double` | `1.0` | Tỷ lệ request được chạy shadow, trong [0, 1]: 1 luôn chạy, 0 không chạy. |
-| `Tadss:Shadow:QueueCapacity` | `int` | `256` | Sức chứa hàng đợi việc shadow, 1..10000. Đầy thì việc mới bị bỏ và tăng `tadss.shadow.dropped{reason="queue_full"}`. |
+| `Tadss:Shadow:QueueCapacity` | `int` | `256` | Sức chứa hàng đợi việc shadow, 1..10000. Đầy thì việc mới bị bỏ và tăng `tadss.shadow.dropped{reason="queue_full"}`. Việc shadow còn bị bỏ khi strategy shadow không có trong snapshot của request chính (ví dụ đổi bộ chính sách giữa chừng): tăng `tadss.shadow.dropped{reason="not_in_snapshot"}`. |
+
+### Tadss:Policies
+
+Lớp `PolicyOptions`, project `TADSS.Application`. Engine chính sách: bật thì quyết định đọc từ bộ file chính sách trong `Directory` (`manifest.json`, `routing.json` và các file chính sách; mỗi file có SHA-256 khai trong manifest), tắt thì runtime chạy hai strategy C# theo `Tadss:Routing` như cũ. Bật: bộ được nạp và lưu vào `tadss.policy_sets` **trước khi** nhận request, bộ không hợp lệ thì ứng dụng không khởi động; đang chạy, thư mục được theo dõi và bộ mới hợp lệ được nạp nóng, bộ sai hoặc băm lệch bị từ chối và bộ cũ giữ nguyên. Mỗi lần nạp tăng `tadss.policy.reloads{outcome}` (`activated`, `unchanged`, `rejected`, `persistence_failed`); `tadss.policy.active_set{set_version}` bằng 1 cho bộ đang hiệu lực. Bộ nạp ghi một Warning (không từ chối bộ, metric vẫn `activated`) khi `routing.json` có thể đưa đơn khác tiền tệ vào file chính sách: thí nghiệm có `when` không nhắc tới `currency`, hoặc `default` là một chính sách mà không luật nào điều kiện theo `currency`.
+
+| Khóa | Kiểu | Mặc định | Ý nghĩa / ràng buộc |
+| :--- | :--- | :--- | :--- |
+| `Tadss:Policies:Enabled` | `bool` | `false` | Bật engine chính sách. Không nạp lại nóng (cần khởi động lại để bật/tắt). Bật thì lần nạp đầu chạy sau migration (nếu `ApplyMigrationsOnStartup` bật) và trước khi làm nóng và nhận request; bộ không hợp lệ, thiếu thư mục hoặc manifest, hay không ghi được vào `policy_sets` thì ứng dụng không khởi động, và `Tadss:Shadow:Strategy` (nếu shadow bật) phải có trong bộ vừa nạp (tên chính sách hoặc strategy C#). |
+| `Tadss:Policies:Directory` | `string` | `policies` | Thư mục chứa `manifest.json` và các file chính sách; đường dẫn tương đối tính từ thư mục gốc nội dung của ứng dụng (thư mục dự án khi `dotnet run` và ở host test; `/app` trong image Docker, nơi `policies/` được chép cạnh file chạy), hoặc đường dẫn tuyệt đối. Bắt buộc không rỗng. Chỉ đọc các file mà manifest liệt kê, mỗi file là đường dẫn tương đối nằm trong thư mục (cấm `..`, đường dẫn tuyệt đối, ổ đĩa, `\` và mọi đường dẫn phân giải ra ngoài; vi phạm thì bộ bị từ chối, thông báo nêu đường dẫn sai). File đang bị ghi dở được thử lại ngắn rồi mới báo lỗi. Thư mục bị xóa rồi tạo lại hoặc đổi tên vẫn được theo dõi tiếp. |
+| `Tadss:Policies:ExperimentSecret` | `string?` | không có | **Bí mật** của phép băm chia nhánh thí nghiệm: chuỗi base64 của ít nhất 32 byte. **Chỉ đặt bằng biến môi trường** (`Tadss__Policies__ExperimentSecret`) hoặc file bí mật, không bao giờ ghi vào file cấu hình trong repo; thông báo lỗi không in giá trị. Bắt buộc khi `routing.json` có `experiment`, thiếu thì bộ bị từ chối. |
+| `Tadss:Policies:ReloadDebounceMs` | `int` | `1000` | Thời gian chờ (ms) gom các sự kiện đổi file thành một lần nạp lại, 100..60000. |
 
 ### Tadss:Warmup
 

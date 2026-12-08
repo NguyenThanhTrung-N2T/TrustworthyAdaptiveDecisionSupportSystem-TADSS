@@ -38,9 +38,6 @@ public sealed class PolicyDecisionStrategy : IReservationDecisionStrategy
     /// <summary>Luôn tắt cache (K10).</summary>
     public StrategyCachePolicy CachePolicy => StrategyCachePolicy.Disabled;
 
-    /// <summary>Chính sách đang chạy.</summary>
-    public PolicyDocument Document => _document;
-
     /// <inheritdoc />
     public Task<StrategyDecision> EvaluateAsync(Reservation reservation, DecisionContext context, CancellationToken cancellationToken)
     {

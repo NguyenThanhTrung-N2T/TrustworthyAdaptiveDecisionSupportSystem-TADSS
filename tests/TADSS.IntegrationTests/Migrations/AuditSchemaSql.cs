@@ -141,16 +141,19 @@ internal static class AuditSchemaSql
 
     /// <summary>
     /// Chụp cấu trúc schema <c>tadss</c> (cột, index, ràng buộc, trigger, hàm) thành danh sách dòng có thứ tự,
-    /// bỏ qua bảng lịch sử migration, để so sánh hai database có cùng schema hay không.
+    /// bỏ qua bảng lịch sử migration, để so sánh hai database có cùng schema hay không. Vị trí cột là thứ hạng trong bảng, không phải <c>ordinal_position</c> (DROP COLUMN để lại khoảng trống, nên Down rồi Up đổi số thứ tự mà cấu trúc vẫn như cũ).
     /// </summary>
     public static async Task<IReadOnlyList<string>> SchemaFingerprintAsync(string connectionString)
     {
         const string sql = """
-            SELECT 'column|' || table_name || '|' || ordinal_position || '|' || column_name || '|' || data_type
+            SELECT 'column|' || table_name || '|' || rank_in_table || '|' || column_name || '|' || data_type
                    || '|' || coalesce(character_maximum_length::text, '') || '|' || coalesce(numeric_precision::text, '')
                    || '|' || coalesce(numeric_scale::text, '') || '|' || is_nullable || '|' || coalesce(column_default, '')
-            FROM information_schema.columns
-            WHERE table_schema = 'tadss' AND table_name <> '__EFMigrationsHistory'
+            FROM (
+                SELECT *, row_number() OVER (PARTITION BY table_name ORDER BY ordinal_position) AS rank_in_table
+                FROM information_schema.columns
+                WHERE table_schema = 'tadss' AND table_name <> '__EFMigrationsHistory'
+            ) AS ordered_columns
             UNION ALL
             SELECT 'index|' || tablename || '|' || indexname || '|' || indexdef
             FROM pg_indexes

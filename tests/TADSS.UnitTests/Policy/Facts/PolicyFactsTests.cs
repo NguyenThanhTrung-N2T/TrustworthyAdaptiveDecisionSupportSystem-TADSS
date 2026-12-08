@@ -174,6 +174,30 @@ public class PolicyFactsTests
         missingFacts.Get("metadata.party_size").Should().Be(FieldValue.Null(FieldType.Number));
     }
 
+    [Theory]
+    [Trait("CatalogId", "UT-16")]
+    [InlineData("true", true)]
+    [InlineData("False", false)]
+    public void From_DeclaredBoolMetadata_ParsesTrueFalse(string raw, bool expected)
+    {
+        var keys = new Dictionary<string, FieldType> { ["vip"] = FieldType.Bool };
+        var reservation = DomainTestData.CreateReservation(metadata: new Dictionary<string, string> { ["vip"] = raw });
+
+        PolicyFacts.From(reservation, DomainTestData.CreateContext(), keys).Get("metadata.vip").Should().Be(FieldValue.Of(expected));
+    }
+
+    [Theory]
+    [Trait("CatalogId", "UT-16")]
+    [InlineData("yes")]
+    [InlineData("1")]
+    public void From_DeclaredBoolMetadata_UnparsableIsNull(string raw)
+    {
+        var keys = new Dictionary<string, FieldType> { ["vip"] = FieldType.Bool };
+        var reservation = DomainTestData.CreateReservation(metadata: new Dictionary<string, string> { ["vip"] = raw });
+
+        PolicyFacts.From(reservation, DomainTestData.CreateContext(), keys).Get("metadata.vip").Should().Be(FieldValue.Null(FieldType.Bool));
+    }
+
     [Fact]
     [Trait("CatalogId", "UT-16")]
     public void Get_UndeclaredMetadataOrUnknownField_Throws()

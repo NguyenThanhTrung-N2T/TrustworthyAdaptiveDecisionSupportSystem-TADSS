@@ -20,6 +20,9 @@ namespace TADSS.Application.Decisions;
 /// <param name="IdempotencyKey">Khóa idempotency của request; bắt buộc với <c>PRIMARY</c>, phải là <c>null</c> với <c>SHADOW</c>.</param>
 /// <param name="CorrelationId">Mã tương quan; <c>null</c> khi không có.</param>
 /// <param name="Role">Vai trò bản ghi: <c>PRIMARY</c> (mặc định, có khóa idempotency) hoặc <c>SHADOW</c> (chạy ở nền, không khóa idempotency).</param>
+/// <param name="PolicySetId">Bộ chính sách của snapshot đã xử lý request (ghi vào <c>policy_set_id</c>); <c>null</c> khi không có.</param>
+/// <param name="ExperimentId">Thí nghiệm đã phân nhóm request (ghi vào <c>experiment_id</c>); <c>null</c> khi không có.</param>
+/// <param name="Arm">Nhánh thí nghiệm của request (ghi vào <c>arm</c>); <c>null</c> khi không có.</param>
 public sealed record DecisionComposition(
     Guid DecisionId,
     DecisionRequestDto Request,
@@ -31,4 +34,7 @@ public sealed record DecisionComposition(
     string RequestHash,
     string? IdempotencyKey,
     string? CorrelationId,
-    ExecutionRole Role = ExecutionRole.PRIMARY);
+    ExecutionRole Role = ExecutionRole.PRIMARY,
+    Guid? PolicySetId = null,
+    string? ExperimentId = null,
+    string? Arm = null);

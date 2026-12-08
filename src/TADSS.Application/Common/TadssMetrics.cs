@@ -23,12 +23,14 @@ public sealed class TadssMetrics : IDisposable
     private readonly Counter<long> _decisions;
     private readonly Counter<long> _fallbacks;
     private readonly Counter<long> _overrides;
+    private readonly Counter<long> _policyReloads;
     private readonly Histogram<double> _requestDuration;
     private readonly Histogram<double> _pipelineDuration;
 
     private Func<IEnumerable<KeyValuePair<string, CircuitStateValue>>>? _circuitStateSource;
     private Func<CircuitStateValue?>? _cacheCircuitStateSource;
     private IReadOnlyDictionary<Guid, long> _pendingApprovals = new Dictionary<Guid, long>();
+    private string? _activePolicySetVersion;
 
     /// <summary>Tạo meter, các counter, histogram và gauge.</summary>
     public TadssMetrics()
@@ -42,11 +44,13 @@ public sealed class TadssMetrics : IDisposable
         _decisions = Meter.CreateCounter<long>(TadssMetricNames.Decisions, description: "Số bản ghi PRIMARY mới của chính request.");
         _fallbacks = Meter.CreateCounter<long>(TadssMetricNames.Fallbacks, description: "Số quyết định fallback.");
         _overrides = Meter.CreateCounter<long>(TadssMetricNames.Overrides, description: "Số override mới được ghi.");
+        _policyReloads = Meter.CreateCounter<long>(TadssMetricNames.PolicyReloads, description: "Số lần nạp bộ chính sách theo kết quả.");
         _requestDuration = Meter.CreateHistogram<double>(TadssMetricNames.DecisionDuration, TadssMetricNames.UnitMilliseconds, "Thời gian xử lý request /api/*.");
         _pipelineDuration = Meter.CreateHistogram<double>(TadssMetricNames.PipelineDuration, TadssMetricNames.UnitMilliseconds, "Thời gian pipeline strategy.");
         Meter.CreateObservableGauge(TadssMetricNames.CircuitState, ObserveCircuitState, description: "Trạng thái circuit breaker của từng strategy (0 đóng, 1 nửa mở, 2 mở, 3 cô lập).");
         Meter.CreateObservableGauge(TadssMetricNames.CacheCircuitState, ObserveCacheCircuitState, description: "Trạng thái circuit breaker của Redis (0 đóng, 1 nửa mở, 2 mở, 3 cô lập).");
         Meter.CreateObservableGauge(TadssMetricNames.PendingApprovals, ObservePendingApprovals, description: "Số quyết định đang chờ duyệt theo chi nhánh.");
+        Meter.CreateObservableGauge(TadssMetricNames.PolicyActiveSet, ObservePolicyActiveSet, description: "Bộ chính sách đang hiệu lực (1 với nhãn phiên bản).");
     }
 
     /// <summary>Meter của runtime (test lọc số đo theo đúng instance này).</summary>
@@ -64,9 +68,9 @@ public sealed class TadssMetrics : IDisposable
     public void RecordCacheRequest(string result) =>
         _cacheRequests.Add(1, Tag(TadssMetricNames.LabelResult, result));
 
-    /// <summary>Ghi một việc shadow bị bỏ vì hàng đợi đầy.</summary>
-    public void RecordShadowDropped() =>
-        _shadowDropped.Add(1, Tag(TadssMetricNames.LabelReason, TadssMetricNames.ShadowDropReasonQueueFull));
+    /// <summary>Ghi một việc shadow bị bỏ với lý do <paramref name="reason"/> (hằng <c>ShadowDropReason*</c>; mặc định hàng đợi đầy).</summary>
+    public void RecordShadowDropped(string reason = TadssMetricNames.ShadowDropReasonQueueFull) =>
+        _shadowDropped.Add(1, Tag(TadssMetricNames.LabelReason, reason));
 
     /// <summary>Ghi một lần chạy shadow với kết quả <paramref name="outcome"/> (hằng <c>ShadowOutcome*</c>).</summary>
     public void RecordShadowExecution(string outcome) =>
@@ -102,6 +106,14 @@ public sealed class TadssMetrics : IDisposable
     public void RecordOverride(string action) =>
         _overrides.Add(1, Tag(TadssMetricNames.LabelAction, action));
 
+    /// <summary>Ghi một lần nạp bộ chính sách với kết quả <paramref name="outcome"/> (hằng <c>PolicyReloadOutcome*</c>).</summary>
+    public void RecordPolicyReload(string outcome) =>
+        _policyReloads.Add(1, Tag(TadssMetricNames.LabelOutcome, outcome));
+
+    /// <summary>Đặt phiên bản bộ chính sách đang hiệu lực cho gauge (thay nguyên khối); <c>null</c> thì gauge ngừng phát.</summary>
+    public void ReplaceActivePolicySet(string? setVersion) =>
+        Volatile.Write(ref _activePolicySetVersion, setVersion);
+
     /// <summary>Đăng ký nguồn trạng thái breaker của từng strategy (khóa = tên strategy); đăng ký lại thì thay nguồn cũ.</summary>
     public void RegisterCircuitStateSource(Func<IEnumerable<KeyValuePair<string, CircuitStateValue>>> source) =>
         Volatile.Write(ref _circuitStateSource, source ?? throw new ArgumentNullException(nameof(source)));
@@ -136,4 +148,9 @@ public sealed class TadssMetrics : IDisposable
     private IEnumerable<Measurement<long>> ObservePendingApprovals() =>
         Volatile.Read(ref _pendingApprovals)
             .Select(entry => new Measurement<long>(entry.Value, Tag(TadssMetricNames.LabelBranch, entry.Key.ToString("D"))));
+
+    private IEnumerable<Measurement<int>> ObservePolicyActiveSet() =>
+        Volatile.Read(ref _activePolicySetVersion) is { } version
+            ? [new Measurement<int>(1, Tag(TadssMetricNames.LabelSetVersion, version))]
+            : [];
 }

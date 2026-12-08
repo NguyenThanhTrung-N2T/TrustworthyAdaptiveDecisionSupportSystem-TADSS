@@ -80,4 +80,27 @@ public class RoutingDocumentParserTests
     {
         Errors(json).Should().ContainSingle(e => e.Path == expectedPath);
     }
+
+    /// <summary>File hỏng hoặc sai dạng ở từng cấp (gốc, mảng luật, phần tử luật, thí nghiệm, nhánh): báo lỗi có đường dẫn thay vì ném lỗi lạ.</summary>
+    [Theory]
+    [Trait("CatalogId", "UT-16")]
+    [InlineData("""{ "schemaVersion": 1, "default": """, "$")]
+    [InlineData("""[ { "schemaVersion": 1, "default": "a" } ]""", "$")]
+    [InlineData("""{ "schemaVersion": 1, "default": "a", "rules": { "name": "r" } }""", "$.rules")]
+    [InlineData("""{ "schemaVersion": 1, "default": "a", "rules": [ "r" ] }""", "$.rules[0]")]
+    [InlineData("""{ "schemaVersion": 1, "default": "a", "experiment": "deposit-ab" }""", "$.experiment")]
+    public void Parse_MalformedStructure_ReportsPath(string json, string expectedPath)
+    {
+        Errors(json).Should().ContainSingle(e => e.Path == expectedPath);
+    }
+
+    [Theory]
+    [Trait("CatalogId", "UT-16")]
+    [InlineData("\"unit\": \"customer\"", "\"unit\": 1", "$.experiment.unit")]
+    [InlineData("\"arms\": [ {", "\"arms\": [ 1, {", "$.experiment.arms[0]")]
+    [InlineData("\"arms\": [", "\"arms\": 1, \"x\": [", "$.experiment.arms")]
+    public void Parse_MalformedExperiment_ReportsPath(string from, string to, string expectedPath)
+    {
+        Errors(Experiment.Replace(from, to)).Should().ContainSingle(e => e.Path == expectedPath);
+    }
 }

@@ -11,15 +11,13 @@ using TADSS.Application.Abstractions.Persistence;
 using TADSS.Application.Abstractions.Resilience;
 using TADSS.Application.Common;
 using TADSS.Application.Options;
-using TADSS.Application.Routing;
-using TADSS.Application.Strategies;
 
 namespace TADSS.Application.Decisions;
 
 /// <summary>
 /// Làm nóng đường xử lý quyết định một lần lúc khởi động, trước khi instance nhận request (<see cref="WarmupOptions"/>): mở song song
 /// <see cref="WarmupOptions.DatabaseConnections"/> kết nối bằng truy vấn idempotency chỉ đọc (biên dịch luôn truy vấn), đọc cache, rồi
-/// <see cref="WarmupOptions.Iterations"/> vòng dựng domain, hash, định tuyến, chạy mọi strategy đã đăng ký qua pipeline và dựng bản ghi audit.
+/// <see cref="WarmupOptions.Iterations"/> vòng dựng domain, hash, định tuyến, chạy mọi strategy của snapshot hiện hành (strategy C# và, khi đã nạp, strategy của bộ chính sách) qua pipeline và dựng bản ghi audit.
 /// <para>
 /// KHÔNG ghi audit (bảng append-only), không ghi cache, không gửi shadow, không đếm quyết định; chỉ pipeline ghi vài mẫu thời gian của chính nó.
 /// Lỗi của một bước chỉ là cảnh báo (ghi tên kiểu exception) và các bước khác vẫn chạy; hết ngân sách <see cref="WarmupOptions.TimeoutMs"/>
@@ -34,8 +32,7 @@ public sealed class DecisionPathWarmup
     private const decimal WarmupPrice = 200_000m;
 
     private readonly IServiceScopeFactory _scopeFactory;
-    private readonly IStrategyRegistry _registry;
-    private readonly IStrategyRouter _router;
+    private readonly IDecisionSnapshotProvider _snapshots;
     private readonly IStrategyPipeline _pipeline;
     private readonly IStrategyDecisionCache _cache;
     private readonly DecisionResponseComposer _composer;
@@ -47,8 +44,7 @@ public sealed class DecisionPathWarmup
     /// <summary>Khởi tạo bộ làm nóng từ các port và bộ ghép dùng chung với <see cref="DecisionService"/>.</summary>
     public DecisionPathWarmup(
         IServiceScopeFactory scopeFactory,
-        IStrategyRegistry registry,
-        IStrategyRouter router,
+        IDecisionSnapshotProvider snapshots,
         IStrategyPipeline pipeline,
         IStrategyDecisionCache cache,
         DecisionResponseComposer composer,
@@ -59,8 +55,7 @@ public sealed class DecisionPathWarmup
     {
         ArgumentNullException.ThrowIfNull(options);
         _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
-        _registry = registry ?? throw new ArgumentNullException(nameof(registry));
-        _router = router ?? throw new ArgumentNullException(nameof(router));
+        _snapshots = snapshots ?? throw new ArgumentNullException(nameof(snapshots));
         _pipeline = pipeline ?? throw new ArgumentNullException(nameof(pipeline));
         _cache = cache ?? throw new ArgumentNullException(nameof(cache));
         _composer = composer ?? throw new ArgumentNullException(nameof(composer));
@@ -101,7 +96,7 @@ public sealed class DecisionPathWarmup
                     elapsedMs,
                     _options.DatabaseConnections,
                     _options.Iterations,
-                    _registry.All.Count);
+                    _snapshots.Current.Strategies.Count);
             }
             else
             {
@@ -151,7 +146,7 @@ public sealed class DecisionPathWarmup
     {
         var request = CreateRequest(AuditTimestamps.TruncateToMicroseconds(_timeProvider.GetUtcNow()));
         var requestHash = RequestHasher.ComputeHash(request);
-        foreach (var registered in _registry.All)
+        foreach (var registered in _snapshots.Current.Strategies.Values)
         {
             var key = StrategyDecisionCacheKey.Build(
                 registered.Strategy.StrategyName, registered.Strategy.StrategyVersion, registered.OptionsFingerprint, requestHash);
@@ -167,10 +162,11 @@ public sealed class DecisionPathWarmup
             var request = CreateRequest(nowUtc);
             var reservation = request.ToDomain();
             var requestHash = RequestHasher.ComputeHash(request);
-            _ = _router.Route(reservation);
             var context = new DecisionContext(nowUtc, _calendar);
+            var snapshot = _snapshots.Current;
+            _ = snapshot.Route(reservation, context);
 
-            foreach (var registered in _registry.All)
+            foreach (var registered in snapshot.Strategies.Values)
             {
                 var outcome = await _pipeline.ExecuteAsync(registered.Strategy, reservation, context, token).ConfigureAwait(false);
 

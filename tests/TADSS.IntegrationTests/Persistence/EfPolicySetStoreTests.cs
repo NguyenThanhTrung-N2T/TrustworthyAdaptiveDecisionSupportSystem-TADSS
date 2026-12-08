@@ -2,7 +2,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Npgsql;
 using Shared.DecisionContractSDK.Enums;
 using TADSS.Application.Abstractions.Persistence;
 using TADSS.Infrastructure.Persistence;
@@ -153,6 +155,24 @@ public class EfPolicySetStoreTests : IntegrationTestBase
 
         (await CountPolicySetsAsync()).Should().Be(1);
         ids.Distinct().Should().ContainSingle("mọi lời gọi cùng trỏ về một dòng");
+    }
+
+    /// <summary>
+    /// Lỗi ghi không phải trùng nội dung (ở đây: <c>set_version</c> dài hơn cột 64 ký tự, PostgreSQL 22001) không được coi là "instance khác đã lưu":
+    /// lỗi được ném ra để bộ nạp báo <c>PersistenceFailed</c> và giữ bộ cũ, không có dòng nào được ghi.
+    /// </summary>
+    [Fact]
+    [Trait("CatalogId", "IT-16")]
+    public async Task EnsurePersisted_NonUniqueDatabaseError_PropagatesWithoutRow()
+    {
+        var record = NewPolicySet() with { SetVersion = new string('v', 65) };
+
+        await using var db = CreateDbContext();
+        var act = () => StoreOver(db).EnsurePersistedAsync(record, CancellationToken.None);
+
+        (await act.Should().ThrowAsync<DbUpdateException>())
+            .Which.InnerException.Should().BeOfType<PostgresException>().Which.SqlState.Should().Be("22001");
+        (await CountPolicySetsAsync()).Should().Be(0);
     }
 
     [Fact]
