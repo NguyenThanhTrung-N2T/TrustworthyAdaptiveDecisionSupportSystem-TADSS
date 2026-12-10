@@ -24,7 +24,7 @@ public static class TadssMetricNames
     /// <summary>Counter: số lần tra cache strategy, nhãn <see cref="LabelResult"/> (<see cref="CacheResultHit"/>, <see cref="CacheResultMiss"/>, <see cref="CacheResultBypass"/>).</summary>
     public const string CacheRequests = "tadss.cache.requests";
 
-    /// <summary>Counter: số việc shadow bị bỏ (hàng đợi đầy hoặc strategy không có trong snapshot), nhãn <see cref="LabelReason"/>.</summary>
+    /// <summary>Counter: số việc shadow bị bỏ vì hàng đợi đầy, nhãn <see cref="LabelReason"/>.</summary>
     public const string ShadowDropped = "tadss.shadow.dropped";
 
     /// <summary>Counter: số lần chạy shadow, nhãn <see cref="LabelOutcome"/> (<see cref="ShadowOutcomeRecorded"/>, <see cref="ShadowOutcomeFailed"/>).</summary>
@@ -53,12 +53,6 @@ public static class TadssMetricNames
 
     /// <summary>Counter: số override mới được ghi, nhãn <see cref="LabelAction"/>.</summary>
     public const string Overrides = "tadss.overrides";
-
-    /// <summary>Counter: số lần nạp bộ chính sách, nhãn <see cref="LabelOutcome"/> (<c>PolicyReloadOutcome*</c>).</summary>
-    public const string PolicyReloads = "tadss.policy.reloads";
-
-    /// <summary>Gauge: bằng 1 cho bộ chính sách đang hiệu lực, nhãn <see cref="LabelSetVersion"/>; không phát khi chưa nạp bộ nào (cờ chính sách tắt).</summary>
-    public const string PolicyActiveSet = "tadss.policy.active_set";
 
     // ── Tên nhãn ─────────────────────────────────────────────────────────────────
 
@@ -95,9 +89,6 @@ public static class TadssMetricNames
     /// <summary>Nhãn <c>action</c>.</summary>
     public const string LabelAction = "action";
 
-    /// <summary>Nhãn <c>set_version</c>.</summary>
-    public const string LabelSetVersion = "set_version";
-
     // ── Giá trị nhãn ─────────────────────────────────────────────────────────────
 
     /// <summary>Cache có kết quả.</summary>
@@ -117,21 +108,6 @@ public static class TadssMetricNames
 
     /// <summary>Lý do bỏ việc shadow: hàng đợi đầy.</summary>
     public const string ShadowDropReasonQueueFull = "queue_full";
-
-    /// <summary>Lý do bỏ việc shadow: strategy shadow không có trong snapshot của request chính.</summary>
-    public const string ShadowDropReasonNotInSnapshot = "not_in_snapshot";
-
-    /// <summary>Nạp bộ chính sách: bộ mới đã được lưu và kích hoạt.</summary>
-    public const string PolicyReloadOutcomeActivated = "activated";
-
-    /// <summary>Nạp bộ chính sách: nội dung giống bộ đang hiệu lực.</summary>
-    public const string PolicyReloadOutcomeUnchanged = "unchanged";
-
-    /// <summary>Nạp bộ chính sách: bộ không đọc được hoặc không hợp lệ, giữ bộ cũ.</summary>
-    public const string PolicyReloadOutcomeRejected = "rejected";
-
-    /// <summary>Nạp bộ chính sách: bộ hợp lệ nhưng không lưu được vào kho, giữ bộ cũ.</summary>
-    public const string PolicyReloadOutcomePersistenceFailed = "persistence_failed";
 
     /// <summary>Pipeline trả kết quả của strategy.</summary>
     public const string PipelineOutcomeAutomated = "automated";
@@ -172,8 +148,6 @@ public static class TadssMetricNames
         CacheCircuitState,
         PendingApprovals,
         Overrides,
-        PolicyReloads,
-        PolicyActiveSet,
     ];
 
     /// <summary>

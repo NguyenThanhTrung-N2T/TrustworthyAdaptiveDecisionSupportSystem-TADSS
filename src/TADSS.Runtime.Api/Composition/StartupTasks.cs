@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using TADSS.Application.Decisions;
 using TADSS.Application.Options;
-using TADSS.Application.Policies;
 using TADSS.Application.Routing;
 using TADSS.Application.Shadow;
 using TADSS.Application.Strategies;
@@ -21,7 +20,7 @@ public static class StartupTasks
     private const string LegacyActiveStrategyKey = "Tadss:Strategy:ActiveStrategyName";
 
     /// <summary>
-    /// Kiểm tra sớm registry, router strategy và shadow, cảnh báo khóa cấu hình cũ, (khi bật) tự áp migration, (khi bật engine chính sách) nạp bộ chính sách rồi làm nóng đường xử lý quyết định.
+    /// Kiểm tra sớm registry, router strategy và shadow, cảnh báo khóa cấu hình cũ, (khi bật) tự áp migration rồi làm nóng đường xử lý quyết định.
     /// </summary>
     public static async Task RunAsync(WebApplication app)
     {
@@ -66,36 +65,8 @@ public static class StartupTasks
             await migrationScope.ServiceProvider.GetRequiredService<TadssDbContext>().Database.MigrateAsync();
         }
 
-        // Engine chính sách (Tadss:Policies:Enabled): nạp bộ chính sách SAU migration (bảng policy_sets phải có để ghi bộ trước khi dùng) và TRƯỚC khi làm nóng
-        // và nhận request, để mọi quyết định (kể cả lượt làm nóng) dùng snapshot chính sách; tắt thì không làm gì
-        await LoadPoliciesAsync(app);
-
         // Làm nóng sau migration và trước khi nhận request: instance lạnh không bắt những request đầu tiên gánh chi phí khởi tạo (Tadss:Warmup);
         // lỗi hay hết ngân sách chỉ là cảnh báo, không chặn khởi động
         await app.Services.GetRequiredService<DecisionPathWarmup>().RunAsync(app.Lifetime.ApplicationStopping);
-    }
-
-    /// <summary>
-    /// Khi <c>Tadss:Policies:Enabled</c> bật: nạp bộ chính sách lần đầu. Kết quả khác <see cref="PolicyReloadOutcome.Activated"/> (bộ sai, thiếu file, ghi kho lỗi) thì
-    /// ném <see cref="InvalidOperationException"/> làm ứng dụng không khởi động (cùng tinh thần fail-fast với cấu hình sai; bộ nạp đã log từng lỗi kèm đường dẫn).
-    /// Nạp xong mới kiểm strategy shadow có trong snapshot không (bộ nạp đổi snapshot nên phải kiểm sau đó).
-    /// </summary>
-    private static async Task LoadPoliciesAsync(WebApplication app)
-    {
-        var options = app.Services.GetRequiredService<IOptions<PolicyOptions>>().Value;
-        if (!options.Enabled)
-        {
-            return;
-        }
-
-        var outcome = await app.Services.GetRequiredService<PolicySnapshotLoader>().LoadAsync(app.Lifetime.ApplicationStopping);
-        if (outcome != PolicyReloadOutcome.Activated)
-        {
-            throw new InvalidOperationException(
-                $"Bộ chính sách trong thư mục '{options.Directory}' (cấu hình {PolicyOptions.SectionName}) không nạp được lúc khởi động (kết quả: {outcome}); " +
-                "ứng dụng không khởi động. Xem các dòng cảnh báo của PolicySnapshotLoader ngay trước đó để biết từng lỗi và đường dẫn của nó.");
-        }
-
-        app.Services.GetRequiredService<ShadowDispatcher>().EnsureShadowStrategyResolvable();
     }
 }

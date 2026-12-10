@@ -22,8 +22,6 @@ public class DecisionExecutionConfiguration : IEntityTypeConfiguration<DecisionE
             table.HasCheckConstraint("ck_de_execution_time_ms", "execution_time_ms >= 0");
             table.HasCheckConstraint("ck_de_deposit", "(status = 'APPROVED') = (deposit_rate IS NOT NULL AND deposit_amount IS NOT NULL)");
             table.HasCheckConstraint("ck_de_approval", "(status = 'NEED_APPROVAL') = (approval_expires_at IS NOT NULL)");
-            // Epic 6D: nhánh thí nghiệm đi cùng mã thí nghiệm, và thí nghiệm chỉ có trong một bộ chính sách
-            table.HasCheckConstraint("ck_de_experiment", "(experiment_id IS NULL) = (arm IS NULL) AND (experiment_id IS NULL OR policy_set_id IS NOT NULL)");
         });
 
         builder.HasKey(e => e.Id);
@@ -59,19 +57,6 @@ public class DecisionExecutionConfiguration : IEntityTypeConfiguration<DecisionE
         builder.Property(e => e.IdempotencyKey).HasColumnName("idempotency_key").HasMaxLength(ContractLimits.MaxIdempotencyKeyLength);
         builder.Property(e => e.CorrelationId).HasColumnName("correlation_id").HasMaxLength(ContractLimits.MaxCorrelationIdLength);
         builder.Property(e => e.CreatedAt).HasColumnName("created_at").IsRequired();
-
-        // Nguồn gốc chính sách (Epic 6D): mọi cột null được để bản ghi trước 6D và quyết định không qua bộ chính sách vẫn hợp lệ
-        builder.Property(e => e.PolicySetId).HasColumnName("policy_set_id");
-        builder.Property(e => e.ExperimentId).HasColumnName("experiment_id").HasMaxLength(64);
-        builder.Property(e => e.Arm).HasColumnName("arm").HasMaxLength(64);
-        builder.Property(e => e.RiskTableId).HasColumnName("risk_table_id");
-        builder.Property(e => e.RiskFallbackReason).HasColumnName("risk_fallback_reason").HasMaxLength(64);
-
-        builder.HasOne<PolicySetEntity>()
-            .WithMany()
-            .HasForeignKey(e => e.PolicySetId)
-            .HasConstraintName("fk_decision_executions_policy_set_id")
-            .OnDelete(DeleteBehavior.NoAction);
 
         // Idempotency chỉ ràng buộc bản PRIMARY; bản SHADOW được phép trùng khóa (INV-2, INV-8)
         builder.HasIndex(e => e.IdempotencyKey, "uq_decision_idempotency_key")

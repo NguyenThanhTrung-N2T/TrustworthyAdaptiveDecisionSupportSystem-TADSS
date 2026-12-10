@@ -99,7 +99,7 @@ public class DecisionServiceTests
 
             Service = new DecisionService(
                 Store,
-                new DecisionSnapshotHolder(TestSnapshots.Legacy(Router, Strategy)),
+                Router,
                 new StrategyEvaluator(Pipeline, Cache, Time, EvaluatorLogger),
                 new ItemDurationPolicy(MsOptions.Create(new ValidationOptions())),
                 new DecisionResponseComposer(

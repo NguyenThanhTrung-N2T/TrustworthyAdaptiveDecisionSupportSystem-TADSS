@@ -42,7 +42,7 @@ Cột *File* ghi đường dẫn tính từ gốc repo. Bảng này do `tools/do
 | `docs/architecture/adr/ADR-003-why-polly-resilience.md` | hiện hành | ADR-003, Polly v8 (Accepted) |
 | `docs/architecture/adr/ADR-004-why-rich-domain-model.md` | hiện hành | ADR-004, Rich Domain Model (Accepted) |
 | `docs/architecture/adr/ADR-005-why-catboost-ml.md` | hiện hành | ADR-005, định hướng Khóa luận (ngoài phạm vi Đồ án 2) |
-| `docs/architecture/adr/ADR-014-policy-as-data.md` | hiện hành | ADR-014, chính sách quyết định là dữ liệu (Epic 6D, đợt A; Accepted) |
+| `docs/architecture/adr/ADR-014-policy-as-data.md` | lịch sử | ADR-014, chính sách quyết định là dữ liệu (Epic 6D đợt A; thu hồi 10/12/2026, P6-79) |
 | `docs/contracts/INTEGRATION_SPEC.md` | hiện hành | Contract v2, luồng tích hợp BE ↔ TADSS và bộ JSON schema v2 theo endpoint |
 | `docs/contracts/openapi-v2.yaml` | hiện hành | OpenAPI v2 sinh từ mã, khóa bởi `OpenApiDriftTests` |
 | `docs/contracts/baseline_public_api.txt` | hiện hành | Baseline bề mặt public của SDK, khóa bởi `PublicApiSurfaceTests` |

@@ -35,11 +35,6 @@ namespace TADSS.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("approval_expires_at");
 
-                    b.Property<string>("Arm")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("arm");
-
                     b.Property<Guid>("BranchId")
                         .HasColumnType("uuid")
                         .HasColumnName("branch_id");
@@ -81,11 +76,6 @@ namespace TADSS.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("execution_type");
 
-                    b.Property<string>("ExperimentId")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("experiment_id");
-
                     b.Property<string>("FailureReason")
                         .HasColumnType("text")
                         .HasColumnName("failure_reason");
@@ -98,10 +88,6 @@ namespace TADSS.Infrastructure.Persistence.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)")
                         .HasColumnName("idempotency_key");
-
-                    b.Property<Guid?>("PolicySetId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("policy_set_id");
 
                     b.Property<string>("ReasonCode")
                         .IsRequired()
@@ -129,15 +115,6 @@ namespace TADSS.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("response_payload");
-
-                    b.Property<string>("RiskFallbackReason")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("risk_fallback_reason");
-
-                    b.Property<Guid?>("RiskTableId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("risk_table_id");
 
                     b.Property<string>("Role")
                         .IsRequired()
@@ -206,8 +183,6 @@ namespace TADSS.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_de_execution_time_ms", "execution_time_ms >= 0");
 
                             t.HasCheckConstraint("ck_de_execution_type", "execution_type IN ('AUTOMATED', 'FALLBACK', 'CACHE_HIT')");
-
-                            t.HasCheckConstraint("ck_de_experiment", "(experiment_id IS NULL) = (arm IS NULL) AND (experiment_id IS NULL OR policy_set_id IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_de_role", "role IN ('PRIMARY', 'SHADOW')");
 
@@ -320,54 +295,6 @@ namespace TADSS.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_do_reason_length", "char_length(reason) BETWEEN 5 AND 500");
                         });
-                });
-
-            modelBuilder.Entity("TADSS.Infrastructure.Persistence.Entities.PolicySetEntity", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id")
-                        .HasDefaultValueSql("gen_random_uuid()");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("jsonb")
-                        .HasColumnName("content");
-
-                    b.Property<string>("ContentSha256")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character(64)")
-                        .HasColumnName("content_sha256")
-                        .IsFixedLength();
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<string>("SetVersion")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("set_version");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex(new[] { "ContentSha256" }, "uq_policy_sets_content_sha256")
-                        .IsUnique()
-                        .HasDatabaseName("uq_policy_sets_content_sha256");
-
-                    b.ToTable("policy_sets", "tadss");
-                });
-
-            modelBuilder.Entity("TADSS.Infrastructure.Persistence.Entities.DecisionExecutionEntity", b =>
-                {
-                    b.HasOne("TADSS.Infrastructure.Persistence.Entities.PolicySetEntity", null)
-                        .WithMany()
-                        .HasForeignKey("PolicySetId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .HasConstraintName("fk_decision_executions_policy_set_id");
                 });
 
             modelBuilder.Entity("TADSS.Infrastructure.Persistence.Entities.DecisionOutcomeEntity", b =>

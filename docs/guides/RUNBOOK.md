@@ -69,7 +69,7 @@ ASPNETCORE_ENVIRONMENT=Testing ConnectionStrings__DefaultConnection="Host=localh
 ASPNETCORE_ENVIRONMENT=Testing ConnectionStrings__DefaultConnection="Host=localhost;Database=x" dotnet ef migrations has-pending-model-changes --project src/TADSS.Infrastructure --startup-project src/TADSS.Runtime.Api
 ```
 
-Kỳ vọng: 5 ID migration (3 của v1 giữ để lịch sử khớp Neon + `20261002101457_DecisionPersistenceV2` + `20261206173003_PolicySetsAndDecisionProvenance`) và "No changes have been made to the model since the last migration.". Chuỗi kết nối là giả, không mở kết nối. `migrations add`, `database update` chỉ chạy khi người dùng yêu cầu. Schema SmashCourt không dùng migration: script ở `SmashCourt-BE/docs/database/`, người dùng tự áp.
+Kỳ vọng: 6 ID migration (3 của v1 giữ để lịch sử khớp Neon + `20261002101457_DecisionPersistenceV2` + cặp `20261206173003_PolicySetsAndDecisionProvenance` / `20261210141415_RemovePolicyEngineSchema` của bộ máy chính sách đã thu hồi: thêm rồi gỡ, schema cuối trùng schema sau `DecisionPersistenceV2`) và "No changes have been made to the model since the last migration.". Chuỗi kết nối là giả, không mở kết nối. `migrations add`, `database update` chỉ chạy khi người dùng yêu cầu. Schema SmashCourt không dùng migration: script ở `SmashCourt-BE/docs/database/`, người dùng tự áp.
 
 ---
 
@@ -160,40 +160,6 @@ Muốn sửa FE trên máy mà không dựng BE, TADSS, AI: dùng luôn bản de
 | Thanh toán VNPay quay về đâu | Sau khi trả tiền, VNPay gọi BE qua ngrok, BE chuyển trình duyệt về `FrontendBaseUrl` = FE trên **Vercel** (mặc định). Đơn vẫn cập nhật đúng; mở lại trang local để xem. Link trong email cũng trỏ về Vercel |
 | Muốn VNPay quay về FE local | Thêm `FRONTEND_BASE_URL=http://localhost:3000` vào `smashcourt-deploy.env` rồi `bash deploy/deploy.sh be`. **Trong lúc đó mọi người dùng FE trên Vercel** thanh toán xong cũng bị đưa về `localhost:3000` (mỗi lúc chỉ trỏ được một FE) và link email trỏ về localhost: báo trước cho cả nhóm, thử xong thì xóa dòng đó rồi `bash deploy/deploy.sh be` lần nữa. Không đặt biến thì bản deploy giữ nguyên như cũ (compose `FrontendBaseUrl: ${FRONTEND_BASE_URL:-https://smashcourt-ai.vercel.app}`) |
 | CD ghi đè? | Không: CD dùng cùng `smashcourt-deploy.env`, nên giá trị đang đặt vẫn giữ sau mỗi lần push |
-
-### 2.7. Engine chính sách dạng dữ liệu (Epic 6D, cờ `Tadss:Policies:Enabled`)
-
-Cờ này của **TADSS** khác cờ `EnableTadssDecision` của BE (mục 2.4): BE vẫn hỏi TADSS như cũ, còn cờ ở đây quyết định TADSS chạy hai strategy C# (tắt, mặc định) hay đọc quyết định từ file chính sách trong thư mục `policies/` (bật). **Bản deploy bật từ 08/12/2026** (`Tadss__Policies__Enabled: "true"` ở `SmashCourt-BE/deploy/docker-compose.yml`, BE `aa0cf18`; TADSS `sha-5f36739`): phát lại 255 quyết định thật của mã C# và 11 ca nghiệp vụ đều khớp (OPS-11, `perf/evidence/6D-DEPLOY-20261208/`). Đổi cờ trên deploy: sửa dòng đó ở repo BE, push `develop` (CD của BE không tạo lại `tadss-runtime`), rồi trên máy deploy chạy `bash deploy/deploy.sh tadss sha-<7 ký tự của bản đang chạy>` trong `SmashCourt-BE/` để tạo lại đúng container TADSS (hoặc chờ lần CD kế tiếp của TADSS).
-
-**Điều kiện tiên quyết: migration.** Image mới cần migration `20261206173003_PolicySetsAndDecisionProvenance` trên **mọi** database mà nó ghi vào, kể cả khi cờ này tắt (entity ánh xạ các cột `policy_set_id`, `experiment_id`, `arm`, `risk_*`; thiếu migration thì mọi INSERT và truy vấn idempotency của `decision_executions` lỗi Postgres 42703). Bản deploy tự áp lúc TADSS khởi động (compose deploy đặt `Tadss__Database__ApplyMigrationsOnStartup: "true"`, nên lần CD đầu sau khi gộp sẽ áp). Neon dev (`ApplyMigrationsOnStartup=false`) phải do người dùng tự áp (`dotnet ef database update`, xem mục 1) **trước khi** chạy bản mới.
-
-| Việc | Cách làm |
-| :--- | :--- |
-| Bật | Đặt biến môi trường của tiến trình TADSS `Tadss__Policies__Enabled=true` (docker compose: mục `environment` của service `tadss-runtime`; `dotnet run`: biến môi trường của shell) rồi **khởi động lại** (cờ không nạp nóng). Image đã mang sẵn `/app/policies/` (`manifest.json`, `routing.json`, `smashcourt-default.json`, `smashcourt-mock.json`); muốn dùng thư mục khác, gắn volume và đặt `Tadss__Policies__Directory` |
-| Thí nghiệm chia tỷ lệ | Chỉ khi `routing.json` có `experiment`: đặt `Tadss__Policies__ExperimentSecret` = base64 của ít nhất 32 byte ngẫu nhiên, **bằng biến môi trường hoặc file bí mật**, không ghi vào file cấu hình trong repo. Thiếu thì bộ bị từ chối. **`experiment.when` phải giới hạn `currency`** (ví dụ `currency == "VND"`): thí nghiệm được xét **trước** mọi luật, nên một thí nghiệm không có điều kiện tiền tệ sẽ bỏ qua luật `other-currency` và có thể đưa đơn khác VND vào chính sách (cọc 100 % `POLICY_NOT_APPLICABLE`); bộ nạp ghi Warning về trường hợp này (bộ vẫn được kích hoạt) |
-| Kiểm sau khi bật | Log lúc khởi động có dòng Information `Đã kích hoạt bộ chính sách <setVersion> (policy_set_id …)`; metric `tadss_policy_active_set{set_version="…"}` bằng 1; bản ghi quyết định mới có `policy_set_id` khác null trong `tadss.decision_executions`; `strategyName` trong response là `smashcourt-default` (tên file) thay vì `DefaultDecisionStrategy` (đơn khác VND vẫn ra `DefaultDecisionStrategy` theo luật `other-currency`) |
-| Lỗi lúc khởi động | Bộ không hợp lệ, manifest lệch SHA-256, thiếu thư mục hay manifest, không ghi được `policy_sets`, `Tadss:Shadow:Strategy` không có trong bộ ⇒ **ứng dụng không khởi động** (cố ý: không chạy với chính sách nửa vời). Đọc log `PolicySnapshotLoader` (liệt kê mọi lỗi kèm đường dẫn `tên-file:$.trường`) |
-
-**Sửa chính sách khi đang chạy (không build lại, không khởi động lại).** Thư mục được theo dõi; mọi file nằm trong manifest phải khớp SHA-256 thì bộ mới mới được nhận, nên làm theo đúng thứ tự:
-
-1. Ghi từng file mới ra **tên tạm không đuôi `.json`** trong cùng thư mục (ví dụ `smashcourt-default.json.tmp`); bộ theo dõi chỉ phản ứng với file `*.json`, nên bước này chưa làm gì.
-2. Tính SHA-256 của từng file (đúng từng byte, kết thúc dòng LF: `sha256sum smashcourt-default.json.tmp`) rồi chuẩn bị `manifest.json` mới thành `manifest.json.tmp` (đổi `sha256` tương ứng và tăng `setVersion`).
-3. Đổi tên các file chính sách / `routing.json` đè lên bản cũ (`mv x.json.tmp x.json`, thao tác nguyên tử trên cùng ổ), **cập nhật manifest sau cùng** (`mv manifest.json.tmp manifest.json`). Làm liền nhau trong khoảng gom sự kiện (`Tadss:Policies:ReloadDebounceMs`, mặc định 1000 ms); chậm hơn thì có thể có một lần nạp `rejected` thoáng qua (băm lệch, bộ cũ giữ nguyên) rồi lần sau thành công.
-4. Kiểm: `tadss_policy_reloads_total{outcome="activated"}` tăng một, `tadss_policy_active_set{set_version="…"}` đổi sang `setVersion` mới, log Information `Đã kích hoạt bộ chính sách <setVersion mới> …`. Ghi lại cùng nội dung (cùng băm) cho kết quả `unchanged`, không tạo dòng `policy_sets` mới.
-
-**Quay về C#.** Có hai mức. *Nhanh, không khởi động lại:* sửa `routing.json` cho `default` và `strategy` của mọi luật trỏ `DefaultDecisionStrategy` (hoặc `MockAlternativeDecisionStrategy`; hai strategy C# luôn có trong snapshot), cập nhật manifest sau cùng như trên; file Default đã được chứng minh ra cùng quyết định với mã C# (O1a). *Hẳn:* đặt `Tadss__Policies__Enabled=false` và khởi động lại ⇒ runtime chạy lại theo `Tadss:Routing` như trước Epic 6D.
-
-**Tín hiệu lỗi khi nạp nóng.** Lỗi không bao giờ làm đổi quyết định đang chạy; bộ cũ được giữ.
-
-| Tín hiệu | Nghĩa | Xử lý |
-| :--- | :--- | :--- |
-| `tadss_policy_reloads_total{outcome="rejected"}` tăng; log Warning của `PolicySnapshotLoader` liệt kê mọi lỗi kèm `tên-file:$.trường` | File sai JSON / sai ngữ nghĩa, tên strategy lạ, manifest lệch SHA-256 (thường vì cập nhật manifest chưa xong), tên chính sách trùng strategy C# | Sửa theo thông báo rồi lặp quy trình trên; bộ cũ vẫn chạy |
-| `tadss_policy_reloads_total{outcome="persistence_failed"}` tăng | Không ghi được `policy_sets` (cơ sở dữ liệu) | Xem sức khỏe PostgreSQL (`/health/ready`). Nạp lại **chỉ** xảy ra khi có sự kiện file, không tự thử lại: sau khi cơ sở dữ liệu hồi phục, lưu lại (touch) một file `.json` được liệt kê trong thư mục để kích hoạt lần nạp mới |
-| `tadss_policy_active_set` không đổi sau khi sửa file, không có `reloads` nào mới | Bộ theo dõi không nhận sự kiện file | Xem giới hạn dưới đây |
-| Log Warning `Bộ chính sách <setVersion>: …` nhắc tới `currency` / `POLICY_NOT_APPLICABLE` | Định tuyến có thể đưa đơn khác tiền tệ vào chính sách: thí nghiệm có `when` không nhắc `currency`, hoặc `default` là chính sách mà không luật nào theo `currency`. Bộ **vẫn hiệu lực** (không `rejected`) | Thêm điều kiện `currency` vào `when` của thí nghiệm / thêm luật `other-currency` trỏ về strategy C#, rồi lặp quy trình sửa |
-| Log Error "Không theo dõi được thư mục chính sách" | Không dựng được `FileSystemWatcher`; bộ đang dùng vẫn chạy nhưng không tự nạp lại | Sửa quyền / đường dẫn thư mục, khởi động lại |
-
-**Giới hạn của đợt A.** Thay thư mục bằng cách hoán đổi symlink (kiểu ConfigMap của Kubernetes) hoặc bind mount từ hệ điều hành khác (ví dụ ổ Windows mount vào container Linux) có thể **không phát sự kiện file**, và đợt A không có cơ chế thăm dò dự phòng: khi đó khởi động lại tiến trình, hoặc ghi lại (touch) một file `.json` được liệt kê trong thư mục để kích hoạt lần nạp. Bộ theo dõi đã chạy trên Windows và trên Linux (CI GitHub, `PolicyHotReloadTests` qua inotify, 08/12). Nạp nóng không làm nóng pipeline Polly của strategy mới, nên request đầu đi qua strategy mới có thể chậm hơn một chút.
 
 ---
 
@@ -372,7 +338,7 @@ Trong `TADSS-Runtime/` (một lần: `pip install -r perf/requirements.txt`; t�
 | Chỉ xuất lại báo cáo | `python perf/board.py report` |
 | Sinh lại danh mục / dashboard; kiểm (= CI) | `python perf/board.py catalog` · `dashboards` · `check`. Sửa bảng mã trong methodology thì **phải** chạy `catalog` rồi `check` |
 
-Gắn mã cho test mới: BE `[Trait("Catalog", "BE-IT-27")]`, TADSS `[Trait("CatalogId", "IT-16")]`, AI `@pytest.mark.catalog("AI-UT-06")`.
+Gắn mã cho test mới: BE `[Trait("Catalog", "BE-IT-27")]`, TADSS `[Trait("CatalogId", "IT-15")]`, AI `@pytest.mark.catalog("AI-UT-06")`.
 
 </details>
 

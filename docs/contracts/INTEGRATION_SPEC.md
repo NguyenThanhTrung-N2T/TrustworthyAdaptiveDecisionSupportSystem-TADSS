@@ -182,7 +182,7 @@ Khi booking kết thúc, job SmashCourt gửi `POST /api/v2/decisions/{decisionI
 | `currency` | Mã ISO 4217, 3 chữ cái in hoa |
 | `branchTimeZone` | Mã múi giờ IANA (ví dụ `Asia/Ho_Chi_Minh`); mã Windows hoặc mã lạ → 400 `VALIDATION_ERROR` |
 | `channel` | `ONLINE` \| `WALK_IN` (đặt tại quầy) — trùng tên với `BookingSource` của SmashCourt-BE |
-| `metadata` | Tùy chọn; object chuỗi → chuỗi, không ảnh hưởng quyết định và không đưa vào `request_hash` (xem Mục 6: bộ chính sách tùy chỉnh có thể dùng `metadataKeys`) |
+| `metadata` | Tùy chọn; object chuỗi → chuỗi, không ảnh hưởng quyết định và không đưa vào `request_hash` |
 
 **Hai tầng lỗi request.** Vi phạm ràng buộc **hình thức** diễn đạt được bằng JSON schema request (thiếu trường, sai kiểu/định dạng, trường lạ, giá trị ngoài miền, số phần tử `items`, mã múi giờ, mã tiền tệ…) → 400 `VALIDATION_ERROR`. Chỉ quy tắc **ngoài schema** (`endTime > startTime`, thời lượng item theo `Tadss:Validation`) → 400 `DOMAIN_INVARIANT_VIOLATION`. Cùng một vi phạm hình thức không bao giờ trả hai mã khác nhau.
 
@@ -210,8 +210,6 @@ Khi booking kết thúc, job SmashCourt gửi `POST /api/v2/decisions/{decisionI
 | :--- | :--- |
 | `status` | `APPROVED` \| `NEED_APPROVAL` \| `REJECTED` |
 | `deposit` | **Bắt buộc** khi `APPROVED` (`0 ≤ rate ≤ 1`, `amount = round(totalPrice × rate)`); `null` trong các trường hợp còn lại |
-| `strategyName` | Tên strategy đã quyết định. Là tên strategy C# (`DefaultDecisionStrategy`, `MockAlternativeDecisionStrategy`) hoặc, khi runtime bật engine chính sách (`Tadss:Policies:Enabled`, mặc định tắt), **tên của một file chính sách** (trường `name`, ví dụ `smashcourt-default`); `strategyVersion` là trường `version` của file. Consumer xử lý như chuỗi tự do, không dùng làm khóa nghiệp vụ |
-| `reasonCode` | Chuỗi tối đa 64 ký tự. Với chính sách có thêm `POLICY_NOT_APPLICABLE`: request khác tiền tệ của chính sách (`currency` trong file) nhận `APPROVED` cọc 100 %. Consumer không được lỗi khi gặp mã lạ (Mục 6) |
 | `executionType` | `AUTOMATED` \| `FALLBACK` \| `CACHE_HIT` |
 | `approvalExpiresAt` | Bắt buộc khi `NEED_APPROVAL` |
 | `recommendations[]` | `{ "type": ..., "description": "..." }`; `type` ∈ `REQUIRE_APPROVAL`, `ALTERNATIVE_SLOT`, `ALTERNATIVE_RESOURCE`, `PRIORITY_ESCALATION` |
@@ -381,6 +379,5 @@ TADSS dùng schema `tadss` trên cùng máy chủ PostgreSQL với SmashCourt. C
 - Contract v2.0.0 là phiên bản duy nhất; đã đóng băng ngày 11/10/2026 (gói 5.7, trước Gate M5) với: `openapi-v2.yaml`, `schemas/v2/`, public API baseline v2 của SDK (`baseline_public_api.txt`).
 - **Từ khi đóng băng** (mọi schema đều `additionalProperties: false`, nên thêm cả trường tùy chọn cũng làm client kiểm tra chặt từ chối):
   - **Được phép trong `2.x.y`:** cải tiến nội bộ SDK/runtime không đổi wire JSON (hiệu năng, sửa lỗi, XML doc); thêm `reasonCode` mới — consumer phải xử lý `reasonCode` như chuỗi và không lỗi khi gặp mã lạ.
-  - **Epic 6D (đợt A, đã hiện thực; wire không đổi):** (1) `strategyName` có thể là tên một file chính sách thay cho tên strategy C# (xem Mục 3.3); (2) mã mới `POLICY_NOT_APPLICABLE` (cọc 100 % khi tiền tệ của request khác `currency` của chính sách). Quyết định do chính sách tạo ra chỉ mang mã trong tập sẵn có của bộ máy (`TIER_DEPOSIT`, `HIGH_VALUE_REVIEW`, `NO_SHOW_HISTORY_REVIEW`, `PEAK_HOUR_DEPOSIT`, `OFF_PEAK_DEPOSIT`, `REPEATED_PAYMENT_EXPIRY`, `POLICY_NOT_APPLICABLE`) cộng các mã mà manifest của bộ chính sách khai báo; mã do runtime tự gán (`FALLBACK_*`, `APPROVAL_WINDOW_UNAVAILABLE`) không thay đổi. Bộ file đi kèm không khai báo mã nào thêm và không khai báo khóa `metadata` nào, nên `metadata` vẫn không ảnh hưởng quyết định (Mục 3.3); một bộ chính sách tùy biến có khai báo `metadataKeys` thì có thể đọc các khóa đó.
   - **Bắt buộc lên phiên bản lớn mới:** thêm/xóa/đổi tên/đổi kiểu trường, đổi ràng buộc, đổi tập giá trị enum. Phiên bản mới có route riêng (`/api/v3`), thư mục schema riêng (`schemas/v3/`), baseline public API riêng; phiên bản cũ chạy song song trong thời gian chuyển đổi nếu đã có consumer.
 - Contract v1.0.0 (Phase 1–4) không còn trong repo; tra lại qua tag git `phase4-baseline`.

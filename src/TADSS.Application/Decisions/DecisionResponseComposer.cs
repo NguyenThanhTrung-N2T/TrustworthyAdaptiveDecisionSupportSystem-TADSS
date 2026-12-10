@@ -107,10 +107,7 @@ public sealed class DecisionResponseComposer
             ResponsePayload: DecisionPayloadSerializer.SerializeResponse(response),
             IdempotencyKey: composition.IdempotencyKey,
             CorrelationId: composition.CorrelationId,
-            CreatedAt: nowUtc,
-            PolicySetId: composition.PolicySetId,
-            ExperimentId: composition.ExperimentId,
-            Arm: composition.Arm);
+            CreatedAt: nowUtc);
 
         return new ComposedDecision(response, record);
     }

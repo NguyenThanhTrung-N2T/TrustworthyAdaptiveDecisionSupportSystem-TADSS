@@ -21,21 +21,16 @@ public class ProjectReferenceRulesTests
     private const string RuntimeApi = "TADSS.Runtime.Api";
     private const string DefaultStrategy = "TADSS.Strategies.Default";
     private const string MockAlternativeStrategy = "TADSS.Strategies.MockAlternative";
-    private const string Policy = "TADSS.Policy";
 
-    /// <summary>
-    /// Allowlist <c>ProjectReference</c> của từng project src (khóa là tên project). <c>TADSS.Policy</c> là thư viện thuần chỉ phụ thuộc SDK,
-    /// nên Application được tham chiếu nó (dựng snapshot, định tuyến bằng điều kiện của chính sách) mà vẫn không biết strategy C# cụ thể.
-    /// </summary>
+    /// <summary>Allowlist <c>ProjectReference</c> của từng project src (khóa là tên project).</summary>
     private static readonly Dictionary<string, string[]> ProjectReferenceAllowList = new()
     {
         [Sdk] = [],
-        [Policy] = [Sdk],
         [DefaultStrategy] = [Sdk],
         [MockAlternativeStrategy] = [Sdk],
-        [Application] = [Sdk, Policy],
-        [Infrastructure] = [Application, Sdk, Policy],
-        [RuntimeApi] = [Application, Infrastructure, Sdk, Policy, DefaultStrategy, MockAlternativeStrategy]
+        [Application] = [Sdk],
+        [Infrastructure] = [Application, Sdk],
+        [RuntimeApi] = [Application, Infrastructure, Sdk, DefaultStrategy, MockAlternativeStrategy]
     };
 
     /// <summary>
@@ -67,7 +62,6 @@ public class ProjectReferenceRulesTests
     public static TheoryData<string> SrcProjects => new()
     {
         Sdk,
-        Policy,
         Application,
         Infrastructure,
         RuntimeApi,
@@ -129,17 +123,6 @@ public class ProjectReferenceRulesTests
         project.Descendants("Sdk").Should().BeEmpty($"{projectName} không được thêm SDK phụ qua phần tử <Sdk>");
         project.Descendants("FrameworkReference").Select(e => (string?)e.Attribute("Include")).Should().BeEmpty(
             $"{projectName} không được tham chiếu shared framework (Microsoft.AspNetCore.App...)");
-    }
-
-    /// <summary>
-    /// Bộ máy chính sách dạng dữ liệu là thư viện thuần như SDK: không gói NuGet nào (chỉ BCL và SDK), để Application tham chiếu được
-    /// mà không kéo theo hạ tầng.
-    /// </summary>
-    [Fact]
-    [Trait("CatalogId", "UT-14")]
-    public void PackageReferences_PolicyProject_AreEmpty()
-    {
-        ReadPackageReferences(Policy).Should().BeEmpty("TADSS.Policy chỉ dùng BCL và SDK");
     }
 
     /// <summary>Application không được tham chiếu ngược lên Infrastructure, Runtime.Api hay Strategies.</summary>

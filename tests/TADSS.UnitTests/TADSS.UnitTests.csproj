@@ -11,7 +11,6 @@
     <ProjectReference Include="..\..\src\Shared.DecisionContractSDK\Shared.DecisionContractSDK.csproj" />
     <ProjectReference Include="..\..\src\TADSS.Application\TADSS.Application.csproj" />
     <ProjectReference Include="..\..\src\TADSS.Infrastructure\TADSS.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\TADSS.Policy\TADSS.Policy.csproj" />
     <ProjectReference Include="..\..\src\TADSS.Runtime.Api\TADSS.Runtime.Api.csproj" />
     <ProjectReference Include="..\..\src\TADSS.Strategies.Default\TADSS.Strategies.Default.csproj" />
     <ProjectReference Include="..\..\src\TADSS.Strategies.MockAlternative\TADSS.Strategies.MockAlternative.csproj" />

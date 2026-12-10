@@ -15,7 +15,6 @@ builder.Services
     .AddApplication(builder.Configuration)
     .AddInfrastructure(builder.Configuration)
     .AddStrategies(builder.Configuration, builder.Environment)
-    .AddPolicies(builder.Configuration)
     .AddPresentation(builder.Configuration, builder.Environment);
 
 var app = builder.Build();

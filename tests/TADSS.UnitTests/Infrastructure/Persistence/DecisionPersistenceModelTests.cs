@@ -8,8 +8,7 @@ using Xunit;
 namespace TADSS.UnitTests.Infrastructure.Persistence;
 
 /// <summary>
-/// UT-01: model EF Core của ba bảng audit v2 khớp DECISION_PERSISTENCE_INVARIANTS B.1–B.3 (kèm năm cột nguồn gốc và bảng
-/// <c>policy_sets</c> của Epic 6D) — cột, kiểu, độ dài,
+/// UT-01: model EF Core của ba bảng audit v2 khớp DECISION_PERSISTENCE_INVARIANTS B.1–B.3 — cột, kiểu, độ dài,
 /// nullability, CHECK, unique, khóa ngoại và index. Chỉ đọc relational model từ Npgsql provider với chuỗi kết nối giả
 /// (không mở kết nối, không dùng EF InMemory).
 /// </summary>
@@ -19,7 +18,6 @@ public class DecisionPersistenceModelTests
     private const string Executions = "decision_executions";
     private const string Overrides = "decision_overrides";
     private const string Outcomes = "decision_outcomes";
-    private const string PolicySets = "policy_sets";
 
     private static readonly IRelationalModel RelationalModel = BuildRelationalModel();
 
@@ -66,20 +64,6 @@ public class DecisionPersistenceModelTests
         "idempotency_key|character varying(128)|null",
         "correlation_id|character varying(128)|null",
         "created_at|timestamp with time zone|not null",
-        "policy_set_id|uuid|null",
-        "experiment_id|character varying(64)|null",
-        "arm|character varying(64)|null",
-        "risk_table_id|uuid|null",
-        "risk_fallback_reason|character varying(64)|null",
-    ];
-
-    private static readonly string[] PolicySetColumns =
-    [
-        "id|uuid|not null",
-        "set_version|character varying(64)|not null",
-        "content_sha256|character(64)|not null",
-        "content|jsonb|not null",
-        "created_at|timestamp with time zone|not null",
     ];
 
     private static readonly string[] OverrideColumns =
@@ -111,7 +95,7 @@ public class DecisionPersistenceModelTests
         var table = Table(Executions);
 
         table.Columns.Select(Describe).Should().BeEquivalentTo(ExecutionColumns);
-        table.Columns.Should().HaveCount(29, "23 cột nghiệp vụ của B.1, năm cột nguồn gốc của Epic 6D và khóa kỹ thuật id");
+        table.Columns.Should().HaveCount(24, "23 cột nghiệp vụ của B.1 cộng khóa kỹ thuật id");
         table.Columns.Select(column => column.Name).Should().NotContain(["updated_at", "version", "is_overridden"],
             "bảng append-only không có cột có thể sửa");
         table.Columns.Single(column => column.Name == "id").DefaultValueSql.Should().Be("gen_random_uuid()");
@@ -138,18 +122,6 @@ public class DecisionPersistenceModelTests
         table.Columns.Select(Describe).Should().BeEquivalentTo(OutcomeColumns);
         table.Columns.Single(column => column.Name == "id").DefaultValueSql.Should().Be("gen_random_uuid()");
         PrimaryKeyColumns(table).Should().Equal("id");
-    }
-
-    [Fact]
-    [Trait("CatalogId", "UT-01")]
-    public void Model_PolicySets_MatchesColumnsAndHasOnlyContentIndex()
-    {
-        var table = Table(PolicySets);
-
-        table.Columns.Select(Describe).Should().BeEquivalentTo(PolicySetColumns);
-        table.Columns.Single(column => column.Name == "id").DefaultValueSql.Should().Be("gen_random_uuid()");
-        PrimaryKeyColumns(table).Should().Equal("id");
-        table.Indexes.Select(index => index.Name).Should().Equal("uq_policy_sets_content_sha256");
     }
 
     [Fact]
@@ -189,10 +161,7 @@ public class DecisionPersistenceModelTests
     [InlineData(Executions, "check:ck_de_execution_time_ms:execution_time_ms >= 0")]
     [InlineData(Executions, "check:ck_de_deposit:(status = 'APPROVED') = (deposit_rate IS NOT NULL AND deposit_amount IS NOT NULL)")]
     [InlineData(Executions, "check:ck_de_approval:(status = 'NEED_APPROVAL') = (approval_expires_at IS NOT NULL)")]
-    [InlineData(Executions, "check:ck_de_experiment:(experiment_id IS NULL) = (arm IS NULL) AND (experiment_id IS NULL OR policy_set_id IS NOT NULL)")]
     [InlineData(Executions, "unique:uq_decision_executions_decision_id:decision_id")]
-    [InlineData(Executions, "fk:fk_decision_executions_policy_set_id:policy_set_id->policy_sets(id):NoAction")]
-    [InlineData(PolicySets, "unique-index:uq_policy_sets_content_sha256:content_sha256")]
     [InlineData(Overrides, "check:ck_do_action:action IN ('APPROVE', 'REJECT')")]
     [InlineData(Overrides, "check:ck_do_deposit_rate:deposit_rate BETWEEN 0 AND 1")]
     [InlineData(Overrides, "check:ck_do_deposit_amount:deposit_amount >= 0")]

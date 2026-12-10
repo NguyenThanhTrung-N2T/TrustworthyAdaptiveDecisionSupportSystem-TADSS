@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentAssertions;
 using Shared.DecisionContractSDK.Common;
 using Shared.DecisionContractSDK.Decisions;
@@ -16,10 +17,33 @@ namespace TADSS.UnitTests.Strategies;
 /// </summary>
 public class DefaultDecisionPolicyPropertyTests
 {
+    private static readonly string[] Starts =
+    [
+        "2026-11-20T10:00:00+07:00", "2026-11-20T16:59:00+07:00", "2026-11-20T17:00:00+07:00", "2026-11-20T20:59:00+07:00",
+        "2026-11-20T21:00:00+07:00", "2026-11-21T07:59:00+07:00", "2026-11-21T08:00:00+07:00", "2026-11-21T20:59:00+07:00",
+        "2026-11-22T12:00:00+07:00", "2026-11-22T21:00:00+07:00",
+    ];
+
+    private static readonly CustomerTier?[] Customers = [null, CustomerTier.STANDARD, CustomerTier.SILVER, CustomerTier.GOLD, CustomerTier.PLATINUM, CustomerTier.DIAMOND];
+    private static readonly int[] NoShows = [0, 1, 2, 3];
+    private static readonly (int Expired, int Completed)[] PaymentHistories = [(0, 12), (1, 12), (4, 12), (5, 12), (6, 12), (0, 0), (4, 0), (5, 0), (6, 0)];
+    private static readonly decimal[] Prices = [0m, 228_000m, 1_999_999m, 2_000_000m, 2_000_001m];
+
     /// <summary>Tên cấu hình được kiểm.</summary>
     public static TheoryData<string> Configurations() => new() { "deploy", "alternative" };
 
-    private static DefaultStrategyOptions Options(string configuration, bool enabled) => DefaultPolicyGrid.OptionsFor(configuration, enabled);
+    private static DefaultStrategyOptions Options(string configuration, bool enabled) => configuration switch
+    {
+        "deploy" => DefaultDecisionStrategyOffPeakDiscountTests.DeployOptions(enabled),
+        _ => new DefaultStrategyOptions
+        {
+            OffPeakDiscountEnabled = enabled,
+            OffPeakDiscountRate = 0.4m,
+            OffPeakDiscountTiers = [CustomerTier.STANDARD],
+            OffPeakDiscountMaxNoShowCount = 1,
+            OffPeakDiscountMaxPaymentExpiredCount = 1,
+        },
+    };
 
     private sealed record Case(CustomerTier? Tier, string Start, int NoShow, int Expired, int Completed, decimal Price)
     {
@@ -37,13 +61,16 @@ public class DefaultDecisionPolicyPropertyTests
         var candidate = new DefaultDecisionStrategy(Options(configuration, enabled: true));
         var context = DomainTestData.CreateContext();
         var outcomes = new List<Outcome>();
-        foreach (var tier in DefaultPolicyGrid.Customers)
-        foreach (var start in DefaultPolicyGrid.Starts)
-        foreach (var noShow in DefaultPolicyGrid.NoShows)
-        foreach (var (expired, completed) in DefaultPolicyGrid.PaymentHistories)
-        foreach (var price in DefaultPolicyGrid.Prices)
+        foreach (var tier in Customers)
+        foreach (var start in Starts)
+        foreach (var noShow in NoShows)
+        foreach (var (expired, completed) in PaymentHistories)
+        foreach (var price in Prices)
         {
-            var reservation = DefaultPolicyGrid.Build(tier, start, noShow, expired, completed, price);
+            var history = DomainTestData.CreateHistory(noShowCount: noShow, completedCount: completed, paymentExpiredCount: expired);
+            var customer = tier is { } member ? DomainTestData.CreateMember(member, history) : DomainTestData.CreateGuest(history);
+            var item = DomainTestData.CreateItem(DateTimeOffset.Parse(start, CultureInfo.InvariantCulture));
+            var reservation = DomainTestData.CreateReservation(items: [item], customer: customer, totalPrice: price);
             outcomes.Add(new Outcome(
                 new Case(tier, start, noShow, expired, completed, price),
                 context.Calendar.IsPeak(reservation),

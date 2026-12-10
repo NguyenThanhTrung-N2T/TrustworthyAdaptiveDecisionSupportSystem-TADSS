@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using Shared.DecisionContractSDK.Common;
 using Shared.DecisionContractSDK.Decisions;
-using Shared.DecisionContractSDK.Enums;
 using TADSS.Application.Abstractions.Persistence;
 using TADSS.Application.Abstractions.Resilience;
 using TADSS.Application.Decisions;
@@ -33,14 +32,15 @@ public class DecisionPathWarmupTests
     /// <summary>Bộ phụ thuộc giả dùng chung cho một lần dựng <see cref="DecisionPathWarmup"/>.</summary>
     private sealed class Fixture
     {
-        public Fixture(WarmupOptions options, FakeStrategyPipeline? pipeline = null, TimeProvider? time = null, DecisionSnapshot? snapshot = null)
+        public Fixture(WarmupOptions options, FakeStrategyPipeline? pipeline = null, TimeProvider? time = null)
         {
             Pipeline = pipeline ?? new FakeStrategyPipeline();
             var strategies = new[] { Approve("WarmA"), Approve("WarmB") };
             var services = new ServiceCollection().AddScoped<IDecisionEvaluationStore>(_ => Store).BuildServiceProvider();
             Warmup = new DecisionPathWarmup(
                 services.GetRequiredService<IServiceScopeFactory>(),
-                new DecisionSnapshotHolder(snapshot ?? TestSnapshots.Legacy(new FakeStrategyRouter(strategies[0]), strategies)),
+                new StrategyRegistry(strategies, NullLogger<StrategyRegistry>.Instance),
+                new FakeStrategyRouter(strategies[0]),
                 Pipeline,
                 Cache,
                 new DecisionResponseComposer(new DepositCalculator(), new ApprovalWindowPolicy(MsOptions.Create(new ApprovalOptions()))),
@@ -77,35 +77,6 @@ public class DecisionPathWarmupTests
         fixture.Cache.GetKeys.Should().NotBeEmpty();
         fixture.Cache.Sets.Should().BeEmpty("làm nóng không ghi cache");
         fixture.Logger.Entries.Should().Contain(entry => entry.Level == LogLevel.Information);
-    }
-
-    /// <summary>
-    /// Làm nóng chạy strategy của SNAPSHOT hiện hành, không phải của registry: sau khi nạp bộ chính sách, strategy của bộ cũng được làm nóng
-    /// (và đọc cache theo đúng strategy đó); strategy chỉ có trong registry thì không.
-    /// </summary>
-    [Fact]
-    [Trait("CatalogId", "UT-16")]
-    public async Task RunAsync_SnapshotDiffersFromRegistry_WarmsSnapshotStrategies()
-    {
-        var warmed = new List<string>();
-        var pipeline = new FakeStrategyPipeline(async (strategy, reservation, context, token) =>
-        {
-            lock (warmed)
-            {
-                warmed.Add(strategy.StrategyName);
-            }
-
-            var decision = await strategy.EvaluateAsync(reservation, context, token);
-            return new StrategyExecutionOutcome(decision, ExecutionType.AUTOMATED, FallbackUsed: false, FailureReason: null, ExecutionTimeMs: 0);
-        });
-        var snapshot = TestSnapshots.Fixed(0.4m, strategyName: "PolicyOnly");
-        var fixture = new Fixture(new WarmupOptions { DatabaseConnections = 1, Iterations = 2 }, pipeline, snapshot: snapshot);
-
-        var completed = await fixture.Warmup.RunAsync(CancellationToken.None);
-
-        completed.Should().BeTrue();
-        warmed.Should().Equal("PolicyOnly", "PolicyOnly");
-        fixture.Cache.GetKeys.Should().NotBeEmpty().And.OnlyContain(key => key.Contains("PolicyOnly"));
     }
 
     /// <summary>Tắt: không chạm store, cache hay pipeline.</summary>

@@ -3,6 +3,3 @@
 
 # Ảnh chụp chính sách hủy SmashCourt: SHA-256 tính trên byte của file (ghi vào manifest), nên cố định LF để tái lập giữa Windows và Linux
 /tools/evidence/config/*.json text eol=lf
-
-# Bộ chính sách 6D: manifest.json ghi SHA-256 trên byte của từng file, bộ nạp từ chối khi lệch; cố định LF để băm khớp giữa Windows và Linux (image)
-/src/TADSS.Runtime.Api/policies/*.json text eol=lf

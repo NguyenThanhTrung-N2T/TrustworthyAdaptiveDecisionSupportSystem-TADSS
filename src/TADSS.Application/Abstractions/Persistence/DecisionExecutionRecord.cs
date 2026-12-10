@@ -31,11 +31,6 @@ namespace TADSS.Application.Abstractions.Persistence;
 /// <param name="IdempotencyKey">Khóa idempotency; <c>null</c> với bản ghi không thuộc luồng idempotency.</param>
 /// <param name="CorrelationId">Mã tương quan của request; <c>null</c> khi không có.</param>
 /// <param name="CreatedAt">Thời điểm đánh giá (UTC, offset 0) — cùng giá trị với <c>evaluatedAt</c> của response (B-03).</param>
-/// <param name="PolicySetId">Bộ chính sách đã dùng (<c>policy_sets.id</c>, Epic 6D); <c>null</c> khi quyết định không đi qua bộ chính sách.</param>
-/// <param name="ExperimentId">Thí nghiệm đã phân nhóm request (≤ 64 ký tự); <c>null</c> khi không thuộc thí nghiệm nào.</param>
-/// <param name="Arm">Nhánh thí nghiệm của request (≤ 64 ký tự); có ⇔ <paramref name="ExperimentId"/> có.</param>
-/// <param name="RiskTableId">Bảng rủi ro đã dùng (đợt B); đợt A luôn <c>null</c>.</param>
-/// <param name="RiskFallbackReason">Lý do không dùng được bảng rủi ro (đợt B, ≤ 64 ký tự); đợt A luôn <c>null</c>.</param>
 public sealed record DecisionExecutionRecord(
     Guid DecisionId,
     Guid ReservationId,
@@ -59,9 +54,4 @@ public sealed record DecisionExecutionRecord(
     string ResponsePayload,
     string? IdempotencyKey,
     string? CorrelationId,
-    DateTimeOffset CreatedAt,
-    Guid? PolicySetId = null,
-    string? ExperimentId = null,
-    string? Arm = null,
-    Guid? RiskTableId = null,
-    string? RiskFallbackReason = null);
+    DateTimeOffset CreatedAt);

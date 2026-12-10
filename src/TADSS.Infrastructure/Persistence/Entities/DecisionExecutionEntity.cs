@@ -86,20 +86,4 @@ public class DecisionExecutionEntity
 
     /// <summary>Thời điểm đánh giá (UTC, offset 0).</summary>
     public DateTimeOffset CreatedAt { get; set; }
-
-    // ── 5. Nguồn gốc chính sách (Epic 6D) ──────────────────────────
-    /// <summary>Bộ chính sách đã dùng (khóa ngoại tới <c>policy_sets.id</c>); <c>null</c> khi không đi qua bộ chính sách.</summary>
-    public Guid? PolicySetId { get; set; }
-
-    /// <summary>Thí nghiệm đã phân nhóm request.</summary>
-    public string? ExperimentId { get; set; }
-
-    /// <summary>Nhánh thí nghiệm của request.</summary>
-    public string? Arm { get; set; }
-
-    /// <summary>Bảng rủi ro đã dùng (đợt B; khóa ngoại thêm ở đợt B).</summary>
-    public Guid? RiskTableId { get; set; }
-
-    /// <summary>Lý do không dùng được bảng rủi ro (đợt B).</summary>
-    public string? RiskFallbackReason { get; set; }
 }

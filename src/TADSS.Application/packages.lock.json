@@ -59,12 +59,6 @@
         "resolved": "8.0.0",
         "contentHash": "bXJEZrW9ny8vjMF1JV253WeLhpEVzFo1lyaZu1vQ4ZxWUlVvknZ/+ftFgVheLubb4eZPSwwxBeqS1JkCOjxd8g=="
       },
-      "tadss.policy": {
-        "type": "Project",
-        "dependencies": {
-          "TADSS.Shared.DecisionContractSDK": "[2.0.0, )"
-        }
-      },
       "TADSS.Shared.DecisionContractSDK": {
         "type": "Project"
       }
