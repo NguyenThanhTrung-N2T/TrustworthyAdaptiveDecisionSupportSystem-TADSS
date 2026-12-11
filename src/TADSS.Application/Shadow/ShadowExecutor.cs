@@ -8,6 +8,7 @@ using TADSS.Application.Abstractions.Resilience;
 using TADSS.Application.Common;
 using TADSS.Application.Decisions;
 using TADSS.Application.Options;
+using TADSS.Application.Strategies;
 
 namespace TADSS.Application.Shadow;
 
@@ -16,14 +17,14 @@ namespace TADSS.Application.Shadow;
 /// ghép bản ghi <c>SHADOW</c> bằng <see cref="DecisionResponseComposer"/> (không khóa idempotency) và ghi qua <see cref="IDecisionEvaluationStore"/>.
 /// <para>
 /// Mọi lỗi của shadow (outer timeout, lỗi lưu trữ, lỗi bất ngờ) chỉ ghi log Warning và đếm <c>tadss.shadow.executions{outcome=failed}</c>, không ném;
-/// chỉ hủy của chính worker (tắt ứng dụng) được lan ra. Strategy shadow lỗi hoặc treo vẫn tạo bản <c>SHADOW</c> là <c>FALLBACK</c> như mọi strategy. Strategy shadow được phân giải từ snapshot của request chính (<see cref="ShadowWorkItem.Snapshot"/>, K1);
-/// không có trong snapshot đó thì bỏ qua việc (đếm <c>tadss.shadow.dropped{reason="not_in_snapshot"}</c>), không ném.
+/// chỉ hủy của chính worker (tắt ứng dụng) được lan ra. Strategy shadow lỗi hoặc treo vẫn tạo bản <c>SHADOW</c> là <c>FALLBACK</c> như mọi strategy.
 /// Scoped vì phụ thuộc kho audit scoped.
 /// </para>
 /// </summary>
 public sealed class ShadowExecutor
 {
     private readonly ShadowOptions _options;
+    private readonly IStrategyRegistry _registry;
     private readonly IStrategyPipeline _pipeline;
     private readonly DecisionResponseComposer _composer;
     private readonly IDecisionEvaluationStore _store;
@@ -33,6 +34,7 @@ public sealed class ShadowExecutor
 
     /// <summary>Khởi tạo bộ thực thi shadow.</summary>
     /// <param name="options">Cấu hình shadow.</param>
+    /// <param name="registry">Registry strategy (phân giải strategy shadow).</param>
     /// <param name="pipeline">Pipeline chịu lỗi (riêng cho từng strategy).</param>
     /// <param name="composer">Bộ ghép response và bản ghi audit.</param>
     /// <param name="store">Kho audit.</param>
@@ -41,6 +43,7 @@ public sealed class ShadowExecutor
     /// <param name="logger">Logger.</param>
     public ShadowExecutor(
         IOptions<ShadowOptions> options,
+        IStrategyRegistry registry,
         IStrategyPipeline pipeline,
         DecisionResponseComposer composer,
         IDecisionEvaluationStore store,
@@ -50,6 +53,7 @@ public sealed class ShadowExecutor
     {
         ArgumentNullException.ThrowIfNull(options);
         _options = options.Value;
+        _registry = registry ?? throw new ArgumentNullException(nameof(registry));
         _pipeline = pipeline ?? throw new ArgumentNullException(nameof(pipeline));
         _composer = composer ?? throw new ArgumentNullException(nameof(composer));
         _store = store ?? throw new ArgumentNullException(nameof(store));
@@ -70,16 +74,7 @@ public sealed class ShadowExecutor
         using var activity = StartActivity(item);
         try
         {
-            if (!item.Snapshot.TryResolve(_options.Strategy, out var registered))
-            {
-                _metrics.RecordShadowDropped(TadssMetricNames.ShadowDropReasonNotInSnapshot);
-                _logger.LogInformation(
-                    "Bỏ qua shadow {StrategyName} cho đơn {ReservationId}: không có trong snapshot của request chính.",
-                    _options.Strategy,
-                    item.Reservation.ReservationId);
-                return;
-            }
-
+            var registered = _registry.ResolveByName(_options.Strategy);
             activity?.SetTag(TadssActivitySource.TagStrategy, registered.Strategy.StrategyName);
             var context = new DecisionContext(item.NowUtc, _calendar);
             var outcome = await _pipeline

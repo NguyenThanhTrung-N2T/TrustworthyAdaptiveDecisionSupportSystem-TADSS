@@ -1,9 +1,11 @@
+> **Tài liệu lịch sử** — ADR đã thu hồi ngày 10/12/2026 (P6-79), không cập nhật theo mã. Nguồn hiện hành: [ARCHITECTURE_DECISION_RECORDS.md](../ARCHITECTURE_DECISION_RECORDS.md) (ADR-011 định tuyến strategy theo cấu hình).
+
 # ADR-014: Chính sách quyết định là dữ liệu (file JSON, nạp nóng, có phiên bản và truy vết)
 
-> Epic 6D, đợt A (P6-65). Thiết kế đầy đủ: [`PHASE6_PLAN_6D_ADAPTIVE_POLICY.md`](../../../spec/PHASE6_PLAN_6D_ADAPTIVE_POLICY.md); kết quả hiện thực: [`PHASE6_PLAN_6D-A_POLICY_ENGINE.md`](../../../spec/PHASE6_PLAN_6D-A_POLICY_ENGINE.md) (mục Kết quả). Mã K1…K10 dưới đây là mã quyết định trong spec đó.
+> Epic 6D, đợt A (P6-65). Plan thiết kế (`spec/PHASE6_PLAN_6D_ADAPTIVE_POLICY.md`) và plan đợt A (`spec/PHASE6_PLAN_6D-A_POLICY_ENGINE.md`, mục Kết quả) đã xóa 10/12/2026; tra lại qua git `c094e01`. Mã K1…K10 dưới đây là mã quyết định trong plan thiết kế đó.
 
 ## Trạng thái
-Đã hiện thực đợt A (bộ khung); cờ `Tadss:Policies:Enabled` **mặc định tắt**, chưa bật trên bản deploy. Phần học rủi ro từ outcome (đợt B) chưa làm.
+**Thu hồi (10/12/2026, P6-79 trong `spec/PHASE6_DESIGN_SPEC.md`).** Đợt A đã hiện thực và bật trên bản deploy 08/12/2026 (OPS-11: 255/255 quyết định khớp mã C#), nhưng mã của bộ máy (`TADSS.Policy`, snapshot chính sách mỗi request, nạp nóng thư mục `policies/`) đã gỡ khỏi repo; migration `RemovePolicyEngineSchema` gỡ bảng `policy_sets` và năm cột nguồn gốc của `decision_executions`. Lý do: (1) Proposal của đề tài mô tả chính sách là **strategy C#** chọn theo cấu hình định tuyến, đợt A làm hai cơ chế song song (file chính sách và strategy) gây lẫn lộn; (2) bộ máy chưa làm quyết định tốt hơn: file chính sách chỉ tương đương `DefaultDecisionStrategy`; (3) phần học rủi ro (đợt B) cần thời gian không còn trong lịch. Hướng thay thế: strategy C# mới đọc bảng rủi ro học offline, chạy shadow cạnh strategy hiện có rồi mới lên PRIMARY qua cổng có tiêu chí chốt trước (P6-79). Phần dưới giữ nguyên làm hồ sơ quyết định; bằng chứng đợt A ở `perf/evidence/6D-DEPLOY-20261208/`.
 
 ## Bối cảnh
 - Strategy mặc định (`DefaultDecisionStrategy` 2.2.0) là bảng tra tĩnh: ngưỡng từ chối, chờ duyệt, mức cọc theo hạng đều đặt tay trong mã C#. Thêm strategy hoặc đổi luật chọn strategy phải sửa mã và build lại (registry dựng một lần lúc khởi động; luật chọn của `Tadss:Routing` chỉ có năm điều kiện cứng).

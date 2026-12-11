@@ -24,6 +24,7 @@ public class MigrationsAssemblyTests
         "20260930190021_AddCreatedAtIndex",
         "20261002101457_DecisionPersistenceV2",
         "20261206173003_PolicySetsAndDecisionProvenance",
+        "20261210141415_RemovePolicyEngineSchema",
     ];
 
     /// <summary>Đọc <see cref="IMigrationsAssembly"/> từ <see cref="TadssDbContext"/> (Npgsql, không kết nối): assembly là Infrastructure và tập ID không đổi.</summary>

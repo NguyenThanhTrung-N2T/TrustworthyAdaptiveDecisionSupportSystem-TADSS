@@ -1,6 +1,6 @@
 # ARCHITECTURE DECISION RECORDS (ADR) — TỔNG HỢP
 
-> Tài liệu tổng hợp các quyết định kiến trúc của TADSS. ADR-001 → ADR-005 và ADR-014 có file chi tiết trong [`adr/`](adr/). ADR-006 → ADR-012 được chốt khi re-baseline (01/10/2026) và ADR-013 khi hoàn tất gói 5.2d (03/10/2026); tất cả ghi trực tiếp tại đây. ADR-014 chốt khi hiện thực đợt A của Epic 6D (07/12/2026).
+> Tài liệu tổng hợp các quyết định kiến trúc của TADSS. ADR-001 → ADR-005 và ADR-014 có file chi tiết trong [`adr/`](adr/). ADR-006 → ADR-012 được chốt khi re-baseline (01/10/2026) và ADR-013 khi hoàn tất gói 5.2d (03/10/2026); tất cả ghi trực tiếp tại đây. ADR-014 (Epic 6D đợt A, 07/12/2026) có file chi tiết trong [`adr/`](adr/) và đã thu hồi 10/12/2026. ADR-014 chốt khi hiện thực đợt A của Epic 6D (07/12/2026).
 
 | ADR | Quyết định | Trạng thái | Phạm vi |
 | :--- | :--- | :--- | :--- |
@@ -17,6 +17,7 @@
 | 011 | Định tuyến strategy theo request + shadow mode | Đã duyệt | Đồ án 2 |
 | 012 | Evidence Pack & nguồn dữ liệu minh chứng | Đã duyệt | Đồ án 2 |
 | 013 | Clean Architecture nhiều project | Đã hiện thực (gói 5.2d) | Đồ án 2 |
+| 014 | Chính sách quyết định là dữ liệu (file JSON, nạp nóng, truy vết) | Thu hồi (P6-79): mã và schema đã gỡ | Đồ án 2 (Epic 6D) |
 | 014 | Chính sách quyết định là dữ liệu (file JSON, nạp nóng, truy vết) | Đã hiện thực đợt A (cờ tắt mặc định) | Đồ án 2 (Epic 6D) |
 
 ---
@@ -99,3 +100,9 @@ Tóm tắt (chi tiết trong file riêng):
 - **Bối cảnh:** strategy mặc định là bảng tra tĩnh trong mã C#; trên 118.674 đơn khách sạn của lượt đánh giá thực tế mọi đơn được duyệt ra đúng một mức cọc 50 %; thêm strategy hoặc đổi luật chọn phải sửa mã và build lại.
 - **Quyết định:** chính sách và luật chọn strategy là file JSON (danh mục trường cố định có kiểu), nạp nóng, mỗi request dùng một snapshot bất biến, bộ chính sách ghi vào `policy_sets` và mỗi quyết định ghi `policy_set_id`, `experiment_id`, `arm`. Cờ `Tadss:Policies:Enabled` mặc định tắt.
 - **Hệ quả:** chi tiết (bối cảnh, K1…K10, hệ quả, phương án đã loại) ở [`adr/ADR-014-policy-as-data.md`](adr/ADR-014-policy-as-data.md).
+
+## ADR-014: Chính sách quyết định là dữ liệu (thu hồi)
+
+- **Quyết định (07/12/2026):** chính sách và luật chọn strategy là file JSON nạp nóng, mỗi request một snapshot, quyết định ghi `policy_set_id`, `experiment_id`, `arm`.
+- **Thu hồi (10/12/2026, P6-79):** Proposal mô tả chính sách là strategy C# chọn theo cấu hình định tuyến; hai cơ chế song song gây lẫn lộn và bộ máy chỉ tương đương strategy mặc định. Mã và schema đã gỡ (migration `RemovePolicyEngineSchema`); định tuyến theo `Tadss:Routing` (ADR-011) vẫn là cơ chế chọn strategy duy nhất.
+- **Chi tiết:** [`adr/ADR-014-policy-as-data.md`](adr/ADR-014-policy-as-data.md).
