@@ -104,10 +104,10 @@ namespace TADSS.Infrastructure.Persistence.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false, defaultValueSql: "gen_random_uuid()"),
-                    content = table.Column<string>(type: "jsonb", nullable: false),
+                    set_version = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
                     content_sha256 = table.Column<string>(type: "character(64)", fixedLength: true, maxLength: 64, nullable: false),
-                    created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    set_version = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false)
+                    content = table.Column<string>(type: "jsonb", nullable: false),
+                    created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
