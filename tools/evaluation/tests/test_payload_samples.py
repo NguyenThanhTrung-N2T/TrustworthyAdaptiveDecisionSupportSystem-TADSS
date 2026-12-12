@@ -1,4 +1,4 @@
-"""Bộ sinh payload của k6 (lib/payload.js): mẫu hợp lệ theo JSON schema v2 và phủ mọi ô của bảng trộn. Cần k6 (binary hoặc image grafana/k6); không có thì bỏ qua."""
+"""Bộ sinh payload của k6 (lib/payload.js): mẫu hợp lệ theo JSON schema v3 và phủ mọi ô của bảng trộn. Cần k6 (binary hoặc image grafana/k6); không có thì bỏ qua."""
 import json
 import shutil
 import subprocess
@@ -12,7 +12,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from evaluator import d2
 
 LOAD_DIR = Path(__file__).resolve().parents[3] / "tests" / "load"
-SCHEMA = json.loads((Path(__file__).resolve().parents[3] / "docs" / "contracts" / "schemas" / "v2" / "decision-request.schema.json").read_text(encoding="utf-8"))
+SCHEMA = json.loads((Path(__file__).resolve().parents[3] / "docs" / "contracts" / "schemas" / "v3" / "decision-request.schema.json").read_text(encoding="utf-8"))
 SAMPLES = 500
 K6_IMAGE = "grafana/k6:2.3.0"
 REQUIRED_CELLS = {
@@ -49,7 +49,7 @@ def test_payload_samples_valid_schema(samples: list[dict]) -> None:
     assert len(samples) == SAMPLES
     validator = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
     invalid = [(index, [error.message for error in validator.iter_errors(sample["body"])][:2]) for index, sample in enumerate(samples)]
-    assert [item for item in invalid if item[1]] == [], "mọi mẫu phải hợp lệ schema v2"
+    assert [item for item in invalid if item[1]] == [], "mọi mẫu phải hợp lệ schema v3"
 
 
 def test_payload_play_times_are_in_the_future_and_items_valid(samples: list[dict]) -> None:

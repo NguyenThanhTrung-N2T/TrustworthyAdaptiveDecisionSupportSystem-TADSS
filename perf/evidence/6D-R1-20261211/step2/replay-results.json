@@ -1,0 +1,4592 @@
+[
+ {
+  "original": "631d2080-f50d-4c02-bdf5-ddd39ea0c328",
+  "weeks": 3,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a7b054fb-94d0-4782-943a-265e0a875827"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "17e0e339-50c8-4d14-9d5f-f13d0d35a9f5",
+  "weeks": 3,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "5c4100fe-70e5-4cd1-8462-15e9029be255"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "a74169e5-c40f-44f9-bca5-c69ed4be1905",
+  "weeks": 3,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "194d5937-5843-497f-92e9-0c26b5253b0f"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "ab9ebf5e-db1c-49b6-bb23-807d4538d1f1",
+  "weeks": 3,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "9c7f2953-6b0d-451e-b59e-1c882029e171"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "c14c6682-cd68-42f7-9609-e1c4860ab144",
+  "weeks": 3,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "8371ddbb-f3fb-4d82-9420-05d0c09f1710"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "7ccc90ac-0616-409e-af1b-6c2f6e59fca6",
+  "weeks": 4,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "018dc2c0-f5b9-4e5c-9600-7b831b856c32"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "c9e02a1a-76c0-45fd-b15c-e89464c30d6e",
+  "weeks": 4,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "7e4c188f-368f-4929-a36c-c794747e442b"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "d8470a14-1a1b-47a2-a6e5-56ec6a46b8ae",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "069dc5d0-276d-454d-a311-b56d16e2395b"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "80ca6dd9-2f3f-49f1-955b-979ab4bdd0f2",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "6ce1de1a-a5f7-4817-8826-abaa42eae480"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "e4b0dd29-da20-49a6-b889-94991061266f",
+  "weeks": 3,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "318ab630-f248-43c3-b781-7ee0e7a2d24b"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "808ea12a-e4fe-47c3-b3ed-f82948c6b968",
+  "weeks": 3,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "e584ec7b-32d2-4313-8cb8-202090836557"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "34b7cfc6-ee99-4413-8196-96dcbf6d6a2f",
+  "weeks": 3,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "41334c4c-495b-45db-af5d-14fea0a01c9a"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "b40f854d-ef2b-4f7b-b046-052dd179e8cb",
+  "weeks": 3,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "1494856d-35c1-4458-af00-aa98a3ffb69c"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "785c2c58-7828-46a5-8ca9-1ebfee7e8535",
+  "weeks": 3,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "04448b6d-02b0-43ec-a7ce-d47c74acd63c"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "5b52ac99-79d4-47d7-a91a-c9e1eed094f1",
+  "weeks": 3,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "9ff1e4da-2f63-4b49-bfbc-a8fba774f7c1"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "6c988e3a-bc4b-422b-a5ee-fb3a7aa85e9a",
+  "weeks": 3,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "bf6b3667-9230-4c75-9d0d-d0c76f1531ae"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "13430533-8911-4dd0-a070-0a1924b0333b",
+  "weeks": 3,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "b63c08bd-2371-4dda-a523-333235bc0a62"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "717960ba-058e-477d-babd-8dd2323d1c8a",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "e9da56d7-6a90-421f-9653-959c62263053"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "314677c9-dc96-456f-a998-fa2081550510",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "93990273-51a0-4659-999a-107d230ffb40"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "2c76a9ae-304b-4d51-a036-ed4068089909",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "7ca93e1b-ae08-4cd9-b68e-dd662127c1d8"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "c5407e8e-b1d6-4bad-ba19-0150da6ad6ad",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "ad2ba60b-3b4a-4fef-bedc-0b30a739a973"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "90591915-460f-4bf3-89e8-4d8eafb9358b",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "3a9181f8-04c7-42ba-aa7a-0d697683e470"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "849ecce4-0ecd-4aeb-9b97-628e52af276d",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "cef76e01-74e0-4095-aa5f-cf32866266b8"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "35e7ebae-697e-49f5-a397-0b3c0c8dd0fa",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "994940e4-dfc3-4a44-b35e-bee3444e247e"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "c9c9a0ce-067d-4749-b128-84f0482a48dd",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "57b3330a-7fe4-4743-bc6a-d077f4a76ef1"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "05dd7ab4-3c2a-4954-9994-2d17b8b0b38d",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "1adb2458-67e2-4aa2-bada-084893400de0"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "0a2046b5-768f-436a-9a28-233db5c3150c",
+  "weeks": 1,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "76f2e39d-f502-4215-920b-03be9c07d2a7"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "1b6050c0-6e6e-4382-b5b5-fac38596a472",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "0f100cec-be10-4835-b3e7-397c54f0a214"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "8d886e5d-eb3b-41a3-bebc-a7c287b81a8b",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "6c9e47f9-687c-4b86-976c-b10656561319"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "1903e4d7-2bdc-4ae9-84bc-d371e0db266e",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a83f28bf-91ee-4bd4-9526-66fd661e3f22"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "3186ea0a-41d0-4e0d-be28-337b21c422f9",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "f2f418d0-927e-47bd-9942-eac20ff91569"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "22b4d831-b8f0-43a9-9917-0033460ebdb4",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "1df9d442-5083-4430-92c2-1896c9963036"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "3cb29283-25a7-4056-8fab-2c9fe8df540b",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "fdd8a945-de52-4945-a4a1-97b418eaf5f9"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "627d28c9-f246-4f24-a080-1a74b5d5b8c3",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "2010c0a9-436f-4607-b549-156b72e207fb"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "2bcee43d-84b8-49dc-9403-785c9e8b852f",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "fcb871be-4122-4197-97e7-8af4402707a8"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "160f5c5d-5426-4f33-99f3-a5d30df31d0a",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "f638575f-acd8-47a1-a7a6-8c8b47009403"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "93b07d9b-d949-426c-ab91-a6f0f04c50b5",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a52ca312-c339-4baa-9319-8bd961d97722"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "ac3f31a2-f721-497e-992d-12f31a2ff368",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "606ec2f8-8389-4b60-a6fb-1d340e1395e6"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "e7b1e457-4669-41d6-ac07-956f12fd1b88",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "784f2309-46fb-433a-b28b-f102477a7b44"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "7e9ca972-87ff-4195-b56d-74d871cba4c7",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "b541cdf0-579d-4fdb-a74b-641911c5d8a7"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "1c311e26-d37a-4eff-98c9-8d1857a13f03",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "d4ba0119-25ac-41f6-9fda-0bcb0da00fe3"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "f0985a39-9601-4097-be35-769e6ba4e480",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "8069812e-b7dc-4063-b793-0b5a63c42439"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "386e9b01-2447-4a32-a849-78e319b31721",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "409a8eed-f56c-437b-839b-94ed4b426f25"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "3c83b8b3-aa64-49f2-a801-43c1825719b7",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "4fc1d11e-3b81-4c0b-87a9-458a2c00c8d3"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "5969e5bf-fb0a-469e-ae7b-6582d9e80b21",
+  "weeks": 1,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "54cd3a37-4d95-4b09-bb54-46ce802260d2"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "aad4f7b1-2539-4c21-ac0a-4e67dfd1921d",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "9fa8abb2-2970-45d1-91dc-d5295729827d"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "586fcab7-b1ae-4058-9b1f-8b8421ba000a",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "b4b31d16-a468-4933-a1b7-ed695ef0f790"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "7e66c60c-364c-4773-a3e5-26237b66534c",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "73f952c4-87d7-4e2c-a887-da4b3c11e9af"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "99e97ce6-0c26-41ec-a5fa-dd72d6d8d49d",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "51d4ddb5-db4a-4703-8e6d-8ac19b42c485"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "f08ec0d8-594e-4b8d-8c31-16b282959982",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "e181922f-3ec1-478a-b9bc-0c3b09894632"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "efd83f27-4ac8-4735-a4fe-2e317773f1ad",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a877aa09-215a-402f-973a-070c7c5e0c22"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "038c3be6-5f85-421e-89ee-907461bf3f10",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "0242006b-34c6-4c2d-8bf7-7e5cfe503d80"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "d8707d83-9488-429b-88e7-612643d30165",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "400c3de7-18be-4107-bd48-b9c6bc0d2d25"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "aafe03ec-c0c8-48e9-8881-6c000ab46b31",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "2b65500b-6669-4889-a256-958d09dc4c01"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "bb4a8194-2cea-473b-9132-ce0a609cc376",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "da3bad72-ed1e-4bf6-8a83-cd1527fb9e2f"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "6fbc15ef-8569-4c79-8fd6-39d45986f820",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "09e80b2a-a789-4c88-8fca-544219c617b7"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "259c1eca-58cc-4ca3-9b63-7700122e5857",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "9b2f85f9-f42f-4b4d-bad0-1e9f7d6c5964"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "70b5cefc-def9-4c30-9a34-af954a6a4030",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "452db9c2-6e96-468e-8d31-4a4effc91fb6"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "f3469c92-c0f0-44f7-957a-466204d3d98c",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "f5adbfc8-41e4-4743-ac12-e059423f6356"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "76ab0936-ea03-4c5e-ac58-8e3a0f763256",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a8e086ef-3d1a-4f7c-9337-1e558a1ae689"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "d88d4c12-f5af-43f0-8394-2e756d0061e1",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "1419ca70-6053-401c-8158-2758cc247e69"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "d233970f-6fc5-4e3b-a61a-97b26e8a98e6",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "90c007be-2408-48d0-a5ac-9a832493fe96"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "3b668114-c0db-4945-b529-1931e707e91a",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "b8f12101-e100-4aff-8613-3f9b4475dc8d"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "7ab63296-e7a3-4a98-8606-3e7efe81afcc",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "02a22188-4426-48a8-8770-79c9cae9c0ea"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "0a9cfc1f-2ff4-452a-953e-29b776ab3c94",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "4049412e-1b68-4ea1-8035-8d4943934d17"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "c08ab8ed-99fa-4deb-b458-1dad0572ae1d",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "220d91c6-029e-4ce3-b7da-9225d55ac0a3"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "0fa2f00a-856f-4d0b-8314-31a3b6758a91",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "f1ed86d0-3da2-4010-adea-85de277e1f91"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "57364e65-40ec-4849-a3f3-818ce09747f9",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "fd99c778-78bb-48d8-8366-b51fe6076668"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "c9249711-6cb3-4370-a5f1-6623366b63b9",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "e73dce73-5e32-4e0c-9883-227d46b5bed9"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "158a953b-6303-4476-8236-0bfeef58d453",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "746efcc8-1683-409c-97a6-756034bffae1"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "64d8aa0d-29d8-49be-88f4-cc17ac6976f5",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "7d728c94-dfc7-454b-b939-5f0261f2665e"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "9e3e1a2b-6fe2-40b3-b1e2-60e628d736a2",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "fe530589-ab32-46f7-b6ed-6ab53da46442"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "9288aeef-6976-49ac-be79-c5a8d206707f",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "fb00dcdd-b1ce-403c-8b7f-5f602672d6a5"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "1f5376d6-3e65-421d-b7cc-986d2381dff9",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "b495f26c-6c9f-4c5a-bf12-ffc1f39da2d8"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "b930e7a6-0839-4c98-bf99-3c4eafd53d9f",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "e6bfa702-b590-47a6-a04c-c4d96e554778"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "e5920b09-3dba-4a7f-b179-b9704d70d618",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "643eae95-31a6-4beb-a551-9c0727cdf744"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "dbbf1dfd-669b-451e-ab4b-a2c720718526",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "e2be5f9f-50a2-428a-91d0-b6605e210d18"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "77cac717-0d11-440c-baaa-4788b45de036",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a6f35497-718d-4ae9-b554-2878cb56599a"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "f5f7f88d-1912-47c2-858d-3ba19ecbc000",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "d272794b-c0c1-48ae-b51c-f31f643850ea"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "feb39270-1674-4e9b-8c29-17e8936316ed",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a0e5d367-d4cb-447a-ab41-b67619378cf7"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "84148a8a-24b0-4e05-b904-7eb1f6c8e351",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "f02bba90-1b0c-411b-a103-84c9d920b869"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "9bbd5cbd-4119-4c69-8f61-b714d7b721ff",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a8f2d71c-e4f9-409e-8946-929bd037d375"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "b020433c-1ac7-4d36-8377-1c78b8396dc3",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "7d84a8ab-0673-4345-b256-ea594a6e0705"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "883e39b3-a9ef-426c-9e67-7731d75d7d18",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "16e32a9b-edae-4a1f-b3d6-5af3babb6729"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "52e815eb-c6fb-45db-9ddc-a6095c49f786",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "064a0245-feb8-44ff-b750-063604844d6a"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "3870ea29-facd-4f60-9800-1ea627e04988",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "d9a65514-5250-40ef-a5ee-3fa6e650aac2"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "4293da9b-0826-498d-a7ee-16db1cf36e02",
+  "weeks": 1,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "4fc0e477-dba4-4ca7-9ef9-d84d607f2ec9"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "8f6b0888-9fca-49da-9c89-279f06f746bb",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "512c257b-524f-4862-a842-05fdb4f61c08"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "abe9f079-3589-4ce8-9eb1-88b007ac931c",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "cd4bb19c-75f4-4d4a-8f8c-76c44f279bc8"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "96cc5582-4ae8-4a07-8fe7-3050e1a224e6",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "58e83651-fbe3-439c-adce-589300b0f1a8"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "4227410c-f26b-4f34-b3c0-ede4f8d48eac",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "0bde3b83-46af-459b-8cdb-d3bad020cc8d"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "b1c0b151-6604-4c37-8310-cc9c6b9a5d1c",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "60d2c811-4818-4c5a-87c4-5ca9e0ca1db1"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "a811dd58-6022-43c5-958a-5858c71f3556",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "0bf9a858-2ec4-42c5-8f86-729896dd3bf4"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "069b80cf-cce6-4a45-8892-af756bba04ae",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "ad20d514-e2f9-4e0d-a959-747bfe1c8ef4"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "a589d6f0-0569-45e0-9447-5f9114405b56",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "3221a8f8-ad69-41c6-aa8d-a8ba6a1f78f4"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "3e6af478-f8dd-49af-ac32-866043c65aa4",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "6a84ca58-0503-4601-9b78-15ff11c1fd16"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "f0228f64-43df-4f36-9cfc-88133db3d486",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "3937c0b6-d625-4569-9d7d-1b945d0945ee"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "e7634e32-484f-443f-886a-ce24c439f707",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.3,
+   "reasonCode": "OFF_PEAK_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "bcc3fb79-df32-4a93-bd0f-6b29dd1c9371"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "bad8c16e-5bbf-40bd-8d13-9fbaebe23348",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a554e8ac-c9bd-41a3-815e-dcdd36bbabdd"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "7caaa5c3-dea6-4eca-aef9-e13d9e5ef4ec",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "d82e2727-4075-48dc-b88b-9aa439e1fbed"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "22b37af6-e7db-4a7c-86ec-06c637d7f9ae",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "96f76d8f-37de-4e22-9640-e5cf16278f39"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "f0532d71-241b-4e59-a7c8-8d811eac6bea",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "f4d7b18c-ee70-49fe-8653-544433d68a67"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "13b59b69-c486-48dc-96b7-62a4c9c8e454",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "c31d2d66-4b3e-4b51-bd66-eddc3b07ec98"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "dc005bdf-0c03-4630-8221-e716f912bff5",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "5e97c45c-f3f6-434e-969c-4c5f290c1d0a"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "e069f469-fc51-4669-8a59-aad60b3da09d",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "de11e8a8-c779-4a4e-8ac5-13902cbcc1f7"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "bdf5b1d1-f493-4cd0-94cb-04829ceee122",
+  "weeks": 1,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "79a90e46-ce3c-46e7-8c7f-57277733f54c"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "b1bea023-4435-44a1-8901-9ef5047e6d1e",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "167f15db-664a-4f3f-ab30-d622fd1b100a"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "eff4c05c-3d92-4d2c-b6ad-4937f1d1c1c0",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "4027ea96-1cc3-402c-bb0e-11f8e7882f7c"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "7f7f8bb7-c75e-4273-a7c9-5239add7545b",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "89cc0257-e2c1-4711-b0cb-932ca5e9f469"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "574779cc-d106-4fa9-a40d-1929356dc6a7",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "e9fd9209-d471-47ff-9db2-cbf407af30da"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "ecf462d6-077c-4e2d-82bd-cced39cebc79",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "41f19338-994d-4751-9cb9-210d2b5a0fe8"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "451cd803-4dd4-4262-915f-e71598a6e967",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "40112122-54a6-4019-ac2b-6127f58db478"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "0af9f748-9a5b-4d6b-910b-d1fe9cfd2a75",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "42b916db-7ef8-4d75-9fb7-ec863cac9904"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "0db5519c-8e99-4766-b29c-8cd72b36b87f",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "4c4e4003-023a-41f5-bba5-ceb3f56216cd"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "f0d04b09-8a47-43cb-899a-7637ce07ae1e",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "cac3cc5e-a4bb-4a29-b1ac-8221926fc09e"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "b28f6c79-2d27-455c-8cb4-d381a72b8fd8",
+  "weeks": 1,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "11a0dff3-8d52-4a5e-8816-5b571dc7e0ba"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "7d37d4a2-effe-4385-aa1c-f06e02480453",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "13496b42-05d9-44bf-9484-d1853d641b3e"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "876cb5d9-773b-494b-b8ac-733eb0321bba",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "9653ec94-51df-477b-aea3-5c5c38c755cf"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "e1ad0cb1-7fc3-4966-83a8-6b3ef6b961ee",
+  "weeks": 2,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "3c827717-b327-401c-b417-428e8be37b7e"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "8717907f-9655-40d1-ae8b-2602204a01f6",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "b0e19ac4-3133-4fa9-9ca8-22eccab6d4ed"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "14f3ee6a-0e2f-4435-a3de-ba359eed9bef",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a8ec6087-2136-4ba3-a8a6-389dba5355d5"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "c1fefdf1-1487-4e38-9c3e-c9e5793bba18",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "cbf548a2-960e-4034-8a67-91d105bf5a34"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "905a8985-d962-47b0-ab97-3cec00085456",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "db038f6b-5c11-4ae6-9c54-c396e9576a8d"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "0d78c766-4ee9-4d5c-9025-ee991c98b8f4",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "4600adf0-fb96-4e73-b70a-30c4c4d70c51"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "1d42ee92-13e4-4180-820f-3f15abda58e9",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "8909c408-2812-40b1-9465-37f2a166294e"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "094ace01-f15d-4113-83b0-da7890586449",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a01ba2e2-350d-4f0d-8b98-06108a51c7db"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "cbf52ea9-ecea-4a93-a978-f915e4cb4b69",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "c95839e7-dafe-4b0d-8db9-72bc52da5ada"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "8bb3db60-8c9e-42dc-ab7f-bca3d0ccd881",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "2078548b-5ef4-4848-8209-09194af2cf52"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "b991505e-c686-429f-889f-9aed3c39d260",
+  "weeks": 1,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "8949f339-8e85-4574-b2f2-ccf61690bd09"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "677c5c29-a9c8-4e4a-8433-9d1f75b5f819",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a298a0e7-9559-4efc-952c-6baf73319f0d"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "fd8e73a7-424f-4582-bedd-0452e15ba0ef",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "23fbc07e-866c-465e-af85-a856e843aea4"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "5cbf0f00-f165-4486-a27d-7c2e47aa17a3",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "baf5abc1-4eb9-4582-a4bc-271c1c5f76ce"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "3d13c0b3-ae8b-42f1-8d30-98372be7524b",
+  "weeks": 2,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "3e6fbe65-4ecc-4e11-a416-3b27d73374e3"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "89831d55-e87c-41a6-8012-2e955556321a",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "e6361a65-5561-40fb-8d59-bc4a7f50d5e0"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "ea23a98f-4e11-4cd4-bc4b-041e4f0c3210",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "7beb4ffe-9ea4-4f7c-941f-a4f824684b78"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "f127f33d-94e2-4230-b446-78e8813e50ed",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "18747faf-f072-417c-a8cc-20ae75a5be33"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "d277fcd6-f66f-46b8-8597-43493e238346",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "375ca28b-f1aa-4ea0-9b56-6a7537a30a97"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "48153904-8c9b-4153-b26d-a4d16b202783",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a7a01fbc-c622-4b27-814c-c64e7d9fefa4"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "ebb8af44-afe3-4619-9c22-1f6b448b10cf",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "c9848284-4ac4-42d7-a15e-085e291b3a3a"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "d89a7ce9-5fe7-4a1d-85f8-282780a8cb8a",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "787a1db3-fc0a-4402-adca-d67396718ed4"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "b53e5a23-df63-4114-bc97-e98abc4d2412",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "2e163cac-07a2-4ec3-a62c-d83b4340c7ae"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "c43a3bd7-3f1a-4b3c-b045-95091969995d",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "0f00e807-e5d2-4a90-b66a-6deadcc276ee"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "9a990737-0e9d-4009-beec-9294a7dd6a1b",
+  "weeks": 1,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a4ced7e5-62ae-4560-adef-95e7eb384d04"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "76fcca6a-2b70-427d-8850-7d9406748edc",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "7531c9c8-5cde-412f-ac40-f858a98f3e06"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "30b2c188-d9ef-489e-9160-1a24b78974f6",
+  "weeks": 2,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": null
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "80efb1c1-9ffa-4436-82a4-69d1330b1d6f"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "1771b2cd-be24-4929-8512-b3f372b62397",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "8bb14cec-e67c-4a46-aa47-2301e0af6cf0"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "4eba0aef-42ef-4daa-b5c0-da146b8104d9",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "1fc2848a-0065-4307-8798-31e085c49cc1"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "b89913d1-f45d-4303-bb16-a76c08a5ad74",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "1592a890-a8ff-43de-b092-d5bc2048874c"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "3d43dc07-1ecd-40a3-93db-8f0b066032b7",
+  "weeks": 2,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "cb3bef9c-8056-4f88-ad48-ae599257018c"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "931ae96d-c5c7-4262-8a3d-23c36a2a9032",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "d64325e8-1ee4-44f8-a390-1c5f9ea2ea34"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "7e453497-579c-4e68-b28e-9e021c3fec98",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "b0969b35-ca9b-4e58-8a02-990f9c824820"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "eb2a003d-20db-4e88-a59a-7ef094eb8e6d",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "91741034-9d45-449e-a3c6-19b19a3b2fb8"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "2c3c7b54-9029-4140-ac5c-4dee5205fdff",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "716a6d5d-1162-4cdc-8f62-e37ab58ab76e"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "23f0f1d4-af72-4cbd-af2b-24c89bc376a3",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "811577ef-34e1-454f-9d2c-33336a54548f"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "73e6d632-7273-4114-b870-7c68f528a698",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "f610d92a-ee9f-403c-bcd7-64abb3bd0248"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "63d8e82c-3183-434c-8dd2-b32f9c346357",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "10cdf34d-2105-4043-9467-481597d3d445"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "05a15e1f-c22e-4854-b853-16d3e1d04508",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "8d6f643d-cff6-4769-8458-acca7c33c2e2"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "6142f165-d741-4e40-97ec-3d226d026f64",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "0bcb1695-e168-4a9b-a072-42e7468e1e40"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "72cb7efb-91aa-4c66-8cdd-a3b3ba549678",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "3532dbea-4c64-4c61-b18d-3753160e0801"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "d1677fbc-1a6c-4118-8429-4e8c4dd0ba5f",
+  "weeks": 1,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "8508c739-d2c6-4ec0-a9f8-34bfb8e6f002"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "052cca40-0aed-4dc3-b033-21d3bb3960b8",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "48ac7c39-4db7-4a52-935a-d7691d993fe4"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "8375cd58-663e-406e-8e73-25c87662cbe4",
+  "weeks": 2,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": null
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "aba0d183-5c7b-4ed8-a63e-4a32a412c7dd"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "bc875aca-1a45-4bc0-add4-3d9576bc1582",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "90eadb84-69db-48da-bbad-95e9e6d5c4df"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "035c8c64-fb70-4575-93b4-bcdac5b242ea",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "1bea56d0-0f98-420d-a15a-3230fb234a23"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "bea50c42-8ca0-446d-9362-8e84d5d5d4d3",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "764bd80e-2899-46c2-b0b5-7cb622bb247e"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "301e0ec5-b268-4488-9bd1-038b4b18ad09",
+  "weeks": 2,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "5a3ab986-6791-47f4-a6df-440d735b068d"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "fb966c85-9850-4bb1-bbc3-ebfb3be7484a",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "b4d3b78e-0787-4365-a940-ff61d3a67d6e"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "22303ab7-930d-4475-8bfc-856bc93c0f1b",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "9ad4a766-27f8-42a8-a0b2-f0eeb8afac5a"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "ba41fa1c-c567-4b08-989c-2612c9d842b7",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "37bfcd4c-df39-4a55-bafe-aaaddc3885ee"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "c65140d7-daa2-45ae-8339-8ba878b4e7c2",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "b495bcc9-100e-43ca-a7b5-a0142ae97caa"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "4bb9d9f6-bc74-4d8e-bf2b-449b7dc6c1fc",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "7bf19c2c-12da-475b-b48c-d7098b76ce7c"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "21879bc5-b662-4a84-a818-5c3604cb0eac",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "35ccdee9-314a-4aab-8bed-d441f8d41f5a"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "00624200-f6d4-4f3d-a981-5d40f474b96f",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "f73847ed-b428-4cd8-9abd-35d098cf61e0"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "16de4a40-60e1-4704-81c9-23c2250bb5d3",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "21587466-58f9-4763-9505-a1dd5c493540"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "d33003a6-72d4-431b-a7bd-19eab4d18441",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "53957f97-08c1-42f0-b5a9-78e5fcd9f2e0"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "85a81783-c755-4e35-987a-8618b2ac5490",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "27831257-a239-4bb0-81dd-9a7334bb2dd6"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "3657be55-610b-4a72-a82e-288b0c18ac11",
+  "weeks": 1,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "ddd60c62-f1b8-4e25-b978-e42fa68e2c50"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "47388c93-8ed3-478b-b0a9-70ed2ac39bdb",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "5a166a69-437a-4d50-8cc5-2c17d5435541"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "f304d35b-b845-4f44-9c64-b0799fd44f03",
+  "weeks": 2,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": null
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a4907de8-f85c-403a-8bcc-2d821dcc59ff"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "d6769b61-749c-4f1f-a36b-7e8b252fcb28",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "42449f9d-fc20-4d5a-a4f7-7dc90b27e90c"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "75d89595-03b9-4c8e-bb62-c621fd944867",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "4bc5caa2-3a42-47a3-a214-f812f8704e10"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "ed802bb0-f5fb-406f-990a-53bd621c7c3d",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "0bb0ff22-a5ee-4d5c-9f99-cf4b87406ee0"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "dc168c19-3fca-43a5-baba-8d1e07a24704",
+  "weeks": 2,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "61a8f729-8d62-4a32-a04f-79be91534127"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "2591716b-b1a3-4f66-8372-0e49e7173375",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "9fbe2e6c-2d9e-4689-8a5d-fbbaade5f78f"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "e292d738-e5e1-43c3-8efa-a7c62454ea28",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "baab488e-674d-4cc9-8747-0993390d9f7d"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "9a5e3bd2-ec3d-4a0b-b440-b3ea995d9301",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "0475decc-8c6d-4be8-806a-85f7294ffcad"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "5eb406e1-f0fd-433d-b0fb-939a8f5aca58",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "900fe6cc-ae4f-441e-8f6e-434e890b260d"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "08466930-dceb-435e-a7bd-d67b893e25f4",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "748a7de5-5425-4563-9ea0-99fa14e8bb54"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "30df7bc2-c47b-44c1-93d7-6c5888ec1a27",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "e032cdac-2012-4203-9783-0a500c5531f6"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "4da8ea83-e442-4f89-ac94-1ba3c0b58f28",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "8c037196-d202-4b1c-b3e8-6e30cb2f38d4"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "b739f175-bc4e-4aa3-9e99-07602d549fc7",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a7f5d2a4-bc49-44bc-821f-a864b0387d60"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "75ca2efe-fe59-4306-8e59-f64f33906b16",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "43505008-d8bc-4bc8-befd-8bc9df98db29"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "2f2c584a-356a-4443-838b-cafaeb3b192f",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "22d45192-a415-47a2-bed9-537630205df9"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "5b3fdb57-9979-4a4d-bad9-3c0fbcab644e",
+  "weeks": 1,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "e274a24e-77c1-41e2-8722-73ad048c838b"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "e8704de6-fc1b-4236-b541-b182b1019f36",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "7f474e4c-8407-4d60-80cd-e8a2b4c351b6"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "92e0ee6c-c1c4-470c-ab6c-fd1aa3b1f97d",
+  "weeks": 2,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": null
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "fecb1a36-e699-405a-b094-a8a57df6e2f1"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "287b8ff9-4130-4b18-90e2-7b1e18216ac9",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "0460a7e9-f374-4d6b-bed1-ac6dac50071d"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "b6e4342d-ac80-4771-80ad-2a2f191a9a13",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "f4b902ec-079f-46aa-aaf3-24be31d5a297"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "cde03a54-e348-44d4-b39d-f6d9c1f797e6",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.4,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "5f0d041e-59f6-4957-9f6b-991a4a7e6a62"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "879b9179-2ded-4987-bd07-37af4d7c1123",
+  "weeks": 2,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "b2fbfe09-f197-421a-b7a3-de0a0abdb3f0"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "6f825d35-b9b2-4f78-8c6e-c4f3c467562f",
+  "weeks": 2,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "80dbd924-644d-4554-b7eb-8146497877ab"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "8538888b-1fdc-4d27-884d-9ce5fc76a08b",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "60248d75-771f-40d0-b74d-1b27821ad833"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "1ff5f44d-df14-4a2a-bc53-6256ebebb38a",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a6f4a363-b452-47b8-b517-23fb5fd74be2"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "55e00f94-d957-4d4c-872e-bcb6aada6887",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "56bf07f9-bc5b-4003-ae29-c50da5b919db"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "54ef5293-29fe-4690-bccb-495e494e170f",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "6866df75-5d4a-48cd-b6f4-841207b57d1b"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "58bcb7fe-ecb1-4283-aa51-da3c26573a0d",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "c1bfd46b-fd61-4ac9-ad2a-0c235eaa355c"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "390dd925-bdf9-48e0-8968-6d5b8ff735d9",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "c5d4ddbb-e53a-4b00-bb30-2897461f165b"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "9f309bc9-6445-48ef-aeb4-b1add7007013",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "d2f4a076-44c1-4741-9881-ab0a85ecb1a4"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "4463d25d-9795-4929-abd3-4727b31209d2",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "107887b7-9625-43da-80da-f71d1eb3abd3"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "a43155d4-a03e-4cf6-bd55-fd1e40550932",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "482fb4d8-e4a3-4344-9358-f1c617360045"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "c15af4c4-7741-4eaf-9baf-aed781729988",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "e82697d4-f8a3-460a-ab45-83694370a812"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "7537dfaa-6e16-4b07-b147-0074f5c5589c",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "8f3ec6b1-381b-4933-bf44-58371c903cbb"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "0ceedef7-14af-4c46-ae76-87520ce2bf5e",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "91a85080-12bb-4fe1-bb6e-298a3410e7a6"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "be334013-dcf7-4423-82e5-5e9aedf373e6",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "c9de0379-ddee-4b35-9a74-27449c688ac4"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "bcc13c7a-d83d-4683-b65a-d6538cf1a46f",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "72b95a0d-4353-4d90-bf99-fd84503b4109"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "489620d0-1907-43b8-b8af-1c23c2ba44dc",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "b86e2da4-15f1-4f12-be15-1d8d475fcd7d"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "ffab29ae-db7d-42f4-abac-b6fc84760bba",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "719be8e9-4efa-4536-9757-5077c231b723"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "e9e3a7dd-482d-4f46-8cbc-78cbff344712",
+  "weeks": 1,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "3542ed6e-1434-4704-86ff-97f60a761ee5"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "eebaf33c-90c8-4042-b6ce-de180035c52a",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "7d80dee7-35fe-40f3-bca3-4463351fa6fe"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "58a9884a-811c-4447-9d3a-dded6e70c3fd",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "d3d94364-6730-4071-805f-055d2ac064df"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "f25d1460-02ce-4eda-9805-92e22fa2ee6d",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "1bc6a0b3-d732-4dc0-adbd-689b0743f980"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "83893b62-dcd5-4e7e-957b-860f15192ad5",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "1ecee794-66d5-4ed5-a489-e1eb589fd443"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "8c8d548c-c3e3-41af-8c12-b241992796cc",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "e1181f22-2ed1-4ee0-8cc4-89564e7546ce"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "685ced57-dbc8-4ffe-9b68-58ce044eb8d2",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "791d88a1-0f4e-4638-b3fd-3a8cd1835d98"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "1414dd24-a218-43b3-9de8-21eee82bbeb8",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "0316bd10-2cd7-4452-890a-d0a654742323"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "fc16a098-40e6-472a-bc43-81cc9d62876c",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "1014f73d-562a-4ece-a69a-3aff5a5cba24"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "72dc43d4-0b16-44e4-9911-6a257c8428d0",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "b8cc4cd9-6f70-48d3-962e-b74cc742cf44"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "d336e09e-a1c0-4c9d-b698-d6b8f444d284",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "a99b572e-0c19-49f2-bd1a-e1bf2d4f0711"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "a4c3014b-bc3a-4283-abaa-a230d8a6a534",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "3e4c2bab-075e-4362-a08d-b5d7296fd206"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "d7830ba2-d70a-476a-a8fb-d811f6fce69d",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "e2f86659-c44a-4335-be43-ba142d416c82"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "3be67227-e340-4804-a999-22c9406e87b0",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "3ad1ab56-62d5-476d-8086-1695655c9fc5"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "254a5d2b-428f-46a0-94ef-49ec99ac5f90",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "2dbaef13-0ee1-4e47-9186-19003e83c663"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "0f366ac7-43f4-480a-8755-e9a6c3c09aae",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "3f33f23a-d4b2-4d76-8e64-c0e378d5a603"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "19dac0bd-b24d-47b8-bb65-42c8a99ed304",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "65e991e3-d39b-4998-9081-78d19f70350d"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "27faf3d7-0244-4a73-a35f-da895ba5d2e4",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "efed3acb-d31d-4547-9f49-37c4154ce37f"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "471f2e2b-3bfd-489a-9be4-d46af6782d11",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "3153cbdd-0175-4ad9-b31c-274875b45626"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "87828ecc-5fb5-49bf-9bbf-19fea25b0e7d",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "2dda8079-56e0-4fc3-a488-17cf3ea3a80b"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "b906ef67-7f68-4b5a-b779-60f18e894cd6",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "aabde61a-5db6-4497-af21-c33ffd4c2897"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "4a949333-1692-4331-9863-c4439b8f3eb9",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "5fbcf087-2977-4027-b280-e49522266da0"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "34608e0a-a753-4d1c-abf8-c6b3993029ea",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "009b7c76-3ca9-4623-a058-771180a372b4"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "57371bfe-732b-470b-b01f-fcdd651dac83",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "e827cc34-ae00-42c6-b2c4-171507ea61a7"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "2b517c35-fae5-4f16-b8d9-30e18200cae8",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "0419b917-c5bc-4888-93cb-65ce68300b89"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "906b4452-591d-4d0e-8294-72f622486af9",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "086a48b4-5d75-44a3-9910-af83d73c9e71"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "7c5b2197-7cf6-407b-934a-daf94e751b25",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "9c58a1d4-6bf7-41cb-ba4f-635da6ea8fdb"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "0a1af7b9-8716-4c77-a628-b1d550633f47",
+  "weeks": 1,
+  "expected": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY"
+  },
+  "got": {
+   "status": "REJECTED",
+   "rate": null,
+   "reasonCode": "REPEATED_PAYMENT_EXPIRY",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "fc76335b-4cf8-4622-8975-e45c8a5dd7fd"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "bc9645a7-160a-4587-bb36-92939e367a3e",
+  "weeks": 1,
+  "expected": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT"
+  },
+  "got": {
+   "status": "APPROVED",
+   "rate": 0.5,
+   "reasonCode": "TIER_DEPOSIT",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "8cad1fc1-d4e0-42be-abe7-0a5538d5ae07"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "594c582a-599b-4cb2-9d4a-89224c3b47be",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "87fa65ee-0493-4210-b308-00be9e2a4245"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "b13073d7-5481-49ca-b92d-4f418e61a06c",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "66dc8438-d1e3-4039-8743-a9f1f72f9479"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "617f1726-904e-4021-a6d2-f4725bc5f4c8",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "2e7428e1-1ff5-4525-bfce-a88ec6c1ccd0"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "6d7945cb-1d4d-4bab-b0da-3efd1c02de50",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "63763889-1620-48c6-93be-f31040f810f0"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "149a2103-83c3-4d98-84aa-412f5715d2b2",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "299908eb-8a8d-4232-ab9b-945eb7073423"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "b7f08d52-79f1-429d-b3db-fd88f50c0cef",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "49d040b1-1592-4dad-89fb-267696bec600"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "8388c171-ff94-425f-8ab2-8cba8ab49bb7",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "8595b498-3789-482a-b484-8ddd24b94cb3"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "78bfa7b9-bb63-4658-87ee-bec7ed773e31",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "NO_SHOW_HISTORY_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "5667ab08-43f4-451d-bfef-29f69773f9fb"
+  },
+  "error": null,
+  "match": true
+ },
+ {
+  "original": "af90cc3c-9d5f-493e-b2ef-a906da437199",
+  "weeks": 1,
+  "expected": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW"
+  },
+  "got": {
+   "status": "NEED_APPROVAL",
+   "rate": null,
+   "reasonCode": "HIGH_VALUE_REVIEW",
+   "strategyName": "DefaultDecisionStrategy",
+   "decisionId": "aa27c11a-dede-4758-960c-d0ef0779b66e"
+  },
+  "error": null,
+  "match": true
+ }
+]

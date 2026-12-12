@@ -1,4 +1,4 @@
-"""Replay SmashCourt (RP-01): CSV xuất -> request v2 (INTEGRATION_SPEC §4.2), kiểm theo schema, dời bội số 7 ngày, D4 dạng dài."""
+"""Replay SmashCourt (RP-01): CSV xuất -> request v3 (INTEGRATION_SPEC §4.2), kiểm theo schema, dời bội số 7 ngày, D4 dạng dài."""
 import csv
 import json
 import re
@@ -47,7 +47,7 @@ def good_row(**overrides: str) -> dict[str, str]:
     row = {
         "booking_id": "66666666-6666-4666-8666-666666666666", "branch_id": "bbbbbbbb-0000-4000-8000-000000000001", "customer_id": "", "source": "ONLINE",
         "status": "COMPLETED", "created_at": "2026-03-01T03:30:00.000000Z", "items": json.dumps([item]), "final_total": "90000.00", "tier_rank": "", "member_since": "",
-        "history_completed": "0", "history_no_show": "0", "history_cancelled": "0", "history_late_cancelled": "0", "history_payment_expired": "0",
+        "history_completed": "0", "history_no_show": "0", "history_cancelled": "0", "history_late_cancelled": "0", "history_payment_expired": "0", "history_events": "[]",
     }
     row.update(overrides)
     return row
@@ -78,7 +78,9 @@ def test_replay_maps_fixture() -> None:
         for wire_id in wire_ids:
             parsed = uuid.UUID(wire_id)
             assert parsed.version == 4 and parsed.variant == uuid.RFC_4122, wire_id
-    assert member["customer"]["history"] == {"completedCount": 12, "noShowCount": 1, "cancelledCount": 2, "lateCancelledCount": 1, "paymentExpiredCount": 0}
+    history = dict(member["customer"]["history"])
+    assert [event["type"] for event in history.pop("events")] == ["COMPLETED", "CANCELLED", "NO_SHOW"]
+    assert history == {"completedCount": 12, "noShowCount": 1, "cancelledCount": 2, "lateCancelledCount": 1, "paymentExpiredCount": 0}
     assert member["customer"]["memberSince"].endswith("+07:00")
 
     guest = by_status(requests, "NO_SHOW")["body"]
@@ -201,6 +203,11 @@ def test_replay_rejects_incomplete_rows(tmp_path: Path) -> None:
         {"tier_rank": "0"},
         {"history_no_show": "-1"},
         {"member_since": "2025-13-45"},
+        {"history_events": "khong-phai-json"},
+        {"history_events": json.dumps({"type": "COMPLETED"})},
+        {"history_events": json.dumps([{"type": "LA", "occurredAt": "2026-02-01T00:00:00.000000Z"}])},
+        {"history_events": json.dumps([{"type": "COMPLETED", "occurredAt": "2026-02-01T00:00:00"}])},
+        {"history_events": json.dumps([{"type": "COMPLETED", "occurredAt": "2026-02-01T00:00:00.000000Z"}] * 21)},
     ],
 )
 def test_load_bookings_rejects_malformed_cells(tmp_path: Path, overrides: dict[str, str]) -> None:
@@ -239,7 +246,7 @@ def test_replay_d4_rows_long_format() -> None:
                 "decisionId": "0f9c7e5a-0000-4000-8000-00000000d001", "reservationId": entry["body"]["reservationId"], "status": "APPROVED",
                 "deposit": {"rate": Decimal("0.5"), "amount": (Decimal(str(entry["body"]["totalPrice"])) * Decimal("0.5")).quantize(Decimal(1)), "currency": "VND"},
                 "strategyName": "DefaultDecisionStrategy", "strategyVersion": "2.0.0", "executionType": "AUTOMATED", "fallbackUsed": False,
-                "reasonCode": "PEAK_HOUR_DEPOSIT", "reasons": [], "recommendations": [], "approvalExpiresAt": None, "evaluatedAt": "2026-10-09T05:00:00.000Z",
+                "reasonCode": "PEAK_HOUR_DEPOSIT", "reasons": [], "recommendations": [], "approvalExpiresAt": None, "riskAssessment": None, "evaluatedAt": "2026-10-09T05:00:00.000Z",
             },
         }
         for entry in requests
@@ -272,16 +279,27 @@ def test_replay_reads_the_csv_produced_by_the_export_sql() -> None:
     bookings = replay.load_bookings(expected)
     requests = replay.build_requests(bookings, Anonymizer(b"khoa-1"), "run-1", NOW)
 
-    assert len(bookings) == 21
+    assert len(bookings) == 49
     assert replay.count_rejections(bookings) == {"no_invoice": 1}, "chỉ còn booking không có hóa đơn; booking hủy giữ đủ sân nên không còn bị loại no_active_courts"
     cancelled = [booking for booking in bookings if booking.status.startswith("CANCELLED")]
-    assert len(cancelled) == 6 and all(booking.items and replay.reject_reason(booking) is None for booking in cancelled), "booking hủy (sân đã tắt is_active) vẫn gửi được"
+    assert len(cancelled) == 11 and all(booking.items and replay.reject_reason(booking) is None for booking in cancelled), "booking hủy (sân đã tắt is_active) vẫn gửi được"
     assert len(next(booking for booking in cancelled if booking.status == "CANCELLED_REFUNDED").items) == 2, "xuất đủ mọi sân của booking hủy"
-    assert len(requests) == 20 and all(entry["meta"]["request_errors"] == [] for entry in requests)
+    assert len(requests) == 48 and all(entry["meta"]["request_errors"] == [] for entry in requests)
     assert {entry["meta"]["dev_final_status"] for entry in requests} >= {"CANCELLED", "CANCELLED_PENDING_REFUND", "CANCELLED_REFUNDED"}
     target = next(entry for entry in requests if entry["meta"]["dev_final_status"] == "PAID_ONLINE" and entry["meta"]["court_count"] == 2)
     assert target["body"]["totalPrice"] == 228000 and target["body"]["customer"]["history"]["lateCancelledCount"] == 2
     assert target["body"]["customer"]["tier"] == "GOLD", "hạng thứ 3 theo min_points tăng dần ánh xạ GOLD dù tên hạng do Owner đặt"
+
+    sendable = [booking for booking in bookings if replay.reject_reason(booking) is None]
+    with_events = [(booking, entry) for booking, entry in zip(sendable, requests) if booking.history_events]
+    assert len(with_events) >= 4, "fixture có khách có sự kiện lịch sử"
+    for booking, entry in with_events:
+        sent = entry["body"]["customer"]["history"]["events"]
+        assert [event["type"] for event in sent] == [kind for kind, _ in booking.history_events], "đúng loại và đúng thứ tự (mới nhất trước)"
+        assert len(sent) == len(booking.history_events) <= 20
+    capped = [entry for _, entry in with_events if sum(
+        entry["body"]["customer"]["history"][key] for key in ("completedCount", "noShowCount", "cancelledCount", "lateCancelledCount", "paymentExpiredCount")) == 23]
+    assert capped and all(len(entry["body"]["customer"]["history"]["events"]) == 20 for entry in capped), "khách có 23 booking đã kết thúc: bộ đếm đủ 23 nhưng chỉ 20 sự kiện mới nhất"
 
 
 def _ok_result(entry: dict[str, Any], deposit: Any) -> dict[str, Any]:
@@ -290,7 +308,7 @@ def _ok_result(entry: dict[str, Any], deposit: Any) -> dict[str, Any]:
         "body": {
             "decisionId": "0f9c7e5a-0000-4000-8000-00000000d001", "reservationId": entry["body"]["reservationId"], "status": "APPROVED", "deposit": deposit,
             "strategyName": "DefaultDecisionStrategy", "strategyVersion": "2.0.0", "executionType": "AUTOMATED", "fallbackUsed": False,
-            "reasonCode": "PEAK_HOUR_DEPOSIT", "reasons": [], "recommendations": [], "approvalExpiresAt": None, "evaluatedAt": "2026-10-09T05:00:00.000Z",
+            "reasonCode": "PEAK_HOUR_DEPOSIT", "reasons": [], "recommendations": [], "approvalExpiresAt": None, "riskAssessment": None, "evaluatedAt": "2026-10-09T05:00:00.000Z",
         },
     }
 
@@ -327,3 +345,68 @@ def test_replay_d4_rows_not_sent_convention() -> None:
 def test_replay_d4_rows_requires_aligned_results() -> None:
     with pytest.raises(ValueError):
         replay.d4_rows(build(), [], {})
+
+
+def test_replay_sends_history_events_shifted_with_requested_at(tmp_path: Path) -> None:
+    """`history_events` thành `customer.history.events`: giữ thứ tự (mới nhất trước), dời cùng số tuần với requestedAt, request vẫn qua schema v3."""
+    events = [
+        {"type": "NO_SHOW", "occurredAt": "2026-02-27T12:00:00.000000Z"}, {"type": "COMPLETED", "occurredAt": "2026-02-20T11:00:00.000000Z"},
+    ]
+    row = good_row(customer_id="cccccccc-0000-4000-8000-0000000000c1", history_completed="1", history_no_show="1", history_events=json.dumps(events))
+    entry = replay.build_requests(replay.load_bookings(write_export(tmp_path / "events.csv", [row])), Anonymizer(b"k"), "run-1", NOW)[0]
+
+    sent = entry["body"]["customer"]["history"]["events"]
+    shift = timedelta(days=entry["meta"]["shift_days"])
+    assert entry["meta"]["request_errors"] == [] and entry["meta"]["shift_days"] > 0
+    assert [event["type"] for event in sent] == ["NO_SHOW", "COMPLETED"]
+    assert [datetime.fromisoformat(event["occurredAt"]) for event in sent] == [datetime(2026, 2, 27, 19, 0, tzinfo=VN) + shift, datetime(2026, 2, 20, 18, 0, tzinfo=VN) + shift]
+    assert all(datetime.fromisoformat(event["occurredAt"]) < datetime.fromisoformat(entry["body"]["requestedAt"]) for event in sent)
+
+
+@pytest.mark.parametrize(
+    ("counters", "events", "expected"),
+    [
+        ({"history_completed": "2"}, [("COMPLETED", "2026-02-01T00:00:00.000000Z"), ("COMPLETED", "2026-02-02T00:00:00.000000Z")], "mới hơn phần tử đứng trước"),
+        ({"history_completed": "1"}, [("COMPLETED", "2026-03-01T03:30:00.000000Z")], "không nhỏ hơn created_at"),
+        ({"history_completed": "1"}, [("COMPLETED", "2026-03-02T00:00:00.000000Z")], "không nhỏ hơn created_at"),
+        ({"history_completed": "1"}, [("COMPLETED", "2026-02-02T00:00:00.000000Z"), ("COMPLETED", "2026-02-01T00:00:00.000000Z")], "nhiều hơn history_completed"),
+        ({"history_no_show": "1"}, [("NO_SHOW", "2026-02-03T00:00:00.000000Z"), ("NO_SHOW", "2026-02-02T00:00:00.000000Z")], "nhiều hơn history_no_show"),
+        ({"history_cancelled": "1"}, [("CANCELLED", "2026-02-02T00:00:00.000000Z"), ("CANCELLED", "2026-02-01T00:00:00.000000Z")], "nhiều hơn history_cancelled"),
+        ({"history_late_cancelled": "0"}, [("LATE_CANCELLED", "2026-02-02T00:00:00.000000Z")], "nhiều hơn history_late_cancelled"),
+        ({"history_payment_expired": "0"}, [("PAYMENT_EXPIRED", "2026-02-02T00:00:00.000000Z")], "nhiều hơn history_payment_expired"),
+    ],
+)
+def test_load_bookings_rejects_events_violating_contract_invariants(tmp_path: Path, counters: dict[str, str], events: list[tuple[str, str]], expected: str) -> None:
+    """Bất biến của events (thứ tự, mốc < created_at, số mỗi loại <= bộ đếm) báo lỗi kèm số dòng CSV ngay khi đọc, không đợi TADSS trả 400."""
+    row = good_row(**counters, history_events=json.dumps([{"type": kind, "occurredAt": moment} for kind, moment in events]))
+    path = write_export(tmp_path / "events.csv", [good_row(), row])
+
+    with pytest.raises(replay.ReplayDataError) as caught:
+        replay.load_bookings(path)
+
+    assert [error.line for error in caught.value.errors] == [3] and expected in caught.value.errors[0].message
+    assert "dòng 3" in str(caught.value)
+
+
+def test_load_bookings_rejects_more_than_twenty_events_with_counters_to_match(tmp_path: Path) -> None:
+    events = [{"type": "COMPLETED", "occurredAt": f"2026-02-{day:02d}T00:00:00.000000Z"} for day in range(21, 0, -1)]
+    path = write_export(tmp_path / "many_events.csv", [good_row(history_completed="21", history_events=json.dumps(events))])
+
+    with pytest.raises(replay.ReplayDataError, match="tối đa 20"):
+        replay.load_bookings(path)
+
+
+def test_replay_without_events_keeps_the_old_request_shape(tmp_path: Path) -> None:
+    entry = replay.build_requests(replay.load_bookings(write_export(tmp_path / "none.csv", [good_row()])), Anonymizer(b"k"), "run-1", NOW)[0]
+
+    assert "events" not in entry["body"]["customer"]["history"], "không có sự kiện thì không gửi `events` (v3 cho cùng quyết định với dạng v2 cũ)"
+    assert entry["meta"]["request_errors"] == []
+
+
+def test_replay_requires_the_history_events_column(tmp_path: Path) -> None:
+    path = tmp_path / "old_export.csv"
+    columns = [column for column in replay.EXPORT_COLUMNS if column != "history_events"]
+    path.write_text(",".join(columns) + "\n", encoding="utf-8")
+
+    with pytest.raises(replay.ReplayDataError, match="history_events"):
+        replay.load_bookings(path)

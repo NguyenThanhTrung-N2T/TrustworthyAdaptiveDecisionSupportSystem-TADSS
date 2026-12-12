@@ -214,7 +214,7 @@ if [ "$stack_up" = PASS ]; then
     body="$(sed -e "s/__RESERVATION_ID__/${reservation_id}/" -e "s/__REQUESTED_AT__/${now_utc}/" \
                 -e "s/__START_TIME__/${start_utc}/" -e "s/__END_TIME__/${end_utc}/" "$SAMPLE")"
     code="$(code_of -X POST -H 'Content-Type: application/json' -H "X-Api-Key: ${API_KEY}" -H "X-Idempotency-Key: ${reservation_id}" \
-              -d "$body" "http://tadss-runtime:8080/api/v2/decisions")"
+              -d "$body" "http://tadss-runtime:8080/api/v3/decisions")"
     [ "$code" = "200" ] && ok_count=$((ok_count + 1))
   done
 

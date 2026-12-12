@@ -256,3 +256,13 @@ def test_find_uuids_lowercases_and_matches_the_ev4_byte_pattern() -> None:
 
     assert found == {"5b0a6f0e-7c0d-4a0e-9a64-0c2e7f1b9a11", "1f2e3d4c-0000-4000-8000-000000000001"}
     assert {match.decode("ascii").lower() for match in ep.UUID_PATTERN.findall(text.encode("utf-8"))} == found, "mẫu chữ và mẫu byte của EV-4 phải khớp nhau"
+
+
+@pytest.mark.parametrize("script", ["tools/expose/verify-expose.sh", "tools/observability/verify-observability.sh"])
+def test_ev4_verify_scripts_do_not_print_secret_patterns(script) -> None:
+    """Log của verify-*.sh vào Evidence Pack (raw/tests/*.log): các lệnh in (record/echo) không được nhắc tên file bí mật, nếu không EV-4 báo nhầm (lỗi 12/12: verify-expose.sh in tên file cấu hình Development)."""
+    path = Path(__file__).resolve().parents[3] / script
+    printed = [line for line in path.read_text(encoding="utf-8").splitlines() if line.lstrip().startswith(("record ", "echo "))]
+    assert printed, "script không còn lệnh in nào: test này mất tác dụng"
+    offenders = [line.strip()[:80] for line in printed if any(pattern.search(line.encode("utf-8")) for pattern in ep.SECRET_PATTERNS)]
+    assert offenders == [], "dòng in ra log khớp mẫu bí mật của EV-4"

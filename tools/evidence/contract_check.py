@@ -1,4 +1,4 @@
-"""Kiểm contract v2 cho replay (RP) và adapter khách sạn (PT) theo định nghĩa "lỗi contract" Q-09 của gói 5.6.
+"""Kiểm contract v3 cho replay (RP) và adapter khách sạn (PT) theo định nghĩa "lỗi contract" Q-09 của gói 5.6.
 
 - `request_errors(body)`: request do adapter dựng phải qua `decision-request.schema.json` (tiền tố lỗi `SCHEMA`).
 - `response_errors(request, status, body)`: response cuối cùng phải là 200 (`STATUS`), body qua `decision-result.schema.json` (`SCHEMA`) và đúng quy tắc
@@ -16,7 +16,7 @@ qua `Decimal(str(x))` (dạng ngắn nhất khứ hồi của float) để so s�
 `format: date-time` (VD `evaluatedAt`, `approvalExpiresAt` của response) chỉ được jsonschema kiểm khi cài `rfc3339-validator` (ghim trong requirements.txt);
 thiếu gói này thì `_validator` ném `RuntimeError` thay vì lặng lẽ bỏ qua định dạng thời điểm (sẽ nới ngầm Q-09 mục 3).
 
-Đường dẫn schema mặc định `docs/contracts/schemas/v2` của repo; đổi bằng biến môi trường `TADSS_SCHEMA_DIR` (VD khi chạy trong image evaluator).
+Đường dẫn schema mặc định `docs/contracts/schemas/v3` của repo; đổi bằng biến môi trường `TADSS_SCHEMA_DIR` (VD khi chạy trong image evaluator).
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 SCHEMA_DIR_ENV = "TADSS_SCHEMA_DIR"
-DEFAULT_SCHEMA_DIR = Path(__file__).resolve().parents[2] / "docs" / "contracts" / "schemas" / "v2"
+DEFAULT_SCHEMA_DIR = Path(__file__).resolve().parents[2] / "docs" / "contracts" / "schemas" / "v3"
 STATUS_OK = 200
 APPROVED = "APPROVED"
 MONEY_PRECISION = 50  # đủ rộng để totalPrice × rate luôn chính xác (đầu vào tối đa vài chục chữ số)

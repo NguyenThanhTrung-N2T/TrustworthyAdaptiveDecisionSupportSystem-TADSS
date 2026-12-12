@@ -1,4 +1,4 @@
-"""Adapter Hotel Booking Demand (PT-01): CSV khách sạn -> lọc Q-08 -> lấy mẫu Q-07 -> request v2 (spec 4.6), kiểm theo schema, dời bội số 7 ngày, D5."""
+"""Adapter Hotel Booking Demand (PT-01): CSV khách sạn -> lọc Q-08 -> lấy mẫu Q-07 -> request v3 (spec 4.6), kiểm theo schema, dời bội số 7 ngày, D5."""
 import csv
 import json
 import uuid
@@ -311,7 +311,7 @@ def full_result(entry: dict[str, Any], rate: Decimal = Decimal("0.5")) -> dict[s
         "body": {
             "decisionId": "0f9c7e5a-0000-4000-8000-00000000d001", "reservationId": entry["body"]["reservationId"], "status": "APPROVED", "deposit": deposit,
             "strategyName": "DefaultDecisionStrategy", "strategyVersion": "2.0.0", "executionType": "AUTOMATED", "fallbackUsed": False,
-            "reasonCode": "TIER_DEPOSIT", "reasons": [], "recommendations": [], "approvalExpiresAt": None, "evaluatedAt": "2026-10-09T05:00:00.000Z",
+            "reasonCode": "TIER_DEPOSIT", "reasons": [], "recommendations": [], "approvalExpiresAt": None, "riskAssessment": None, "evaluatedAt": "2026-10-09T05:00:00.000Z",
         },
     }
 

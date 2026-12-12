@@ -4,7 +4,7 @@
 #           (không profile nào: một lệnh `up` chạy cả hai, D-14);
 #           service tadss-runtime: môi trường Development (giống SmashCourt-BE), migration "false", chỉ mount đúng appsettings.Development.json chỉ đọc (Epic 6C, K2), không biến ConnectionStrings/RedisConnectionString/ApiKeys,
 #           gửi telemetry tới grafana; service grafana: đúng hai mount, đều chỉ đọc (dashboard + provisioning).
-#   NG-2a : (danh mục NG-2) /health/ready 200, POST /api/v2/decisions không khóa 401 và có khóa 200 (Swagger được phục vụ ở Development nên không kiểm 404).
+#   NG-2a : (danh mục NG-2) /health/ready 200, POST /api/v3/decisions không khóa 401 và có khóa 200 (Swagger được phục vụ ở Development nên không kiểm 404).
 #   NG-2b : (danh mục NG-2) môi trường Staging không có khóa thì KHÔNG khởi động (thoát != 0 trong 30 giây, log nêu Tadss:Security, không lộ chuỗi kết nối).
 #   NG-3  : truy cập database: GET theo decisionId trả đúng quyết định vừa ghi, và psql đếm được bản ghi.
 #   NG-5  : mọi cổng host của file compose đã commit chỉ bind 127.0.0.1 (cấu hình render ra, và cổng đang publish thật).
@@ -149,7 +149,7 @@ grafana_readonly="$(printf '%s\n' "$grafana_block" | grep -c 'read_only: true')"
 if [ "$grafana_mounts" != 2 ] || [ "$grafana_readonly" != 2 ]; then env_bad="${env_bad}grafana-mount(${grafana_mounts}/${grafana_readonly} chỉ-đọc) "; fi
 if [ -z "$runtime_block" ] || [ -z "$grafana_block" ]; then env_bad="${env_bad}không-tách-được-khối-service "; fi
 if [ "$cfg" = PASS ] && [ "$svc" = PASS ] && [ -z "$env_bad" ]; then
-  record "NG-1" PASS "config hợp lệ (NGROK_AUTHTOKEN giả); services: ${services}; tadss-runtime: Development, migration false, chỉ mount appsettings.Development.json chỉ đọc, không biến secret, telemetry → grafana; grafana: 2 mount chỉ đọc"
+  record "NG-1" PASS "config hợp lệ (NGROK_AUTHTOKEN giả); services: ${services}; tadss-runtime: Development, migration false, chỉ mount đúng một file cấu hình Development chỉ đọc, không biến secret, telemetry → grafana; grafana: 2 mount chỉ đọc"
 else
   record "NG-1" FAIL "config=${cfg} services=${svc} (${services}); môi-trường-sai: ${env_bad:-không}"
 fi
@@ -250,13 +250,13 @@ if [ "$stack_up" = PASS ]; then
   body="$(sed -e "s/__RESERVATION_ID__/${reservation_id}/" -e "s/__REQUESTED_AT__/${now_utc}/" \
               -e "s/__START_TIME__/${start_utc}/" -e "s/__END_TIME__/${end_utc}/" "$SAMPLE")"
 
-  no_key="$(code_of -X POST -H 'Content-Type: application/json' -H "X-Idempotency-Key: ${reservation_id}" -d "$body" "${BASE_URL}/api/v2/decisions")"
+  no_key="$(code_of -X POST -H 'Content-Type: application/json' -H "X-Idempotency-Key: ${reservation_id}" -d "$body" "${BASE_URL}/api/v3/decisions")"
   with_key_out="$(probe -X POST -H 'Content-Type: application/json' -H "X-Api-Key: ${API_KEY}" -H "X-Idempotency-Key: ${reservation_id}" \
-                    -H "X-Correlation-ID: expose-check-${hex:0:8}" -d "$body" -w $'\n%{http_code}' "${BASE_URL}/api/v2/decisions")"
+                    -H "X-Correlation-ID: expose-check-${hex:0:8}" -d "$body" -w $'\n%{http_code}' "${BASE_URL}/api/v3/decisions")"
   with_key="${with_key_out##*$'\n'}"
   post_body="${with_key_out%$'\n'*}"
   decision_id="$(printf '%s' "$post_body" | grep -o '"decisionId" *: *"[^"]*"' | head -n1 | sed 's/.*"\([^"]*\)"$/\1/')"
-  get_out="$(probe -H "X-Api-Key: ${API_KEY}" -w $'\n%{http_code}' "${BASE_URL}/api/v2/decisions/${decision_id}")"
+  get_out="$(probe -H "X-Api-Key: ${API_KEY}" -w $'\n%{http_code}' "${BASE_URL}/api/v3/decisions/${decision_id}")"
   get_code="${get_out##*$'\n'}"
   get_id="$(printf '%s' "${get_out%$'\n'*}" | grep -o '"decisionId" *: *"[^"]*"' | head -n1 | sed 's/.*"\([^"]*\)"$/\1/')"
   rows="$(dc exec -T expose-postgres psql -U tadss -d tadss -tAc 'select count(*) from tadss.decision_executions' 2>/dev/null | tr -d '[:space:]')"

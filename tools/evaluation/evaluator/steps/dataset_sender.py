@@ -1,6 +1,6 @@
 """Bộ gửi request quyết định song song có giới hạn cho bước (e) (RP-01, PT-01).
 
-- Mỗi request: `POST {base_url}/api/v2/decisions` với `X-Api-Key`, `X-Idempotency-Key` (khóa của request), `X-Correlation-Id` mới (một UUID cho cả các lần thử lại) và `Content-Type: application/json`.
+- Mỗi request: `POST {base_url}/api/v3/decisions` với `X-Api-Key`, `X-Idempotency-Key` (khóa của request), `X-Correlation-Id` mới (một UUID cho cả các lần thử lại) và `Content-Type: application/json`.
 - Retry theo Q-09: 503/504 được thử lại tối đa `RetryPolicy.max_retries` (mặc định 2) lần, CÙNG khóa idempotency, chờ theo `Retry-After` (giây) chặn trần 5 giây;
   thiếu hoặc sai `Retry-After` thì chờ `default_delay_seconds`. Đây đúng là hành vi BE phải làm ở Phase 6.
 - Kết quả theo ĐÚNG thứ tự đầu vào. Lỗi của từng request (timeout, kết nối đứt, 4xx/5xx) nằm trong `SendResult` (status 0 kèm `error` khi không có response HTTP), KHÔNG làm dừng lô.
@@ -24,7 +24,7 @@ from urllib.parse import urlsplit
 
 from evidence import contract_check
 
-DECISIONS_PATH = "/api/v2/decisions"
+DECISIONS_PATH = "/api/v3/decisions"
 DEFAULT_WORKERS = 8
 DEFAULT_TIMEOUT_SECONDS = 30.0
 RETRY_STATUSES = (503, 504)

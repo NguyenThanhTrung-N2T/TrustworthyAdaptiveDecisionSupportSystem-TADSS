@@ -1,4 +1,4 @@
-"""Adapter Hotel Booking Demand cho kiểm thử tính di động (PT-01, gói 5.6): CSV khách sạn -> request v2 -> bộ dữ liệu D5.
+"""Adapter Hotel Booking Demand cho kiểm thử tính di động (PT-01, gói 5.6): CSV khách sạn -> request v3 -> bộ dữ liệu D5.
 
 Luồng: `load_rows` (kiểm kiểu từng ô, lỗi kèm số dòng) -> `select` (lọc theo quy tắc Q-08 có đếm theo lý do, rồi lấy mẫu tất định theo Q-07) ->
 `build_requests` (ẩn danh bằng `Anonymizer` của lượt chạy, dời bội số 7 ngày theo Q-04, kiểm request theo schema) -> bước gửi -> `d5_rows`.
@@ -198,7 +198,7 @@ def select(rows: Iterable[HotelRow], mode: str, seed: int = SAMPLE_SEED, sample_
 
 
 def build_requests(rows: Iterable[HotelRow], anonymizer: Anonymizer, run_id: str, now: datetime, max_item_minutes: int = MAX_ITEM_MINUTES) -> list[dict[str, Any]]:
-    """Dựng request v2 cho mọi dòng gửi được (dòng có `reject_reason` bị bỏ qua, như replay); giữ thứ tự đầu vào. Mỗi phần tử: `{idempotency_key, body, meta}`.
+    """Dựng request v3 cho mọi dòng gửi được (dòng có `reject_reason` bị bỏ qua, như replay); giữ thứ tự đầu vào. Mỗi phần tử: `{idempotency_key, body, meta}`.
 
     `meta` mang dữ liệu cho D5 và phân tích: `source_row`, `hotel`, `arrival_local` (14:00 ngày đến GỐC, naive), `nights`, `room_type`, `total_price`,
     `is_repeated_guest`, `previous_cancellations`, `previous_bookings_not_canceled`, `is_canceled` (nhãn gốc), `deposit_type`, `market_segment`, `reservation_status`, `reservation_status_date` (ISO), `shift_days`, `lead_time_minutes` và `duration_min`

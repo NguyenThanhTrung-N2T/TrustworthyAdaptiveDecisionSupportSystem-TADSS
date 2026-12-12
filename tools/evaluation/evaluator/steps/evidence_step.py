@@ -25,7 +25,7 @@ STEP_NAME = "f"
 ENVIRONMENT = "E-EVAL"
 BE_FE_NOTE = "không tham gia lượt chạy (không có LT-04/E2E; thuộc Phase 6)"
 SC1_SCENARIO = "lt01"
-DASHBOARD_ENDPOINT = 'endpoint="POST api/v2/decisions"'
+DASHBOARD_ENDPOINT = 'endpoint="POST api/v3/decisions"'
 # Mã danh mục được chính evaluator kiểm (không đi qua trx); điều kiện: bước nào đạt
 STEP_VERIFIED = {"b": ("LT-01", "LT-02"), "c": ("LT-03", "SCALE-2", "OB-3"), "d": ("CT-03",)}
 # DOC-1…DOC-3 do check_docs.py (bước a) kiểm; ghi chú một dòng của tests_step: "check_docs.py: đạt" / "check_docs.py: không đạt (mã …, xem check-docs.log)"

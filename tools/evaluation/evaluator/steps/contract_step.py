@@ -1,4 +1,4 @@
-"""CT-03 (O-19): chạy Schemathesis trên `docs/contracts/openapi-v2.yaml` của bản sao `/work`, đích `eval-tadss-1`; tổng hợp theo operation từ báo cáo JUnit.
+"""CT-03 (O-19): chạy Schemathesis trên `docs/contracts/openapi-v3.yaml` của bản sao `/work`, đích `eval-tadss-1`; tổng hợp theo operation từ báo cáo JUnit.
 CT-03 đạt ⇔ 0 lỗi `not_a_server_error` và 0 lỗi `response_schema_conformance`; `status_code_conformance` và `content_type_conformance` được báo cáo (cảnh báo)."""
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def run_contract(context: RunContext, out_dir: Path, command: Command = run_comm
     examples = EXAMPLES[context.mode]
     log = out_dir / "schemathesis.log"
     work = context.work_dir
-    exit_code = command(build_command(work / "docs" / "contracts" / "openapi-v2.yaml", context.endpoints.tadss, context.endpoints.api_key, examples, out_dir), work, dict(context.env), log)
+    exit_code = command(build_command(work / "docs" / "contracts" / "openapi-v3.yaml", context.endpoints.tadss, context.endpoints.api_key, examples, out_dir), work, dict(context.env), log)
     junit = sorted(out_dir.glob("junit-*.xml"))
     artifacts = [str(log), *map(str, junit), *map(str, sorted(out_dir.glob("ndjson-*.ndjson")))]
     if not junit:

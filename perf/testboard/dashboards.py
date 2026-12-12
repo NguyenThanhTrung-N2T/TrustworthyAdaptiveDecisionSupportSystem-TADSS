@@ -38,7 +38,7 @@ _STATE_TEXT = [{"type": "value", "options": {
 }}]
 _SERVER_LATENCY = {
     "BE": ('histogram_quantile({q}, sum by (le) (rate(http_server_request_duration_seconds_bucket{{job="smashcourt-be",http_route!~"/health.*"}}[$__rate_interval])))', "BE"),
-    "TADSS": ('histogram_quantile({q}, sum by (le) (rate(tadss_decision_duration_milliseconds_bucket{{endpoint="POST api/v2/decisions"}}[$__rate_interval]))) / 1000', "TADSS"),
+    "TADSS": ('histogram_quantile({q}, sum by (le) (rate(tadss_decision_duration_milliseconds_bucket{{endpoint="POST api/v3/decisions"}}[$__rate_interval]))) / 1000', "TADSS"),
     "AI": ('histogram_quantile({q}, sum by (le) (rate(http_server_request_duration_seconds_bucket{{job="smashcourt-ai",http_route!~"/health.*"}}[$__rate_interval])))', "AI"),
 }
 
