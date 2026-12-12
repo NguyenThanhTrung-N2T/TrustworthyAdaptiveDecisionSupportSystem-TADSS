@@ -10,15 +10,15 @@ using Xunit;
 namespace TADSS.UnitTests.Sdk.Common;
 
 /// <summary>
-/// UT-02: enum v2 trên wire chỉ nhận đúng tên đã định nghĩa (phân biệt hoa thường), không nhận số hay chuỗi số;
+/// UT-02: enum v3 trên wire chỉ nhận đúng tên đã định nghĩa (phân biệt hoa thường), không nhận số hay chuỗi số;
 /// <see cref="TadssJson"/> không đăng ký converter enum toàn cục.
 /// </summary>
 public class WireEnumTests
 {
-    private static readonly Type[] V2EnumTypes =
+    private static readonly Type[] WireEnumTypes =
     [
         typeof(DecisionStatus), typeof(ExecutionType), typeof(CustomerTier), typeof(Channel),
-        typeof(OverrideAction), typeof(DecisionOutcome), typeof(RecommendationType)
+        typeof(OverrideAction), typeof(DecisionOutcome), typeof(RecommendationType), typeof(CustomerHistoryEventType)
     ];
 
     [Fact]
@@ -61,9 +61,9 @@ public class WireEnumTests
 
     [Fact]
     [Trait("CatalogId", "UT-02")]
-    public void RoundTrip_EveryMemberOfEveryV2Enum_PreservesValue()
+    public void RoundTrip_EveryMemberOfEveryWireEnum_PreservesValue()
     {
-        foreach (var enumType in V2EnumTypes)
+        foreach (var enumType in WireEnumTypes)
         {
             foreach (var value in Enum.GetValues(enumType))
             {

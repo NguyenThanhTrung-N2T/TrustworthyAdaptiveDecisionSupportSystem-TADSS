@@ -21,10 +21,10 @@ namespace TADSS.UnitTests.Api.Security;
 /// </summary>
 public class ApiKeyAuthenticationTests : IClassFixture<DecisionsApiFactory>
 {
-    private const string PostPath = "/api/v2/decisions";
-    private const string PendingPath = "/api/v2/decisions/pending-approvals?branchId=1f2e3d4c-0000-4000-8000-000000000001";
-    private const string UnknownApiPath = "/api/v2/does-not-exist";
-    private const string SwaggerPath = "/swagger/v2/swagger.json";
+    private const string PostPath = "/api/v3/decisions";
+    private const string PendingPath = "/api/v3/decisions/pending-approvals?branchId=1f2e3d4c-0000-4000-8000-000000000001";
+    private const string UnknownApiPath = "/api/v3/does-not-exist";
+    private const string SwaggerPath = "/swagger/v3/swagger.json";
     private const string DevelopmentSettingsFile = "appsettings.Development.json";
     private const string CorrelationId = "corr-apikey-1";
 
@@ -122,10 +122,10 @@ public class ApiKeyAuthenticationTests : IClassFixture<DecisionsApiFactory>
     [InlineData("GET", "/API/v2/decisions", HttpStatusCode.Unauthorized)]
     [InlineData("GET", "/api", HttpStatusCode.Unauthorized)]
     [InlineData("GET", "/api/", HttpStatusCode.Unauthorized)]
-    [InlineData("GET", "/api/v2/decisions/", HttpStatusCode.Unauthorized)]
-    [InlineData("HEAD", "/api/v2/decisions/0f9c7e5a-0000-4000-8000-00000000d001", HttpStatusCode.Unauthorized)]
-    [InlineData("OPTIONS", "/api/v2/decisions", HttpStatusCode.Unauthorized)]
-    [InlineData("GET", "//api/v2/decisions/0f9c7e5a-0000-4000-8000-00000000d001", HttpStatusCode.NotFound)]
+    [InlineData("GET", "/api/v3/decisions/", HttpStatusCode.Unauthorized)]
+    [InlineData("HEAD", "/api/v3/decisions/0f9c7e5a-0000-4000-8000-00000000d001", HttpStatusCode.Unauthorized)]
+    [InlineData("OPTIONS", "/api/v3/decisions", HttpStatusCode.Unauthorized)]
+    [InlineData("GET", "//api/v3/decisions/0f9c7e5a-0000-4000-8000-00000000d001", HttpStatusCode.NotFound)]
     [InlineData("GET", "/api%2Fv2/decisions/0f9c7e5a-0000-4000-8000-00000000d001", HttpStatusCode.NotFound)]
     [InlineData("GET", "/health/live/x", HttpStatusCode.NotFound)]
     public async Task Request_PathVariantsWithoutKey_AreNeverServed_Theory(string method, string path, HttpStatusCode expected)

@@ -101,10 +101,10 @@ public class TadssMetricsTests
         using var recorder = new MetricRecorder(metrics.Meter);
         var units = CaptureInstrumentUnits(metrics);
 
-        metrics.RecordRequestDuration("POST api/v2/decisions", 200, 42.5);
+        metrics.RecordRequestDuration("POST api/v3/decisions", 200, 42.5);
         metrics.RecordPipelineDuration("DefaultDecisionStrategy", TadssMetricNames.PipelineOutcomeAutomated, 7.25);
 
-        recorder.Values("tadss.decision.duration", ("endpoint", "POST api/v2/decisions"), ("status_code", "200")).Should().Equal(42.5);
+        recorder.Values("tadss.decision.duration", ("endpoint", "POST api/v3/decisions"), ("status_code", "200")).Should().Equal(42.5);
         recorder.Values("tadss.pipeline.duration", ("strategy", "DefaultDecisionStrategy"), ("outcome", "automated")).Should().Equal(7.25);
         units["tadss.decision.duration"].Should().Be("ms");
         units["tadss.pipeline.duration"].Should().Be("ms");

@@ -13,7 +13,7 @@ using Xunit;
 namespace TADSS.IntegrationTests;
 
 /// <summary>
-/// IT-01: <c>POST /api/v2/decisions</c> đi qua pipeline HTTP thật trên PostgreSQL và Redis thật — đúng một hàng audit <c>PRIMARY</c>
+/// IT-01: <c>POST /api/v3/decisions</c> đi qua pipeline HTTP thật trên PostgreSQL và Redis thật — đúng một hàng audit <c>PRIMARY</c>
 /// kèm snapshot request/response, response hợp lệ theo schema (CT-01), và trạng thái gốc của strategy được lưu tách khỏi trạng thái
 /// trả cho client khi approval window không khả dụng.
 /// </summary>

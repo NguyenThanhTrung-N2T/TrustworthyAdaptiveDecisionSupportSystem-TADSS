@@ -267,7 +267,7 @@ PowerShell bản đầy đủ: `$env:EVAL_MODE="full"; docker compose up -d --bu
 | (a) test | Build `--warnaserror`, unit + integration, `verify-expose`, `verify-observability`, `verify-export`, `check_docs.py`, 3 bộ pytest của `tools/`, kiểm dashboard | UT, IT, NG, SEC, OB-2, OB-4, DOC | ~11,5 phút / 9 phút |
 | (b) tải | k6 LT-01, LT-02 (LT-05 chỉ bản đầy đủ) trên instance 1 | LT-01/02/05 | ~7 phút / 1 giờ 51 |
 | (c) sự cố | SCALE-2 qua nginx hai instance, rồi k6 50 RPS khi tiêm lỗi (strategy chậm / lỗi, cắt PostgreSQL, Redis chậm) | LT-03, FI-02/03/07/08, SCALE-2, OB-3 | ~8,5 phút / 18 phút |
-| (d) hợp đồng | Schemathesis trên `openapi-v2.yaml` (25 / 500 ví dụ), coverage; Stryker chỉ bản đầy đủ | CT-03, MT-01…03 | ~1 phút / 45 phút |
+| (d) hợp đồng | Schemathesis trên `openapi-v3.yaml` (25 / 500 ví dụ), coverage; Stryker chỉ bản đầy đủ | CT-03, MT-01…03 | ~1 phút / 45 phút |
 | (e) dữ liệu thực tế | RP: replay booking SmashCourt (CSV, 6.5); PT: dataset khách sạn (ghim SHA-256) tới `eval-tadss-portability`; shadow + kinh tế chính sách cọc (PT-03/04) | RP-01/02, PT-01…04 | ~1,5 phút / 13 phút |
 | (f) Evidence Pack | Xuất audit D1, dựng D2/D4/D5, SC1…SC8, EV-1…EV-5, `report.html`, `manifest.json` | SC, EV | ~1 phút / 9 phút |
 
@@ -303,7 +303,7 @@ wc -l data/private/smashcourt_bookings.csv   # số booking + 1 dòng tiêu đ�
 bash tools/evaluation/run.sh quick --steps e,f
 ```
 
-`data/private/` nằm trong `.gitignore` / `.dockerignore`: **không commit, không gửi cho ai**; evaluator băm HMAC mọi định danh trước khi ghi vào `evidence/`. DB ở chính máy thì đổi `localhost` trong URL thành `host.docker.internal`.
+Tập hiện hành là bản xuất từ DB SmashCourt của bản deploy (dữ liệu thử của E2E và perf; số booking và số dòng replay được ghi theo lượt chạy). `data/private/` nằm trong `.gitignore` / `.dockerignore`: **không commit, không gửi cho ai**; evaluator băm HMAC mọi định danh trước khi ghi vào `evidence/`. DB ở chính máy thì đổi `localhost` trong URL thành `host.docker.internal`.
 
 ---
 

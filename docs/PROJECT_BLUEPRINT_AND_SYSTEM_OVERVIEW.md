@@ -2,7 +2,7 @@
 
 > **Vai trò của tài liệu:** bức tranh tổng thể và các sơ đồ dùng cho báo cáo/slide. Thông số chi tiết nằm ở các file sở hữu (xem bản đồ tài liệu tại Mục III của [`THESIS_DEVELOPMENT_PLAYBOOK.md`](planning/THESIS_DEVELOPMENT_PLAYBOOK.md)).
 >
-> **Trạng thái (12/11/2026):** Phase 1–5 hoàn thành, Gate M5 đạt 18/10/2026 — contract v2.0.0 đóng băng ngày 11/10/2026 là phiên bản duy nhất (năm endpoint `/api/v2/decisions`: đánh giá, chi tiết, hàng chờ, override, outcome; audit PostgreSQL bất biến; API key, rate limit, health live/ready; kiểm thử trên Testcontainers; định tuyến strategy + shadow mode; OpenTelemetry + Grafana; chế độ đánh giá chạy bằng một lệnh `docker compose up -d --build`; lượt đầy đủ `EV-20261017-EVAL-full-r1`). Phase 6 (W09–W12) đang làm: SmashCourt-BE xong Epic 6A (31/10/2026), Epic 6C (đóng gói, CI/CD, quan sát, đo hiệu năng) phần lớn xong (11/11/2026), smashcourt-fe (Epic 6B) chưa bắt đầu; TADSS không đổi mã. Tổng hợp: [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md); kế hoạch: [`MASTER_EXECUTION_PLAN.md`](planning/MASTER_EXECUTION_PLAN.md).
+> **Trạng thái (12/11/2026):** Phase 1–5 hoàn thành, Gate M5 đạt 18/10/2026 — contract v3.0.0 là phiên bản duy nhất (thay hẳn v2.0.0 ngày 12/12/2026, P6-89; v2.0.0 đã đóng băng 11/10/2026 tại Gate M5; năm endpoint `/api/v3/decisions`: đánh giá, chi tiết, hàng chờ, override, outcome; audit PostgreSQL bất biến; API key, rate limit, health live/ready; kiểm thử trên Testcontainers; định tuyến strategy + shadow mode; OpenTelemetry + Grafana; chế độ đánh giá chạy bằng một lệnh `docker compose up -d --build`; lượt đầy đủ `EV-20261017-EVAL-full-r1`). Phase 6 (W09–W12) đang làm: SmashCourt-BE xong Epic 6A (31/10/2026), Epic 6C (đóng gói, CI/CD, quan sát, đo hiệu năng) phần lớn xong (11/11/2026), smashcourt-fe (Epic 6B) chưa bắt đầu; TADSS không đổi mã. Tổng hợp: [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md); kế hoạch: [`MASTER_EXECUTION_PLAN.md`](planning/MASTER_EXECUTION_PLAN.md).
 
 ---
 
@@ -42,11 +42,11 @@ flowchart TD
         FE <--> BE
         BE <--> VN
     end
-    subgraph SDK["Hợp đồng — Decision Contract v2"]
-        C["DTO v2 · Reservation · IReservationDecisionStrategy"]
+    subgraph SDK["Hợp đồng — Decision Contract v3"]
+        C["DTO v3 · Reservation · IReservationDecisionStrategy"]
     end
     subgraph L2["Lớp 2 — TADSS Runtime"]
-        API["API /api/v2/decisions<br/>override · outcome · pending"]
+        API["API /api/v3/decisions<br/>override · outcome · pending"]
         R["StrategyRouter + Shadow"]
         P["Polly v8 pipeline"]
         CA["Cache (Redis)"]
@@ -61,7 +61,7 @@ flowchart TD
         S3["TADS (Khóa luận)"]
     end
     OT["OpenTelemetry → Grafana"]
-    BE == "POST /api/v2/decisions" ==> API
+    BE == "POST /api/v3/decisions" ==> API
     API -. tuân thủ .-> C
     P --> S1
     P --> S2

@@ -32,7 +32,7 @@ internal static class RoutingConfigurationBinder
 
     /// <summary>
     /// Lỗi binder đã nuốt trong section định tuyến: rule không bind được (giá trị đơn sai kiểu hoặc rule rỗng) và phần tử
-    /// <c>BranchIds</c>/<c>Channels</c>/<c>Tiers</c> rỗng hoặc không chuyển được sang kiểu đích.
+    /// <c>BranchIds</c>/<c>Channels</c>/<c>Tiers</c> rỗng hoặc không chuyển được sang kiểu đích, và <c>AdverseHistoryCounters</c> khai báo bằng giá trị đơn hoặc có phần tử rỗng.
     /// </summary>
     public static IEnumerable<string> FindSwallowedBindingFailures(IConfigurationSection routingSection)
     {
@@ -40,6 +40,7 @@ internal static class RoutingConfigurationBinder
 
         var failures = new List<string>();
         CheckKnownKeys(routingSection, RoutingKeys, failures);
+        CheckElements<string>(routingSection.GetSection(nameof(StrategyRoutingOptions.AdverseHistoryCounters)), failures);
         foreach (var rule in routingSection.GetSection(nameof(StrategyRoutingOptions.Rules)).GetChildren())
         {
             CheckRule(rule, failures);

@@ -9,7 +9,7 @@ using Xunit;
 namespace TADSS.UnitTests.Sdk.Contracts;
 
 /// <summary>
-/// CT-01 (phần schema): JSON schema v2 ở <c>docs/contracts/schemas/v2/</c> chấp nhận payload mẫu và payload do SDK
+/// CT-01 (phần schema): JSON schema v3 ở <c>docs/contracts/schemas/v3/</c> chấp nhận payload mẫu và payload do SDK
 /// serialize, từ chối payload sai (trường lạ, thời gian thiếu offset, enum sai, trạng thái và cọc/hạn duyệt không khớp).
 /// </summary>
 public class DecisionSchemaTests
@@ -73,7 +73,8 @@ public class DecisionSchemaTests
             Reasons = [],
             Recommendations = [],
             ApprovalExpiresAt = new DateTimeOffset(2026, 11, 18, 2, 45, 0, TimeSpan.Zero),
-            EvaluatedAt = new DateTimeOffset(2026, 11, 18, 2, 15, 0, TimeSpan.Zero)
+            EvaluatedAt = new DateTimeOffset(2026, 11, 18, 2, 15, 0, TimeSpan.Zero),
+            RiskAssessment = null
         };
 
         var results = ContractSchemas.Evaluate(ResultSchema, JsonSerializer.Serialize(result, TadssJson.Options));
@@ -100,7 +101,8 @@ public class DecisionSchemaTests
             Reasons = ["Chế độ an toàn tự động kích hoạt: Chiến lược đánh giá không phản hồi kịp thời hạn cho phép.", "Áp dụng đặt cọc 100% theo chính sách an toàn."],
             Recommendations = [],
             ApprovalExpiresAt = null,
-            EvaluatedAt = new DateTimeOffset(2026, 11, 18, 2, 15, 0, TimeSpan.Zero)
+            EvaluatedAt = new DateTimeOffset(2026, 11, 18, 2, 15, 0, TimeSpan.Zero),
+            RiskAssessment = null
         };
 
         var results = ContractSchemas.Evaluate(ResultSchema, JsonSerializer.Serialize(result, TadssJson.Options));

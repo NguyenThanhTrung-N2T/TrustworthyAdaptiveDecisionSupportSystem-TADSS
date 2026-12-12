@@ -34,7 +34,7 @@ BOOKING = [
     _span("d1", "r", 5, 15, **{"db.system": "postgresql"}),
     _span("d2", "r", 10, 20, **{"db.system": "postgresql"}),          # chồng d1 5 ms: chỉ tính một lần
     _span("t", "r", 40, 70, name="POST", **{"server.address": "tadss"}),
-    _span("ts", "t", 41, 69, service="tadss-runtime", kind="SPAN_KIND_SERVER", name="POST api/v2/decisions"),
+    _span("ts", "t", 41, 69, service="tadss-runtime", kind="SPAN_KIND_SERVER", name="POST api/v3/decisions"),
     _span("td", "ts", 42, 50, service="tadss-runtime", **{"db.system": "postgresql"}),  # DB của TADSS không tính vào DB của BE
     _span("x", "r", 80, 90, name="POST", **{"server.address": "smashcourt-test-alloy"}),  # xuất telemetry: không thuộc request
 ]
@@ -56,7 +56,7 @@ def test_breakdown_splits_be_time_into_db_tadss_and_app_without_double_counting(
 
 
 def test_breakdown_ignores_traces_whose_root_is_not_a_be_request():
-    spans = [_span("r", None, 0, 10, service="tadss-runtime", kind="SPAN_KIND_SERVER", name="POST api/v2/decisions")]
+    spans = [_span("r", None, 0, 10, service="tadss-runtime", kind="SPAN_KIND_SERVER", name="POST api/v3/decisions")]
     assert bottleneck.breakdown(bottleneck.parse_trace(_otlp(spans))) is None
 
 

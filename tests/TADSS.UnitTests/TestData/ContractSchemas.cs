@@ -4,22 +4,22 @@ using Json.Schema;
 
 namespace TADSS.UnitTests.TestData;
 
-/// <summary>Nạp JSON schema v2 từ <c>docs/contracts/schemas/v2/</c> (một lần mỗi file) và đánh giá payload.</summary>
+/// <summary>Nạp JSON schema v3 từ <c>docs/contracts/schemas/v3/</c> (một lần mỗi file) và đánh giá payload.</summary>
 internal static class ContractSchemas
 {
-    /// <summary>Schema body của <c>POST /api/v2/decisions/{decisionId}/override</c>.</summary>
+    /// <summary>Schema body của <c>POST /api/v3/decisions/{decisionId}/override</c>.</summary>
     public const string OverrideRequest = "override-request.schema.json";
 
-    /// <summary>Schema response 200 của <c>POST /api/v2/decisions/{decisionId}/override</c>.</summary>
+    /// <summary>Schema response 200 của <c>POST /api/v3/decisions/{decisionId}/override</c>.</summary>
     public const string OverrideResponse = "override-response.schema.json";
 
-    /// <summary>Schema body của <c>POST /api/v2/decisions/{decisionId}/outcome</c>.</summary>
+    /// <summary>Schema body của <c>POST /api/v3/decisions/{decisionId}/outcome</c>.</summary>
     public const string OutcomeRequest = "outcome-request.schema.json";
 
-    /// <summary>Schema response 200 của <c>POST /api/v2/decisions/{decisionId}/outcome</c>.</summary>
+    /// <summary>Schema response 200 của <c>POST /api/v3/decisions/{decisionId}/outcome</c>.</summary>
     public const string OutcomeResponse = "outcome-response.schema.json";
 
-    /// <summary>Schema response 200 của <c>GET /api/v2/decisions/pending-approvals</c>.</summary>
+    /// <summary>Schema response 200 của <c>GET /api/v3/decisions/pending-approvals</c>.</summary>
     public const string PendingApprovals = "pending-approvals.schema.json";
 
     private static readonly ConcurrentDictionary<string, JsonSchema> Cache = new(StringComparer.Ordinal);
@@ -35,7 +35,7 @@ internal static class ContractSchemas
         lock (EvaluationLock)
         {
             var schema = Cache.GetOrAdd(schemaFile, file =>
-                JsonSchema.FromText(File.ReadAllText(RepositoryPaths.Resolve("docs", "contracts", "schemas", "v2", file))));
+                JsonSchema.FromText(File.ReadAllText(RepositoryPaths.Resolve("docs", "contracts", "schemas", "v3", file))));
 
             return schema.Evaluate(instance, new EvaluationOptions
             {

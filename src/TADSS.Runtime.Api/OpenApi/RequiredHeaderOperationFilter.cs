@@ -8,15 +8,15 @@ namespace TADSS.Runtime.Api.OpenApi;
 
 /// <summary>
 /// OpenAPI operation filter mô tả header và tham số truy vấn của contract (INTEGRATION_SPEC §2, §3.2, §3.5):
-/// <c>X-Idempotency-Key</c> bắt buộc ở <c>POST /api/v2/decisions</c>, <c>/override</c>, <c>/outcome</c>; <c>X-Actor-Id</c> bắt buộc ở <c>/override</c>;
+/// <c>X-Idempotency-Key</c> bắt buộc ở <c>POST /api/v3/decisions</c>, <c>/override</c>, <c>/outcome</c>; <c>X-Actor-Id</c> bắt buộc ở <c>/override</c>;
 /// <c>X-Correlation-ID</c> tùy chọn ở mọi endpoint; <c>branchId</c>/<c>page</c>/<c>pageSize</c> của <c>pending-approvals</c> kèm miền giá trị.
 /// </summary>
 public class RequiredHeaderOperationFilter : IOperationFilter
 {
-    private const string CollectionPath = "api/v2/decisions";
-    private const string PendingApprovalsPath = "api/v2/decisions/pending-approvals";
-    private const string OverridePath = "api/v2/decisions/{decisionId}/override";
-    private const string OutcomePath = "api/v2/decisions/{decisionId}/outcome";
+    private const string CollectionPath = "api/v3/decisions";
+    private const string PendingApprovalsPath = "api/v3/decisions/pending-approvals";
+    private const string OverridePath = "api/v3/decisions/{decisionId}/override";
+    private const string OutcomePath = "api/v3/decisions/{decisionId}/outcome";
 
     private static readonly string IdempotencyKeyDescription =
         $"Unique client-generated operation key (UUID or string 1..{ContractLimits.MaxIdempotencyKeyLength} chars) for idempotency and safe retry.";

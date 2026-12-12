@@ -1,4 +1,4 @@
-// Một lượt lặp của kịch bản tải: sinh payload, gửi POST /api/v2/decisions, ghi một dòng D2 (O-15).
+// Một lượt lặp của kịch bản tải: sinh payload, gửi POST /api/v3/decisions, ghi một dòng D2 (O-15).
 import http from 'k6/http';
 import { check } from 'k6';
 import execution from 'k6/execution';
@@ -10,7 +10,7 @@ const BASE_URL = (__ENV.BASE_URL || 'http://eval-tadss-1:8080').replace(/\/$/, '
 const API_KEY = __ENV.API_KEY || '';
 const SCENARIO = __ENV.SCENARIO || 'lt01';
 const SAMPLE_ONLY = Number(__ENV.SAMPLE_ONLY || 0);
-const DECISIONS_URL = `${BASE_URL}/api/v2/decisions`;
+const DECISIONS_URL = `${BASE_URL}/api/v3/decisions`;
 
 // SAMPLE_ONLY=N: chỉ in N payload (không gửi) để pytest kiểm schema; ngược lại dùng options theo MODE
 export function scenarioOptions(key) {
@@ -43,7 +43,7 @@ export function sendDecision(options = {}) {
       'X-Idempotency-Key': idempotencyKey,
       'X-Correlation-ID': correlationId,
     },
-    tags: { name: 'POST /api/v2/decisions' },
+    tags: { name: 'POST /api/v3/decisions' },
   });
   check(response, { 'status 200': (r) => r.status === 200 });
   const parsed = parse(response);

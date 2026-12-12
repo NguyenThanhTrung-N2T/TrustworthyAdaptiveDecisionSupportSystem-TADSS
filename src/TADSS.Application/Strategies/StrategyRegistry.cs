@@ -29,7 +29,7 @@ public sealed class StrategyRegistry : IStrategyRegistry
             if (!_byName.TryAdd(name, registered))
             {
                 throw new InvalidOperationException(
-                    $"Trùng StrategyName '{name}' trong registry strategy v2. Tên strategy là định danh duy nhất, không được đăng ký trùng.");
+                    $"Trùng StrategyName '{name}' trong registry strategy. Tên strategy là định danh duy nhất, không được đăng ký trùng.");
             }
 
             _ordered.Add(registered);
@@ -37,7 +37,7 @@ public sealed class StrategyRegistry : IStrategyRegistry
 
         All = _ordered.AsReadOnly();
         logger.LogInformation(
-            "Registry strategy v2 khởi tạo với {Count} strategy: [{StrategyNames}].",
+            "Registry strategy khởi tạo với {Count} strategy: [{StrategyNames}].",
             _ordered.Count,
             string.Join(", ", _ordered.Select(registered => $"{registered.Strategy.StrategyName} ({registered.OptionsFingerprint})")));
     }
@@ -64,6 +64,6 @@ public sealed class StrategyRegistry : IStrategyRegistry
 
         return _byName.TryGetValue(strategyName, out var registered)
             ? registered
-            : throw new KeyNotFoundException($"Không tìm thấy strategy v2 tên '{strategyName}' trong registry.");
+            : throw new KeyNotFoundException($"Không tìm thấy strategy tên '{strategyName}' trong registry.");
     }
 }

@@ -46,6 +46,7 @@ internal sealed class RoutingTable
         var unknown = new List<string>();
         var defaultStrategy = Resolve(registry, options.DefaultStrategy, $"{StrategyRoutingOptions.SectionName}:DefaultStrategy", unknown);
 
+        var adverseCounters = ParseAdverseCounters(options.AdverseHistoryCounters);
         var sourceRules = options.Rules ?? [];
         var rules = new CompiledRule[sourceRules.Count];
         for (var index = 0; index < sourceRules.Count; index++)
@@ -54,7 +55,7 @@ internal sealed class RoutingTable
             var strategy = Resolve(registry, rule.Strategy, $"{StrategyRoutingOptions.SectionName}:Rules:{index}:Strategy", unknown);
             if (strategy is not null)
             {
-                rules[index] = new CompiledRule(new StrategyRoute(strategy, rule.Name), rule.When ?? new RoutingConditionOptions());
+                rules[index] = new CompiledRule(new StrategyRoute(strategy, rule.Name), rule.When ?? new RoutingConditionOptions(), adverseCounters);
             }
         }
 
@@ -67,7 +68,7 @@ internal sealed class RoutingTable
         }
 
         var defaultRoute = new StrategyRoute(defaultStrategy, null);
-        return new RoutingTable(defaultRoute, rules, BuildSignature(defaultRoute, rules));
+        return new RoutingTable(defaultRoute, rules, BuildSignature(defaultRoute, rules, adverseCounters));
     }
 
     /// <summary>Rule đầu tiên khớp <paramref name="reservation"/>, không khớp thì <see cref="DefaultRoute"/>.</summary>
@@ -97,9 +98,17 @@ internal sealed class RoutingTable
         return null;
     }
 
-    private static string BuildSignature(StrategyRoute defaultRoute, CompiledRule[] rules)
+    // Danh sách rỗng là mặc định (NoShow, LateCancelled); tên đã qua validator nên Enum.Parse không ném
+    private static AdverseCounters ParseAdverseCounters(List<string>? counters)
     {
-        var builder = new StringBuilder("default=").Append(defaultRoute.Strategy.Strategy.StrategyName);
+        var names = counters is { Count: > 0 } ? counters : StrategyRoutingOptions.DefaultAdverseHistoryCounters;
+        return names.Aggregate(AdverseCounters.None, (mask, name) => mask | Enum.Parse<AdverseCounters>(name, ignoreCase: true));
+    }
+
+    private static string BuildSignature(StrategyRoute defaultRoute, CompiledRule[] rules, AdverseCounters adverseCounters)
+    {
+        var builder = new StringBuilder("default=").Append(defaultRoute.Strategy.Strategy.StrategyName)
+            .Append("|adverse=").Append(adverseCounters);
         foreach (var rule in rules)
         {
             builder.Append("|rule=").Append(rule.Route.RuleName)
@@ -108,7 +117,8 @@ internal sealed class RoutingTable
                 .Append(";branches=").AppendJoin(',', Sorted(rule.BranchIds))
                 .Append(";channels=").AppendJoin(',', Sorted(rule.Channels))
                 .Append(";tiers=").AppendJoin(',', Sorted(rule.Tiers))
-                .Append(";guest=").Append(rule.IsGuest);
+                .Append(";guest=").Append(rule.IsGuest)
+                .Append(";adverse=").Append(rule.HasAdverseHistory);
         }
 
         return builder.ToString();
@@ -116,24 +126,41 @@ internal sealed class RoutingTable
 
     private static IEnumerable<T> Sorted<T>(HashSet<T>? values) => values is null ? [] : values.Order();
 
+    /// <summary>Bộ đếm lịch sử khách tính là thiệt hại (tên trùng tên trong <see cref="StrategyRoutingOptions.SupportedAdverseHistoryCounters"/>).</summary>
+    [Flags]
+    private enum AdverseCounters
+    {
+        None = 0,
+        NoShow = 1,
+        LateCancelled = 2,
+        Cancelled = 4,
+        PaymentExpired = 8,
+    }
+
     /// <summary>Một rule đã biên dịch: <c>null</c> ở mỗi điều kiện nghĩa là không ràng buộc.</summary>
     private sealed class CompiledRule
     {
-        public CompiledRule(StrategyRoute route, RoutingConditionOptions when)
+        public CompiledRule(StrategyRoute route, RoutingConditionOptions when, AdverseCounters adverseCounters)
         {
             Route = route;
             PeakHour = when.PeakHour;
             IsGuest = when.IsGuest;
+            HasAdverseHistory = when.HasAdverseHistory;
+            _adverseCounters = adverseCounters;
             BranchIds = ToSet(when.BranchIds);
             Channels = ToSet(when.Channels);
             Tiers = ToSet(when.Tiers);
         }
+
+        private readonly AdverseCounters _adverseCounters;
 
         public StrategyRoute Route { get; }
 
         public bool? PeakHour { get; }
 
         public bool? IsGuest { get; }
+
+        public bool? HasAdverseHistory { get; }
 
         public HashSet<Guid>? BranchIds { get; }
 
@@ -164,6 +191,11 @@ internal sealed class RoutingTable
                 return false;
             }
 
+            if (HasAdverseHistory is { } adverse && (AdverseTotal(reservation.Customer) > 0) != adverse)
+            {
+                return false;
+            }
+
             if (PeakHour is { } peak)
             {
                 isPeak ??= calendar.IsPeak(reservation);
@@ -172,6 +204,22 @@ internal sealed class RoutingTable
 
             return true;
         }
+
+        // Khách vãng lai hoặc không có lịch sử: tổng 0 (không có thiệt hại)
+        private int AdverseTotal(CustomerProfile customer)
+        {
+            if (customer.IsGuest || customer.History is not { } history)
+            {
+                return 0;
+            }
+
+            return Count(AdverseCounters.NoShow, history.NoShowCount)
+                + Count(AdverseCounters.LateCancelled, history.LateCancelledCount)
+                + Count(AdverseCounters.Cancelled, history.CancelledCount)
+                + Count(AdverseCounters.PaymentExpired, history.PaymentExpiredCount);
+        }
+
+        private int Count(AdverseCounters counter, int value) => _adverseCounters.HasFlag(counter) ? value : 0;
 
         private static HashSet<T>? ToSet<T>(List<T>? values) => values is { Count: > 0 } ? [.. values] : null;
     }

@@ -61,7 +61,8 @@ public class DecisionQueryServiceTests
             Reasons = ["Khung giờ cao điểm áp dụng cọc 50%."],
             Recommendations = [new DecisionRecommendationDto { Type = RecommendationType.REQUIRE_APPROVAL, Description = "Cần Manager duyệt." }],
             ApprovalExpiresAt = expiry,
-            EvaluatedAt = EvaluatedAt
+            EvaluatedAt = EvaluatedAt,
+            RiskAssessment = null
         };
 
         return new DecisionExecutionRecord(

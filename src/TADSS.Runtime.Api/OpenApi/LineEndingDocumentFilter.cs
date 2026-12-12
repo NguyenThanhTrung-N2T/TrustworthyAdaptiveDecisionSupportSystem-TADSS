@@ -5,7 +5,7 @@ namespace TADSS.Runtime.Api.OpenApi;
 
 /// <summary>
 /// Chuẩn hóa mọi mô tả/tóm tắt lấy từ XML doc về xuống dòng <c>\n</c>: nội dung XML doc giữ nguyên kiểu xuống dòng của file nguồn
-/// (CRLF hay LF tùy máy/autocrlf), nên không chuẩn hóa thì <c>openapi-v2.yaml</c> sinh ra sẽ khác nhau giữa các máy.
+/// (CRLF hay LF tùy máy/autocrlf), nên không chuẩn hóa thì <c>openapi-v3.yaml</c> sinh ra sẽ khác nhau giữa các máy.
 /// </summary>
 public class LineEndingDocumentFilter : IDocumentFilter
 {

@@ -38,7 +38,7 @@ public class StartupWarmupTests : IntegrationTestBase
         }
 
         using var content = new StringContent(DecisionRequests.Valid(), System.Text.Encoding.UTF8, "application/json");
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v2/decisions") { Content = content };
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v3/decisions") { Content = content };
         request.Headers.Add(HttpHeaderNames.IdempotencyKey, "warmup-it-first-request");
         using var response = await client.SendAsync(request);
 

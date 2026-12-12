@@ -129,7 +129,7 @@ services:
       retries: 40
       start_period: 10s
     ports:
-      - "127.0.0.1:18081:8080"   # SC6 sau lượt SP-09 gọi GET /api/v2/decisions/{id} từ máy
+      - "127.0.0.1:18081:8080"   # SC6 sau lượt SP-09 gọi GET /api/v3/decisions/{id} từ máy
     cpus: 1.5
     cpuset: "${PERF_CPUSET_SYSTEM:-0-4}"
     mem_limit: 768m

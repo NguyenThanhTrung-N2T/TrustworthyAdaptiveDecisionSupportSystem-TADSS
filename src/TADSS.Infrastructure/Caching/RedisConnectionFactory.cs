@@ -47,7 +47,7 @@ internal static class RedisConnectionFactory
             var multiplexer = services.GetService<IConnectionMultiplexer>();
             if (multiplexer is null)
             {
-                logger.LogWarning("Provider = Redis nhưng không có IConnectionMultiplexer; cache quyết định v2 chỉ dùng memory.");
+                logger.LogWarning("Provider = Redis nhưng không có IConnectionMultiplexer; cache quyết định chỉ dùng memory.");
             }
 
             return multiplexer;
@@ -55,7 +55,7 @@ internal static class RedisConnectionFactory
         catch (Exception ex)
         {
             logger.LogWarning(
-                "Provider = Redis nhưng không tạo được kết nối Redis ({ExceptionType}); cache quyết định v2 chỉ dùng memory.",
+                "Provider = Redis nhưng không tạo được kết nối Redis ({ExceptionType}); cache quyết định chỉ dùng memory.",
                 ex.GetType().Name);
             return null;
         }

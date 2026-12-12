@@ -1,6 +1,6 @@
-// Bộ sinh payload cho POST /api/v2/decisions (O-15, Task 8). Bảng trộn khai báo ngay dưới đây: chi nhánh cố định, giờ cao điểm/thấp điểm theo giờ chi nhánh (Asia/Ho_Chi_Minh, +07:00),
+// Bộ sinh payload cho POST /api/v3/decisions (O-15, Task 8). Bảng trộn khai báo ngay dưới đây: chi nhánh cố định, giờ cao điểm/thấp điểm theo giờ chi nhánh (Asia/Ho_Chi_Minh, +07:00),
 // các hạng khách, khách vãng lai, giá dưới/trên ngưỡng giá trị lớn (2.000.000 VND) và 1–3 item. Thời gian chơi LUÔN ở tương lai (7–30 ngày) để cửa sổ duyệt còn tồn tại.
-// Payload hợp lệ schema v2 và bất biến domain: lỗi 400 nghĩa là bộ sinh sai.
+// Payload hợp lệ schema v3 và bất biến domain: lỗi 400 nghĩa là bộ sinh sai.
 
 const BRANCH_ID = '1f2e3d4c-0000-4000-8000-000000000001';
 const TIME_ZONE = 'Asia/Ho_Chi_Minh';

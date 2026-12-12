@@ -25,7 +25,7 @@ namespace TADSS.UnitTests.Api.Security;
 /// </summary>
 public class RateLimitingTests
 {
-    private const string PendingPath = "/api/v2/decisions/pending-approvals?branchId=1f2e3d4c-0000-4000-8000-000000000001";
+    private const string PendingPath = "/api/v3/decisions/pending-approvals?branchId=1f2e3d4c-0000-4000-8000-000000000001";
     private const string CorrelationId = "corr-rate-1";
 
     private static DecisionsApiFactory CreateBaseFactory() => new() { ApiKeys = [TestApiKeys.Default, TestApiKeys.Second] };

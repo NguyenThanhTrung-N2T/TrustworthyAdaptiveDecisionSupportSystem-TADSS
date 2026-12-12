@@ -5,7 +5,7 @@ using Shared.DecisionContractSDK.Enums;
 namespace Shared.DecisionContractSDK.DTOs.Decisions;
 
 /// <summary>
-/// Request <c>POST /api/v2/decisions</c> (INTEGRATION_SPEC §3.3). Thiếu trường bắt buộc, trường lạ, enum lạ
+/// Request <c>POST /api/v3/decisions</c> (INTEGRATION_SPEC §3.3). Thiếu trường bắt buộc, trường lạ, enum lạ
 /// hoặc thời gian thiếu offset làm deserialize thất bại (400 <c>VALIDATION_ERROR</c>).
 /// </summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

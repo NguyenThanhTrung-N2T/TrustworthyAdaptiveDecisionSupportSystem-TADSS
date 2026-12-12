@@ -1,8 +1,8 @@
 """Bước (e): dữ liệu thực tế (gói 5.6, Q-01…Q-09). Hai phần độc lập, chạy lần lượt RP rồi PT, cùng một `Anonymizer` của lượt chạy (cùng định danh, cùng mã băm ở D4 và D5).
 
-- RP (RP-01): CSV SmashCourt `smashcourt_bookings.csv` trong thư mục dữ liệu riêng (mount chỉ đọc) -> request v2 -> gửi tới `eval-proxy` (cấu hình định tuyến chuẩn, Q-03).
+- RP (RP-01): CSV SmashCourt `smashcourt_bookings.csv` trong thư mục dữ liệu riêng (mount chỉ đọc) -> request v3 -> gửi tới `eval-proxy` (cấu hình định tuyến chuẩn, Q-03).
   Thiếu hoặc rỗng file -> phần RP `skipped` (bước vẫn `passed`, Q-05).
-- PT (PT-01): dataset khách sạn tải theo URL + SHA-256 ghim (cache ở volume `eval-datasets`, Q-06) -> request v2 -> gửi tới `eval-tadss-portability`. Chế độ quick lấy mẫu 10.000 dòng hợp lệ,
+- PT (PT-01): dataset khách sạn tải theo URL + SHA-256 ghim (cache ở volume `eval-datasets`, Q-06) -> request v3 -> gửi tới `eval-tadss-portability`. Chế độ quick lấy mẫu 10.000 dòng hợp lệ,
   full lấy mọi dòng hợp lệ (Q-07). Mất mạng -> PT `skipped`; sai SHA-256 -> PT `failed`.
 - `now` (giờ gửi) lấy MỘT lần ở đầu mỗi phần, ngay sau khi đích sẵn sàng (`/health/ready`), và ghi vào summary; mọi bản ghi cùng phần dời theo cùng mốc (Q-04).
 - Dựng và kiểm schema request chạy kiểu lười theo từng lô 500 dòng, song song với việc gửi (chế độ đầy đủ ~118 nghìn request): bộ nhớ không tăng theo cỡ lô.

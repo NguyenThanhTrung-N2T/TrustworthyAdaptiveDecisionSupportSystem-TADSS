@@ -8,7 +8,7 @@ namespace TADSS.UnitTests.Architecture;
 
 /// <summary>
 /// Architectural Quality Gate: Verifies that the public API surface of Shared.DecisionContractSDK
-/// strictly matches the committed baseline (v2.0.0, đã đóng băng 11/10/2026 trong gói 5.7) without any unauthorized modifications,
+/// strictly matches the committed baseline (v3.0.0, phiên bản lớn thay v2.0.0 — đóng băng 11/10/2026 — ở Epic 6D, P6-86) without any unauthorized modifications,
 /// additions, or breaking deletions.
 /// </summary>
 public class PublicApiSurfaceTests
@@ -53,7 +53,7 @@ public class PublicApiSurfaceTests
 
         normalizedActual.Should().Be(
             normalizedExpected,
-            "the public API surface of Shared.DecisionContractSDK must strictly match the committed baseline v2.0.0 (frozen). " +
+            "the public API surface of Shared.DecisionContractSDK must strictly match the committed baseline v3.0.0 (frozen). " +
             "Any change indicates a breaking change or unauthorized contract modification. " +
             $"Actual surface written to '{actualSnapshotPath}' for comparison.");
     }
@@ -86,9 +86,9 @@ public class PublicApiSurfaceTests
     public static string GeneratePublicApiSurface(Assembly assembly)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("# Shared.DecisionContractSDK Public API Surface Snapshot v2.0.0");
+        sb.AppendLine("# Shared.DecisionContractSDK Public API Surface Snapshot v3.0.0");
         sb.AppendLine($"# Assembly: {assembly.GetName().Name}, Version={assembly.GetName().Version}");
-        sb.AppendLine("# STATUS: FROZEN v2.0.0 BASELINE (Gate M5, 11/10/2026; thay đổi theo INTEGRATION_SPEC Mục 6)");
+        sb.AppendLine("# STATUS: FROZEN v3.0.0 BASELINE (thay v2.0.0 ở Epic 6D, P6-86; thay đổi theo INTEGRATION_SPEC Mục 6)");
         sb.AppendLine("--------------------------------------------------");
 
         var exportedTypes = assembly.GetExportedTypes().OrderBy(t => t.FullName, StringComparer.Ordinal).ToList();

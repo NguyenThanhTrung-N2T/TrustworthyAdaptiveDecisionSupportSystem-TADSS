@@ -55,7 +55,7 @@ public static class RequestPipelineExtensions
         if (app.Environment.IsDevelopment())
         {
             app.UseSwagger();
-            app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v2/swagger.json", "TADSS Decision Runtime API v2"));
+            app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v3/swagger.json", "TADSS Decision Runtime API v3"));
         }
 
         // 10. Xác thực API key cho /api/*

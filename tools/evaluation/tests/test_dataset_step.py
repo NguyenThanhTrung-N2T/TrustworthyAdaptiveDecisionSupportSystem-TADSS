@@ -33,7 +33,7 @@ def decision_result(request: dict[str, Any], status: str = "APPROVED", rate: str
     return {
         "decisionId": "0f9c7e5a-0000-4000-8000-" + f"{abs(hash(request['reservationId'])) % 10**12:012d}", "reservationId": request["reservationId"], "status": status, "deposit": deposit,
         "strategyName": "DefaultDecisionStrategy", "strategyVersion": "2.0.0", "executionType": "AUTOMATED", "fallbackUsed": False, "reasonCode": "TIER_DEPOSIT", "reasons": [],
-        "recommendations": [], "approvalExpiresAt": None, "evaluatedAt": "2026-11-18T02:15:00.041Z",
+        "recommendations": [], "approvalExpiresAt": None, "riskAssessment": None, "evaluatedAt": "2026-11-18T02:15:00.041Z",
     }
 
 

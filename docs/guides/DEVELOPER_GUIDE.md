@@ -169,7 +169,7 @@ Dùng cho kịch bản sự cố dưới tải (LT-03). Strategy bị bỏ qua t
 
 Meter `TADSS.Runtime` (13 instrument, khai báo ở `TadssMetricNames`): quyết định, thời gian request và pipeline, fallback, trạng thái breaker, cache, hàng chờ duyệt, override, shadow, nạp lại cấu hình. Xuất qua OpenTelemetry (OTLP) khi `Tadss:Telemetry:Enabled = true` (mặc định tắt); `docker compose up` bật sẵn và gửi tới Grafana. Lỗi lệnh SQL mong đợi (tranh chấp idempotency `23505`) chỉ ghi ở mức Debug; lỗi thật vẫn ghi ở Warning/Error bởi store và exception handler.
 
-**Log console** (P6-66): sink Console dùng `Composition/SingleLineConsoleFormatter` (khóa `formatter` trong `Serilog:WriteTo` của `appsettings.json`): mỗi log một dòng `[giờ mức] [CorrelationId] nội dung`, câu SQL nhiều dòng của EF Core gộp về một dòng, không in khối thuộc tính, exception in sau dòng; console Windows được đặt UTF-8 nên chữ tiếng Việt không vỡ. File log và OTLP (Grafana) vẫn giữ đủ thuộc tính để tra sâu. Một lần gọi `POST /api/v2/decisions` khi chạy `dotnet run` còn khoảng 4 dòng: hai câu SQL (`SELECT`, `INSERT INTO tadss.decision_executions`), dòng `Quyết định … NEED_APPROVAL (…), strategy …, … ms`, dòng `HTTP POST /api/v2/decisions responded 200 in … ms`. `CorrelationId` trùng với `CorrelationId=` trong dòng `TADSS Evaluate thành công …` của BE nên tra được một đơn qua hai bên.
+**Log console** (P6-66): sink Console dùng `Composition/SingleLineConsoleFormatter` (khóa `formatter` trong `Serilog:WriteTo` của `appsettings.json`): mỗi log một dòng `[giờ mức] [CorrelationId] nội dung`, câu SQL nhiều dòng của EF Core gộp về một dòng, không in khối thuộc tính, exception in sau dòng; console Windows được đặt UTF-8 nên chữ tiếng Việt không vỡ. File log và OTLP (Grafana) vẫn giữ đủ thuộc tính để tra sâu. Một lần gọi `POST /api/v3/decisions` khi chạy `dotnet run` còn khoảng 4 dòng: hai câu SQL (`SELECT`, `INSERT INTO tadss.decision_executions`), dòng `Quyết định … NEED_APPROVAL (…), strategy …, … ms`, dòng `HTTP POST /api/v3/decisions responded 200 in … ms`. `CorrelationId` trùng với `CorrelationId=` trong dòng `TADSS Evaluate thành công …` của BE nên tra được một đơn qua hai bên.
 
 `appsettings.Development.json` (không nằm trong git, riêng từng máy) thắng `appsettings.json` theo từng khóa. Nếu file đó còn khai `outputTemplate` cho sink Console thì Serilog có thể chọn định dạng cũ: sửa phần `Serilog` của file thành như dưới (giữ nguyên sink `File` và mọi khóa khác):
 
@@ -334,12 +334,12 @@ else                                              # BSD date (macOS)
 fi
 body=$(sed -e "s/__RESERVATION_ID__/$RES/" -e "s/__REQUESTED_AT__/$(date -u +%Y-%m-%dT%H:%M:%SZ)/" \
   -e "s/__START_TIME__/$START/" -e "s/__END_TIME__/$END/" tools/expose/sample-decision-request.json)
-curl -sS -X POST "$URL/api/v2/decisions" -H "Content-Type: application/json" -H "X-Api-Key: $KEY" \
+curl -sS -X POST "$URL/api/v3/decisions" -H "Content-Type: application/json" -H "X-Api-Key: $KEY" \
   -H "X-Idempotency-Key: $RES" -H "ngrok-skip-browser-warning: true" -d "$body"            # 200 + decisionId
-curl -sS -X POST "$URL/api/v2/decisions" -H "Content-Type: application/json" -d "$body"   # 401 UNAUTHORIZED
+curl -sS -X POST "$URL/api/v3/decisions" -H "Content-Type: application/json" -d "$body"   # 401 UNAUTHORIZED
 ```
 
-   Rồi `GET $URL/api/v2/decisions/<decisionId>` với `X-Api-Key` (200) và kiểm tra request xuất hiện ở `http://127.0.0.1:4042`.
+   Rồi `GET $URL/api/v3/decisions/<decisionId>` với `X-Api-Key` (200) và kiểm tra request xuất hiện ở `http://127.0.0.1:4042`.
 5. Dừng: `docker compose down`.
 
 Phía SmashCourt-BE: ghi chú triển khai ở [`docs/contracts/INTEGRATION_SPEC.md`](../contracts/INTEGRATION_SPEC.md) mục 4.5.

@@ -14,7 +14,7 @@
 | Kế thừa | Vai trò trong Khóa luận |
 | :--- | :--- |
 | TADSS runtime (pipeline chịu lỗi, cách ly strategy, audit fail-closed) | Môi trường chạy strategy TADS an toàn; strategy học máy lỗi/chậm vẫn có fallback |
-| Contract v2 (lịch sử khách, nhiều sân, giờ chi nhánh) | Đặc trưng đầu vào cho mô hình mà không cần đổi contract |
+| Contract v3 (lịch sử khách, nhiều sân, giờ chi nhánh) | Đặc trưng đầu vào cho mô hình mà không cần đổi contract |
 | Audit bất biến: snapshot request + quyết định + override + outcome | Dataset có nhãn kết quả thực tế; override của Manager là tín hiệu phản hồi của con người |
 | Định tuyến theo request + **shadow mode** | So sánh TADS với baseline trên cùng traffic mà không ảnh hưởng khách |
 | Evidence Pack, bộ sinh báo cáo, k6, Toxiproxy, OpenTelemetry | Tái sử dụng để đo chi phí độ trễ và độ bền của strategy học máy |
@@ -42,7 +42,7 @@ $$\max \mathbb{E}[Utility] = \alpha \cdot \frac{Revenue}{Rev_{max}} + \beta \cdo
 | Medical Appointment No-Shows (Kaggle) | ~110 nghìn lịch hẹn, nhãn no-show | Proxy cho bài toán no-show |
 | Mô phỏng (agent-based) | Hành vi đặt/hủy của các nhóm khách | Hiệu chỉnh tham số theo các nguồn trên; dùng cho ablation |
 
-Dữ liệu 215 booking hiện có trong SmashCourt là dữ liệu môi trường phát triển (nhãn do job tự gán) nên **không** dùng làm nhãn huấn luyện.
+Dữ liệu booking hiện có trong SmashCourt (xuất từ DB deploy) là dữ liệu thử của E2E và perf (nhãn do job tự gán) nên **không** dùng làm nhãn huấn luyện.
 
 ---
 
@@ -50,7 +50,7 @@ Dữ liệu 215 booking hiện có trong SmashCourt là dữ liệu môi trườ
 
 1. **Mô hình rủi ro:** baseline hồi quy logistic; so sánh CatBoost / LightGBM (ADR-005); đánh giá AUC, độ hiệu chỉnh xác suất (calibration), chỉ số công bằng theo nhóm.
 2. **Điểm tin cậy thích ứng:** tổng hợp lịch sử đúng hẹn/no-show/hủy có trọng số suy giảm theo thời gian.
-3. **Ánh xạ chính sách:** rủi ro + điểm tin cậy → mức cọc hoặc `NEED_APPROVAL`; hiện thực thành `AdaptiveTrustDecisionStrategy` theo contract v2.
+3. **Ánh xạ chính sách:** rủi ro + điểm tin cậy → mức cọc hoặc `NEED_APPROVAL`; hiện thực thành `AdaptiveTrustDecisionStrategy` theo contract v3.
 4. **Đánh giá off-policy:** ước lượng giá trị chính sách mới trên dữ liệu audit (ví dụ inverse propensity scoring), nêu rõ giả định.
 5. **Shadow mode:** chạy TADS song song với baseline trên traffic thật, so sánh phân bố quyết định và độ trễ.
 6. **Ablation trong mô phỏng:** Baseline → + mô hình rủi ro → + ràng buộc công bằng → + human-in-the-loop → + fallback.

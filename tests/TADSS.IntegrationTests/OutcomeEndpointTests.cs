@@ -7,7 +7,7 @@ using Xunit;
 namespace TADSS.IntegrationTests;
 
 /// <summary>
-/// IT-10: <c>POST /api/v2/decisions/{decisionId}/outcome</c> trên PostgreSQL thật qua pipeline HTTP thật, đồng hồ giả. Response 200 đã được kiểm
+/// IT-10: <c>POST /api/v3/decisions/{decisionId}/outcome</c> trên PostgreSQL thật qua pipeline HTTP thật, đồng hồ giả. Response 200 đã được kiểm
 /// theo <c>outcome-response.schema.json</c> (CT-01). <c>X-Idempotency-Key</c> bắt buộc nhưng không được lưu: chống trùng theo payload.
 /// </summary>
 [Collection(TadssInfrastructureCollection.Name)]

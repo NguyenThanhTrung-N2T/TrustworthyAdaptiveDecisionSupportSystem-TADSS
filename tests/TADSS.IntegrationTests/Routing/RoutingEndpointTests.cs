@@ -7,7 +7,7 @@ using Xunit;
 namespace TADSS.IntegrationTests.Routing;
 
 /// <summary>
-/// IT-14 (A-01): <c>POST /api/v2/decisions</c> trên host thật (PostgreSQL + Redis thật) với <c>Tadss:Routing</c> cấp qua cấu hình host như người vận hành —
+/// IT-14 (A-01): <c>POST /api/v3/decisions</c> trên host thật (PostgreSQL + Redis thật) với <c>Tadss:Routing</c> cấp qua cấu hình host như người vận hành —
 /// router thật chọn strategy theo từng request: rule <c>peak-hour</c> theo giờ chi nhánh, rule theo <c>BranchIds</c> chỉ áp cho chi nhánh được chọn;
 /// không khớp thì dùng <c>DefaultStrategy</c>. Response giữ trường <c>strategyName</c> như cũ (A-04) và audit ghi cùng tên strategy.
 /// </summary>

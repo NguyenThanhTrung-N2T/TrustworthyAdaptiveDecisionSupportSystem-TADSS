@@ -20,7 +20,7 @@ namespace TADSS.UnitTests.Api.Controllers;
 /// </summary>
 public class DecisionOutcomesControllerTests : IClassFixture<DecisionsApiFactory>
 {
-    private const string BasePath = "/api/v2/decisions";
+    private const string BasePath = "/api/v3/decisions";
     private const string ProblemContentType = "application/problem+json";
     private const string ValidBody = """{"outcome":"NO_SHOW","occurredAt":"2026-11-20T18:30:00+07:00"}""";
 

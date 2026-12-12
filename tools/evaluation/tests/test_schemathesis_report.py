@@ -49,9 +49,9 @@ def test_real_report_404_without_body_is_a_blocking_schema_failure() -> None:
     assert result["blocking"] == {"response_schema_conformance": 3}
     assert result["warnings"] == {"content_type_conformance": 3}
     assert sorted(name for name, item in operations.items() if item["failed"]) == [
-        "GET /api/v2/decisions/{decisionId}",
-        "POST /api/v2/decisions/{decisionId}/outcome",
-        "POST /api/v2/decisions/{decisionId}/override",
+        "GET /api/v3/decisions/{decisionId}",
+        "POST /api/v3/decisions/{decisionId}/outcome",
+        "POST /api/v3/decisions/{decisionId}/override",
     ]
 
 
@@ -64,9 +64,9 @@ def test_unknown_heading_is_blocking() -> None:
 
 
 def test_command_uses_pinned_checks_examples_and_key(tmp_path: Path) -> None:
-    command = ct.build_command(Path("/work/docs/contracts/openapi-v2.yaml"), "http://eval-tadss-1:8080", "k", 25, tmp_path)
+    command = ct.build_command(Path("/work/docs/contracts/openapi-v3.yaml"), "http://eval-tadss-1:8080", "k", 25, tmp_path)
 
-    assert command[:2] == ["st", "run"] and command[2].replace("\\", "/").endswith("/work/docs/contracts/openapi-v2.yaml")
+    assert command[:2] == ["st", "run"] and command[2].replace("\\", "/").endswith("/work/docs/contracts/openapi-v3.yaml")
     assert command[command.index("-c") + 1] == "not_a_server_error,response_schema_conformance,status_code_conformance,content_type_conformance"
     assert command[command.index("-n") + 1] == "25" and command[command.index("-H") + 1] == "X-Api-Key: k"
     assert "--seed" in command

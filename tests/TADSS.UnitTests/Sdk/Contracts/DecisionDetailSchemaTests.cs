@@ -29,7 +29,8 @@ public class DecisionDetailSchemaTests
             "reasonCode": "APPROVAL_WINDOW_UNAVAILABLE",
             "reasons": ["Không còn đủ thời gian để Manager duyệt trước giờ bắt đầu, nên áp dụng mức cọc 100% thay cho bước duyệt."],
             "recommendations": [],
-            "approvalExpiresAt": null
+            "approvalExpiresAt": null,
+            "riskAssessment": null
           },
           "execution": {
             "strategyName": "MockAlternativeDecisionStrategy",

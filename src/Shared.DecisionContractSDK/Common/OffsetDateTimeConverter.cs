@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace Shared.DecisionContractSDK.Common;
 
 /// <summary>
-/// Converter thời gian của contract v2: chỉ nhận ISO 8601 có offset tường minh (<c>Z</c> hoặc <c>±hh:mm</c>).
+/// Converter thời gian của contract v3: chỉ nhận ISO 8601 có offset tường minh (<c>Z</c> hoặc <c>±hh:mm</c>).
 /// Thời gian thiếu offset bị từ chối thay vì để .NET gán múi giờ của máy chủ (INV-3).
 /// Gắn trên thuộc tính <see cref="DateTimeOffset"/> hoặc <see cref="Nullable{DateTimeOffset}"/>.
 /// </summary>

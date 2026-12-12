@@ -681,7 +681,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(tadss_decision_duration_milliseconds_bucket{endpoint=\"POST api/v2/decisions\"}[$__rate_interval]))) / 1000",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(tadss_decision_duration_milliseconds_bucket{endpoint=\"POST api/v3/decisions\"}[$__rate_interval]))) / 1000",
           "legendFormat": "server p95 (TADSS)",
           "instant": false,
           "range": true
@@ -692,7 +692,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(tadss_decision_duration_milliseconds_bucket{endpoint=\"POST api/v2/decisions\"}[$__rate_interval]))) / 1000",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(tadss_decision_duration_milliseconds_bucket{endpoint=\"POST api/v3/decisions\"}[$__rate_interval]))) / 1000",
           "legendFormat": "server p99 (TADSS)",
           "instant": false,
           "range": true

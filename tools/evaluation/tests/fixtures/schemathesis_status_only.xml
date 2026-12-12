@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="schemathesis"><testcase name="GET /api/v2/decisions/{decisionId}"><failure type="failure">1. Test Case ID: abc
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="schemathesis"><testcase name="GET /api/v3/decisions/{decisionId}"><failure type="failure">1. Test Case ID: abc
 
 - Undocumented HTTP status code
 
@@ -6,7 +6,7 @@
 
 Reproduce with:
 
-    curl -X GET http://x</failure></testcase><testcase name="POST /api/v2/decisions"><failure type="failure">1. Test Case ID: abc
+    curl -X GET http://x</failure></testcase><testcase name="POST /api/v3/decisions"><failure type="failure">1. Test Case ID: abc
 
 - Undocumented Content-Type
 

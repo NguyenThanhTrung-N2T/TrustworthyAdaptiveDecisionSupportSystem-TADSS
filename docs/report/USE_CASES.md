@@ -145,11 +145,11 @@ flowchart LR
 
 | Mã | Use case | Endpoint / cơ chế | Ghi chú |
 | :--- | :--- | :--- | :--- |
-| UC-TADSS-01 | Ra quyết định cọc | `POST /api/v2/decisions` | Idempotent theo `X-Idempotency-Key`; trả `APPROVED` (kèm `deposit`), `NEED_APPROVAL` (kèm `approvalExpiresAt`) hoặc `REJECTED` |
-| UC-TADSS-02 | Tra cứu chi tiết quyết định | `GET /api/v2/decisions/{decisionId}` | Gồm request, kết quả, override, outcome |
-| UC-TADSS-03 | Lấy hàng chờ duyệt để đối soát | `GET /api/v2/decisions/pending-approvals` | BE **không** dùng cho màn hình hàng chờ (đọc DB của BE), chỉ để đối soát |
-| UC-TADSS-04 | Ghi đè quyết định | `POST /api/v2/decisions/{decisionId}/override` | Tối đa một override mỗi quyết định; `X-Actor-Id` là người duyệt |
-| UC-TADSS-05 | Ghi nhận kết quả thực tế | `POST /api/v2/decisions/{decisionId}/outcome` | Nhãn kết quả cho phân tích và Khóa luận |
+| UC-TADSS-01 | Ra quyết định cọc | `POST /api/v3/decisions` | Idempotent theo `X-Idempotency-Key`; trả `APPROVED` (kèm `deposit`), `NEED_APPROVAL` (kèm `approvalExpiresAt`) hoặc `REJECTED` |
+| UC-TADSS-02 | Tra cứu chi tiết quyết định | `GET /api/v3/decisions/{decisionId}` | Gồm request, kết quả, override, outcome |
+| UC-TADSS-03 | Lấy hàng chờ duyệt để đối soát | `GET /api/v3/decisions/pending-approvals` | BE **không** dùng cho màn hình hàng chờ (đọc DB của BE), chỉ để đối soát |
+| UC-TADSS-04 | Ghi đè quyết định | `POST /api/v3/decisions/{decisionId}/override` | Tối đa một override mỗi quyết định; `X-Actor-Id` là người duyệt |
+| UC-TADSS-05 | Ghi nhận kết quả thực tế | `POST /api/v3/decisions/{decisionId}/outcome` | Nhãn kết quả cho phân tích và Khóa luận |
 | UC-TADSS-06 | Định tuyến strategy | Cấu hình `Tadss:Routing`, nạp lại nóng | Chọn strategy theo từng request (giờ cao điểm, hạng, kênh) |
 | UC-TADSS-07 | Chạy bóng strategy mới | Cấu hình `Tadss:Shadow` | Strategy thứ hai chạy song song, chỉ ghi audit `SHADOW`, không ảnh hưởng kết quả trả về |
 | UC-TADSS-08 | Giám sát vận hành | Grafana (metric, trace, log qua OpenTelemetry) | Tỷ lệ fallback, trạng thái circuit breaker, độ trễ p95/p99 |
@@ -167,7 +167,7 @@ flowchart LR
 | UC-DEPOSIT-07 | Từ chối đơn chờ duyệt | Mới | Quản lý, Chủ hệ thống; phụ: TADSS | `POST /api/bookings/{bookingId}/reject` | E2E-03 |
 | UC-DEPOSIT-08 | Check-out thu phần còn lại | Thay đổi UC check-out | Nhân viên | `POST /api/bookings/{id}/checkout`, `/complete-payment` | E2E-09 |
 | UC-DEPOSIT-09 | Hủy đơn hết hạn duyệt | Mới | Thời gian | Job Hangfire (không có endpoint) | E2E-04 |
-| UC-DEPOSIT-10 | Báo kết quả booking cho TADSS | Mới | Thời gian; phụ: TADSS | Job Hangfire → `POST /api/v2/decisions/{id}/outcome` | — (kiểm ở BE-IT-09) |
+| UC-DEPOSIT-10 | Báo kết quả booking cho TADSS | Mới | Thời gian; phụ: TADSS | Job Hangfire → `POST /api/v3/decisions/{id}/outcome` | — (kiểm ở BE-IT-09) |
 | UC-DEPOSIT-11 | Bật/tắt quyết định cọc | Mới | Chủ hệ thống | Cấu hình `TadssConfig:EnableTadssDecision` (không có màn hình) | E2E-05 |
 | UC-DEPOSIT-12 | Hủy booking đã cọc (hoàn theo số đã trả) | Thay đổi UC hủy booking online | Khách hàng (nhân viên hủy hộ) | `POST /api/me/bookings/{id}/cancel`, `POST /api/bookings/{id}/cancel` | — |
 

@@ -6,7 +6,7 @@ using Shared.DecisionContractSDK.DTOs.Outcomes;
 namespace Shared.DecisionContractSDK.DTOs.Decisions;
 
 /// <summary>
-/// Response <c>GET /api/v2/decisions/{decisionId}</c> (INTEGRATION_SPEC §3.4).
+/// Response <c>GET /api/v3/decisions/{decisionId}</c> (INTEGRATION_SPEC §3.4).
 /// </summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed class DecisionDetailDto
@@ -17,7 +17,7 @@ public sealed class DecisionDetailDto
     /// <summary>Định danh đơn phía client.</summary>
     public required Guid ReservationId { get; init; }
 
-    /// <summary>Request v2 đã chuẩn hóa tại thời điểm đánh giá.</summary>
+    /// <summary>Request v3 đã chuẩn hóa tại thời điểm đánh giá.</summary>
     public required DecisionRequestDto Request { get; init; }
 
     /// <summary>Kết quả máy.</summary>

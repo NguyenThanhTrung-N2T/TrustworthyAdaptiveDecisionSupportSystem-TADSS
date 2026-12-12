@@ -50,7 +50,7 @@ public class GlobalExceptionHandlerTests
         var logger = new CapturingLogger<GlobalExceptionHandler>();
         var handler = new GlobalExceptionHandler(logger, MsOptions.Create(errorHandlingOptions ?? new ErrorHandlingOptions()));
         var context = new DefaultHttpContext { TraceIdentifier = TraceId };
-        context.Request.Path = "/api/v2/decisions";
+        context.Request.Path = "/api/v3/decisions";
         using var bodyStream = new MemoryStream();
         context.Response.Body = bodyStream;
 
@@ -120,7 +120,7 @@ public class GlobalExceptionHandlerTests
         result.Body.GetProperty("code").GetString().Should().Be(expectedCode);
         result.Body.GetProperty("traceId").GetString().Should().Be(TraceId);
         result.Body.GetProperty("title").GetString().Should().NotBeNullOrWhiteSpace();
-        result.Body.GetProperty("instance").GetString().Should().Be("/api/v2/decisions");
+        result.Body.GetProperty("instance").GetString().Should().Be("/api/v3/decisions");
         result.Body.GetProperty("type").GetString().Should().Be(
             $"https://tadss.smashcourt.vn/errors/{expectedCode.ToLowerInvariant().Replace('_', '-')}");
     }

@@ -20,7 +20,7 @@ namespace TADSS.UnitTests.Architecture;
 /// </summary>
 public class ContractLimitsTests : IClassFixture<DecisionsApiFactory>
 {
-    private const string DecisionsPath = "/api/v2/decisions";
+    private const string DecisionsPath = "/api/v3/decisions";
 
     private readonly DecisionsApiFactory _factory;
     private readonly HttpClient _client;

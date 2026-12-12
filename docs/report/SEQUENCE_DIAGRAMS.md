@@ -32,7 +32,7 @@ sequenceDiagram
     BE->>DB: Transaction 1: booking PENDING, booking_courts,<br/>hóa đơn (hạn 10 phút, hạn giữ chỗ tối đa 15 phút),<br/>một slot lock mỗi sân (chưa tạo thanh toán)
 
     alt Cờ EnableTadssDecision bật
-        BE->>T: POST /api/v2/decisions<br/>X-Api-Key, X-Idempotency-Key = bookingId
+        BE->>T: POST /api/v3/decisions<br/>X-Api-Key, X-Idempotency-Key = bookingId
         Note over BE,T: Timeout phía BE 800 ms. Lỗi tạm thời được thử lại<br/>tối đa 1 lần với cùng idempotency key
     end
 
@@ -105,7 +105,7 @@ sequenceDiagram
     else Số tiền cọc quy đổi lớn hơn 0 nhưng dưới 5.000 đ
         BE-->>FE: 400 VALIDATION_ERROR (errors.DepositRate)
     else Hợp lệ
-        BE->>T: POST /api/v2/decisions/{decisionId}/override<br/>{ action: APPROVE, deposit.rate: 0.3, reason }<br/>X-Actor-Id = userId từ JWT, X-Idempotency-Key = {decisionId}:APPROVE
+        BE->>T: POST /api/v3/decisions/{decisionId}/override<br/>{ action: APPROVE, deposit.rate: 0.3, reason }<br/>X-Actor-Id = userId từ JWT, X-Idempotency-Key = {decisionId}:APPROVE
         alt 200 OK
             T-->>BE: deposit { rate 0.3, amount }, actorId, overriddenAt
             BE->>DB: Cập nhật có điều kiện (còn chờ duyệt và còn hạn): PENDING_APPROVAL → PENDING<br/>(cọc TADSS trả dưới 5.000 đ ⇒ CONFIRMED, xóa slot lock),<br/>mức cọc do TADSS trả, nguồn MANAGER, người duyệt,<br/>hạn thanh toán 15 phút (Q2), gia hạn slot lock<br/>(không tạo giao dịch VNPay)
@@ -118,7 +118,7 @@ sequenceDiagram
             end
         else 409 ALREADY_OVERRIDDEN / IDEMPOTENCY_KEY_REUSE
             T-->>BE: 409
-            BE->>T: GET /api/v2/decisions/{decisionId} (Q9)
+            BE->>T: GET /api/v3/decisions/{decisionId} (Q9)
             BE->>DB: Đơn còn chờ và chưa hết hạn ⇒ áp ghi đè đã lưu
             BE-->>FE: 409 APPROVAL_ALREADY_RESOLVED (tải lại hàng chờ)
         else 409 APPROVAL_EXPIRED / NOT_PENDING_APPROVAL
@@ -150,7 +150,7 @@ sequenceDiagram
     participant P as Pipeline Polly
     participant S as Strategy
 
-    BE->>MW: POST /api/v2/decisions
+    BE->>MW: POST /api/v3/decisions
     MW->>MW: Correlation id, giới hạn kích thước (413),<br/>xác thực X-Api-Key (401), rate limit (429)
     MW->>DS: EvaluateAsync(request, idempotencyKey)
     DS->>DS: Dựng domain Reservation (sai ⇒ 400), băm request
@@ -224,7 +224,7 @@ sequenceDiagram
     J2->>DB: Booking đã kết thúc, có decisionId, chưa báo kết quả<br/>(tối đa 20, cập nhật gần nhất trước)
     Note over J2: COMPLETED cần có check-in, NO_SHOW cần không có.<br/>Mâu thuẫn thì không gửi, log Error
     loop Từng booking, tuần tự (rate limit của TADSS dùng chung với lúc đặt sân)
-        J2->>T: POST /api/v2/decisions/{decisionId}/outcome<br/>{ outcome, occurredAt }
+        J2->>T: POST /api/v3/decisions/{decisionId}/outcome<br/>{ outcome, occurredAt }
         alt 200 (kể cả gửi trùng cùng nội dung)
             T-->>J2: Đã ghi (hoặc trả bản đã lưu)
             J2->>DB: Đánh dấu đã báo

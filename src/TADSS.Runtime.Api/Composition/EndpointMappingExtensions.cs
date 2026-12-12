@@ -4,7 +4,7 @@ using TADSS.Infrastructure;
 namespace TADSS.Runtime.Api.Composition;
 
 /// <summary>
-/// Map endpoint của Runtime.Api tại một nơi: controller v2 và hai health endpoint (SEC-5). Gọi sau <see cref="RequestPipelineExtensions.UseTadssRequestPipeline"/>.
+/// Map endpoint của Runtime.Api tại một nơi: controller v3 và hai health endpoint (SEC-5). Gọi sau <see cref="RequestPipelineExtensions.UseTadssRequestPipeline"/>.
 /// </summary>
 public static class EndpointMappingExtensions
 {

@@ -16,7 +16,7 @@ namespace TADSS.IntegrationTests.Security;
 [Trait("Category", "Integration")]
 public class ApiKeyIntegrationTests : IntegrationTestBase
 {
-    private static readonly string PendingPath = $"/api/v2/decisions/pending-approvals?branchId={Guid.NewGuid()}";
+    private static readonly string PendingPath = $"/api/v3/decisions/pending-approvals?branchId={Guid.NewGuid()}";
 
     public ApiKeyIntegrationTests(TadssInfrastructureFixture infrastructure) : base(infrastructure)
     {

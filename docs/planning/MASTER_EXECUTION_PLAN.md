@@ -51,9 +51,9 @@ Sau Phase 4, nhóm rà soát lại toàn bộ mã nguồn và tài liệu (01/10
 
 | Cấu phần | Owner | Reviewer | Deliverable |
 |:---|:---:|:---:|:---|
-| TADSS: SDK, Runtime, Strategies, Contract v2 | SV1 | SV2 (góc nhìn consumer) | `Shared.DecisionContractSDK` v2, `TADSS.Runtime.Api`, strategies v2 |
+| TADSS: SDK, Runtime, Strategies, Contract v3 | SV1 | SV2 (góc nhìn consumer) | `Shared.DecisionContractSDK` v3, `TADSS.Runtime.Api`, strategies |
 | Hạ tầng kiểm thử & observability | SV1 | SV2 | Testcontainers; chế độ đánh giá một lệnh `docker compose up -d --build` (D-12, D-14: TADSS, Postgres, Redis, Toxiproxy, `grafana/otel-lgtm`, evaluator điều phối k6, Schemathesis, Stryker.NET và dựng báo cáo minh chứng) |
-| Harness replay & portability | SV1 | SV2 | Replay 215 booking SmashCourt, adapter Hotel Booking Demand |
+| Harness replay & portability | SV1 | SV2 | Replay booking SmashCourt (xuất từ DB deploy), adapter Hotel Booking Demand |
 | SmashCourt-BE (tích hợp cọc, duyệt, job) | SV1 | SV2 | API booking cọc, proxy duyệt, job hết hạn, job báo outcome |
 | smashcourt-fe (khách + Manager) | SV2 | SV1 | Màn hình cọc, chờ duyệt, dashboard duyệt |
 | Kịch bản k6 & Playwright | SV2 | SV1 | Script k6 (TADSS + E2E), bộ Playwright E2E |
@@ -183,7 +183,7 @@ Chốt ở gói 5.7 (task T5.23, quyết định ngày 11/10/2026); dựng ở W
 #### Dữ liệu: nhánh Neon `tadss-dev` (staging)
 
 > **Cập nhật 07/11/2026 theo quyết định 19/10/2026 ([spec Phase 6 Mục 6](../../spec/PHASE6_DESIGN_SPEC.md#6-thiết-kế-db-t61)):** staging là nhánh **`tadss-dev`** của project Neon SmashCourt-BE (chép schema và dữ liệu từ `main` ngày 19/10, đã áp các script `SmashCourt-BE/docs/database/phase6_*.sql`); không tạo nhánh tên `staging`. Khác với thiết kế 11/10 dưới đây:
-> 1. DB của TADSS là **project Neon riêng** (PostgreSQL 18), không cùng nhánh với DB SmashCourt: kiểm chéo SC6 với TADSS đi qua API (`GET /api/v2/decisions/{id}`, điều 5), không JOIN được hai schema.
+> 1. DB của TADSS là **project Neon riêng** (PostgreSQL 18), không cùng nhánh với DB SmashCourt: kiểm chéo SC6 với TADSS đi qua API (`GET /api/v3/decisions/{id}`, điều 5), không JOIN được hai schema.
 > 2. **Không làm mới `tadss-dev` từ `main` trước Gate M6**: `main` chưa áp script Phase 6, làm mới sẽ mất schema Phase 6. Tới lúc đó dữ liệu thử được tách bằng tài khoản / chi nhánh thử và lọc theo khoảng thời gian của lượt chạy.
 > 3. **Bản deploy** (`SmashCourt-BE/deploy`, Epic 6C) không gọi Neon lúc chạy: dùng PostgreSQL trên máy (`smashcourt-postgres`), dữ liệu chép từ `tadss-dev` bằng `deploy/seed-db.sh` (Neon chỉ bị đọc); script DB áp cho `tadss-dev` thì áp cả cho bản chép này (hoặc nạp lại bằng `seed-db.sh`).
 >
@@ -200,7 +200,7 @@ Bảng dưới là **lý do** của quyết định; phương án C là phương
 | Dữ liệu nền (user, chi nhánh, sân, giá, hạng khách) | Có sẵn | Phải nạp: `docs/database/schema_smashcourt.sql` (schema) cộng seed dữ liệu nền; không thấy script seed trong `Data/` và `Program.cs` của BE nên phải viết (kiểm lại khi dựng) | Có sẵn: nhánh sao dữ liệu của nhánh chính tại thời điểm tạo nên khóa ngoại khớp, không cần seed (spec Phase 5, R-07) |
 | Khóa ngoại giữa hai schema | Không có: các `REFERENCES` trong schema `tadss` chỉ trỏ trong chính `tadss`; `tadss.reservation_id` mang giá trị `bookings.id` của SmashCourt (`bookingId`) nhưng chỉ là khóa logic | Như A, nên DB cục bộ phải nạp cả hai schema nhất quán | Như A, cả hai schema nằm cùng một nhánh nên các kiểm tra chéo (SC6) chạy được |
 | Giống môi trường demo/hội đồng | Giống (cùng DB) | Khác (dữ liệu và phiên bản PostgreSQL tự dựng) | Giống về cấu trúc và dữ liệu nền |
-| Ảnh hưởng tới nguồn xuất RP (215 booking của DB chính) | Có: booking E2E lẫn vào DB chính | Không | Không: DB chính không bị ghi |
+| Ảnh hưởng tới nguồn xuất RP (booking của DB chính) | Có: booking E2E lẫn vào DB chính | Không | Không: DB chính không bị ghi |
 | Việc phải làm ở Phase 6–7 | Ít | Thêm service PostgreSQL + Redis và script seed vào compose của BE | Tạo nhánh, đặt chuỗi kết nối vào file bí mật của BE và TADSS |
 
 Quy trình:
@@ -233,7 +233,7 @@ E2E và LT-04 **chưa thuộc evaluator** (evaluator hiện điều phối các 
 
 #### Thứ tự với việc xuất CSV RP
 
-Xuất CSV SmashCourt (215 booking ẩn danh, bước U-3 của gói 5.6, hướng dẫn ở [`RUNBOOK.md`](../guides/RUNBOOK.md)) từ **DB chính, trước khi chạy E2E trên E-STAGING**. Không bao giờ xuất gì từ nhánh `tadss-dev` cho RP: dữ liệu E2E là dữ liệu thử, không phải đơn thật. Vì E2E không ghi vào DB chính nên thứ tự này chủ yếu là kỷ luật quy trình, nhưng vẫn giữ để nguồn RP luôn là dữ liệu thật.
+Xuất CSV SmashCourt (booking ẩn danh, bước U-3 của gói 5.6, hướng dẫn ở [`RUNBOOK.md`](../guides/RUNBOOK.md)) từ **DB chính, trước khi chạy E2E trên E-STAGING**. Không bao giờ xuất gì từ nhánh `tadss-dev` cho RP: dữ liệu E2E là dữ liệu thử, không phải đơn thật. Vì E2E không ghi vào DB chính nên thứ tự này chủ yếu là kỷ luật quy trình, nhưng vẫn giữ để nguồn RP luôn là dữ liệu thật.
 
 #### Rủi ro
 
@@ -250,7 +250,7 @@ Xuất CSV SmashCourt (215 booking ẩn danh, bước U-3 của gói 5.6, hướ
 
 - Chạy **bản đầy đủ** của chế độ đánh giá một lệnh (`EVAL_MODE=full docker compose up -d --build`, D-12, D-14) trên hạ tầng cô lập; quan sát trực tiếp trên Grafana.
 - Chạy E2E (Playwright) và LT-04 (k6 qua SmashCourt-BE) trên môi trường tích hợp.
-- Đánh giá chất lượng quyết định bằng dữ liệu import: replay 215 booking SmashCourt (RP) và dataset Hotel Booking Demand (PT). Không có pilot với người dùng thật: toàn bộ kiểm thử do nhóm tự thực hiện ở mức phát triển.
+- Đánh giá chất lượng quyết định bằng dữ liệu import: replay booking SmashCourt xuất từ DB deploy (RP) và dataset Hotel Booking Demand (PT). Không có pilot với người dùng thật: toàn bộ kiểm thử do nhóm tự thực hiện ở mức phát triển.
 - Chỉ sửa lỗi; mọi lần sửa phải chạy lại các test case liên quan. **Ngoại lệ đã duyệt (P6-79, 10/12/2026):** Epic 6D đợt C (gỡ bộ máy chính sách, thêm strategy `RiskAdjusted` chạy shadow rồi lên PRIMARY qua cổng; plan [`spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md`](../../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md)) làm trong W14–W15 với **đóng băng mã 22:00 18/12** (P6-87; gồm contract v3.0.0 chạy song song v2, P6-86); sau đó **chạy lại toàn bộ kiểm thử và đánh giá từ đêm 18/12 tới 20/12** trên image cuối để mọi bằng chứng của Gate M8 lấy từ bản đó; gắn tag tối 20/12, **hoàn tất toàn bộ trong ngày 20/12**, 21–26/12 chỉ viết báo cáo.
 - **Gate M8 — Evaluation Complete:** 100% test case đạt; đo đủ KPI SC1–SC8; báo cáo HTML và Evidence Pack hoàn chỉnh.
 
@@ -266,10 +266,10 @@ Xuất CSV SmashCourt (215 booking ẩn danh, bước U-3 của gói 5.6, hướ
 | Kiểm thử tải (LT-01…03, LT-05) | Giả lập nhiều yêu cầu cùng lúc: 50 RPS × 10 phút; tăng dần 10 → 400 RPS; 50 RPS × 60 phút; vừa tải vừa gây sự cố; theo dõi trên Grafana. Đạt khi p95 < 150 ms (SC1), p99 ≤ 700 ms khi có sự cố (SC2), không rò rỉ bộ nhớ/kết nối khi chạy dài. | k6, Grafana |
 | Kiểm thử bảo mật (SEC-1…7) | Kiểm tra chỉ SmashCourt gọi được TADSS và TADSS không bị lạm dụng: thiếu/sai API key → 401; vượt giới hạn tốc độ → 429; request quá lớn → 413; log không chứa khóa, mật khẩu. | xUnit, k6 |
 | Feature Flag & toàn vẹn đơn đặt sân (FI-11…14) | Tắt cờ `EnableTadssDecision` khi đang có người đặt sân: cờ hiệu lực < 2 giây không cần khởi động lại, mọi đơn cọc 100% (SC5); sau mỗi kịch bản sự cố, chạy bộ truy vấn bất biến trên DB SmashCourt: 0 booking hỏng (SC6). | xUnit, SQL |
-| Kiểm thử SmashCourt-BE và FE (BE-UT, BE-IT, FE) | Kiểm tra phần SmashCourt gọi TADSS: BE ánh xạ booking thành request v2, `TadssClient` (header, timeout, chuyển lỗi), luồng cọc `APPROVED` / `NEED_APPROVAL` / `REJECTED` / cọc 100% khi có sự cố, ba endpoint duyệt theo `bookingId` (phân quyền chi nhánh, kiểm body, mã lỗi, TADSS lỗi khi duyệt → 503 không có đường lùi 100%, bấm lần hai → 409), job hết hạn duyệt (không tự duyệt) và job outcome (đúng một lần), sự kiện SignalR — chạy trên PostgreSQL thật với TADSS giả lập; FE: `tsc`/lint/build và luồng giao diện trên mock MSW theo hợp đồng BE ↔ FE. Đạt khi 100% test case đạt (SC8). | xUnit, Testcontainers, WireMock.Net, Playwright, MSW |
+| Kiểm thử SmashCourt-BE và FE (BE-UT, BE-IT, FE) | Kiểm tra phần SmashCourt gọi TADSS: BE ánh xạ booking thành request v3, `TadssClient` (header, timeout, chuyển lỗi), luồng cọc `APPROVED` / `NEED_APPROVAL` / `REJECTED` / cọc 100% khi có sự cố, ba endpoint duyệt theo `bookingId` (phân quyền chi nhánh, kiểm body, mã lỗi, TADSS lỗi khi duyệt → 503 không có đường lùi 100%, bấm lần hai → 409), job hết hạn duyệt (không tự duyệt) và job outcome (đúng một lần), sự kiện SignalR — chạy trên PostgreSQL thật với TADSS giả lập; FE: `tsc`/lint/build và luồng giao diện trên mock MSW theo hợp đồng BE ↔ FE. Đạt khi 100% test case đạt (SC8). | xUnit, Testcontainers, WireMock.Net, Playwright, MSW |
 | Kiểm thử đầu–cuối trên giao diện (E2E, LT-04) | Tự động thao tác trên trình duyệt qua FE → BE → TADSS (E2E-01…E2E-25): khách đặt sân → thấy mức cọc → thanh toán VNPay (sandbox) → Manager duyệt / từ chối / để hết hạn; tắt cờ, TADSS dừng khi đặt sân và khi duyệt; hai Manager cùng duyệt, bấm duyệt lần hai, phạm vi chi nhánh, hàng chờ realtime, đặt tại quầy không qua TADSS. Đạt khi mọi kịch bản đạt, 0 vi phạm bất biến booking sau mỗi kịch bản (SC6) và p95 tạo booking < 1000 ms (SC1). | Playwright, k6 |
-| Đánh giá trên dữ liệu đặt sân SmashCourt (RP-01…02) | Import 215 booking của SmashCourt (ẩn danh, phát sinh khi phát triển và demo Đồ án 1), gửi lần lượt vào TADSS và so sánh với chính sách cũ (cọc 100% cho mọi đơn): tỷ lệ duyệt ngay / cần Manager xem xét, mức cọc trung bình theo hạng khách và khung giờ; kết quả là bảng so sánh hai chính sách. | Script Python |
-| Đánh giá độc lập nghiệp vụ (PT-01…02) | Import ≥ 10.000 đơn đặt phòng khách sạn từ dataset công khai Hotel Booking Demand; script chuyển từng đơn sang request v2 (khách sạn → chi nhánh, ngày nhận – trả phòng → khung thời gian, giá × số đêm → tổng tiền) rồi gửi vào. Đạt khi 0 lỗi contract và 0 thay đổi mã runtime/SDK (SC7). | Script Python |
+| Đánh giá trên dữ liệu đặt sân SmashCourt (RP-01…02) | Import booking của SmashCourt xuất từ DB của bản deploy (ẩn danh; dữ liệu thử của E2E và perf, số lượng lấy từ lượt chạy), gửi lần lượt vào TADSS và so sánh với chính sách cũ (cọc 100% cho mọi đơn): tỷ lệ duyệt ngay / cần Manager xem xét, mức cọc trung bình theo hạng khách và khung giờ; kết quả là bảng so sánh hai chính sách. | Script Python |
+| Đánh giá độc lập nghiệp vụ (PT-01…02) | Import ≥ 10.000 đơn đặt phòng khách sạn từ dataset công khai Hotel Booking Demand; script chuyển từng đơn sang request v3 (khách sạn → chi nhánh, ngày nhận – trả phòng → khung thời gian, giá × số đêm → tổng tiền) rồi gửi vào. Đạt khi 0 lỗi contract và 0 thay đổi mã runtime/SDK (SC7). | Script Python |
 | Kiểm tra tài liệu (DOC-1…4) | Mọi tài liệu có đúng một dòng kiểm kê (hiện hành / lịch sử); tài liệu hiện hành không mô tả như hiện tại những thứ đã gỡ; mọi link nội bộ và anchor trong markdown trỏ đúng; bảng cấu hình khớp mã. Đạt khi cả bốn mã đạt. | Python (`tools/docs/check_docs.py`), xUnit |
 
 **Kết quả đầu ra:** báo cáo HTML (đạt/không đạt theo SC1–SC8, biểu đồ p50/p95/p99, biểu đồ diễn biến sự cố, số test đạt theo nhóm) cùng dữ liệu thô và `manifest.json` (SHA-256) trong `evidence/<run_id>/` — nguồn số liệu cho Chương 3–4 của báo cáo và phần trình bày trước hội đồng.
@@ -289,7 +289,7 @@ Xuất CSV SmashCourt (215 booking ẩn danh, bước U-3 của gói 5.6, hướ
 | **G1 Build** | TADSS 0 warning với `--warnaserror`; SmashCourt-BE không thêm warning so với baseline; FE `tsc` + lint đạt | Log build CI |
 | **G2 Unit** | 100% unit test đạt | Báo cáo test (trx) |
 | **G3 Integration (hạ tầng thật)** | 100% integration test đạt trên PostgreSQL/Redis thật qua Testcontainers; không dùng EF InMemory (đã gỡ khỏi solution) | Báo cáo test + log container |
-| **G4 Contract** | Public API baseline v2 khớp; response hợp lệ theo JSON schema v2; Schemathesis 0 lỗi | Báo cáo Schemathesis |
+| **G4 Contract** | Public API baseline v3 khớp; response hợp lệ theo JSON schema v3; Schemathesis 0 lỗi | Báo cáo Schemathesis |
 | **G5 Test quality** | Mutation score Stryker ≥ 70% cho SDK, Strategies và service lõi | Báo cáo HTML Stryker |
 | **G6 Resilience** | 100% kịch bản FI đạt kết quả kỳ vọng trên hạ tầng thật | Log chaos + Grafana |
 | **G7 Performance** | Đạt ngưỡng SC1, SC2 bằng k6 | Báo cáo k6 + Grafana |

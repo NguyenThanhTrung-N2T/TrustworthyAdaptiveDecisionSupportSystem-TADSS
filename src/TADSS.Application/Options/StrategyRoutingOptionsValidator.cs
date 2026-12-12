@@ -5,7 +5,7 @@ namespace TADSS.Application.Options;
 /// <summary>
 /// Kiểm tra <see cref="StrategyRoutingOptions"/> khi khởi động (fail-fast) và mỗi lần nạp lại (A-01, A-02): <c>DefaultStrategy</c> không rỗng; mỗi rule
 /// có <c>Name</c> không rỗng, tối đa <see cref="MaxRuleNameLength"/> ký tự, duy nhất (không phân biệt hoa thường); <c>Strategy</c> không rỗng; <c>When</c>
-/// có ít nhất một điều kiện và giá trị enum đã định nghĩa. Thông báo nêu đường dẫn khóa cấu hình, không kèm giá trị cấu hình khác.
+/// có ít nhất một điều kiện và giá trị enum đã định nghĩa; <c>AdverseHistoryCounters</c> chỉ chứa bộ đếm hợp lệ, không rỗng, không trùng. Thông báo nêu đường dẫn khóa cấu hình, không kèm giá trị cấu hình khác.
 /// Tên strategy có trong registry hay không do <c>StrategyRouter</c> kiểm (validator không thấy registry).
 /// </summary>
 public sealed class StrategyRoutingOptionsValidator : IValidateOptions<StrategyRoutingOptions>
@@ -23,6 +23,8 @@ public sealed class StrategyRoutingOptionsValidator : IValidateOptions<StrategyR
         {
             failures.Add($"{StrategyRoutingOptions.SectionName}:DefaultStrategy không được rỗng (strategy dùng khi không rule nào khớp).");
         }
+
+        ValidateAdverseHistoryCounters(options.AdverseHistoryCounters, failures);
 
         var rules = options.Rules ?? [];
         var firstIndexByName = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -47,6 +49,34 @@ public sealed class StrategyRoutingOptionsValidator : IValidateOptions<StrategyR
         }
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+    }
+
+    // Danh sách rỗng là dùng mặc định; phần tử rỗng, lạ hoặc trùng (không phân biệt hoa thường) là lỗi. Thông báo không in giá trị cấu hình.
+    private static void ValidateAdverseHistoryCounters(List<string>? counters, List<string> failures)
+    {
+        if (counters is null)
+        {
+            return;
+        }
+
+        var location = $"{StrategyRoutingOptions.SectionName}:{nameof(StrategyRoutingOptions.AdverseHistoryCounters)}";
+        var firstIndexByCounter = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (var index = 0; index < counters.Count; index++)
+        {
+            var counter = counters[index];
+            if (string.IsNullOrWhiteSpace(counter))
+            {
+                failures.Add($"{location}:{index} không được rỗng ({string.Join(", ", StrategyRoutingOptions.SupportedAdverseHistoryCounters)}).");
+            }
+            else if (!StrategyRoutingOptions.SupportedAdverseHistoryCounters.Contains(counter, StringComparer.OrdinalIgnoreCase))
+            {
+                failures.Add($"{location}:{index} không phải bộ đếm hợp lệ ({string.Join(", ", StrategyRoutingOptions.SupportedAdverseHistoryCounters)}).");
+            }
+            else if (!firstIndexByCounter.TryAdd(counter, index))
+            {
+                failures.Add($"{location}:{index} trùng với {location}:{firstIndexByCounter[counter]} (bộ đếm không phân biệt hoa thường).");
+            }
+        }
     }
 
     private static void ValidateName(string? ruleName, string location, int index, Dictionary<string, int> firstIndexByName, List<string> failures)
@@ -75,7 +105,7 @@ public sealed class StrategyRoutingOptionsValidator : IValidateOptions<StrategyR
         if (when is null || !when.HasAnyCondition())
         {
             failures.Add(
-                $"{location} phải có ít nhất một điều kiện (PeakHour, BranchIds, Channels, Tiers, IsGuest): rule không điều kiện khớp mọi request và che các rule sau.");
+                $"{location} phải có ít nhất một điều kiện (PeakHour, BranchIds, Channels, Tiers, IsGuest, HasAdverseHistory): rule không điều kiện khớp mọi request và che các rule sau.");
             return;
         }
 

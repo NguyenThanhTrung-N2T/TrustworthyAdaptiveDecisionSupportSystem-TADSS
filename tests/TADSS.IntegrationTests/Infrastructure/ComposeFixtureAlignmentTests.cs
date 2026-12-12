@@ -285,7 +285,7 @@ public class ComposeFixtureAlignmentTests
                 evaluator["EVAL_PT_PG_DSN"].Should().Contain("dbname=tadss_portability");
                 evaluator["EVAL_DATASETS_PRIVATE"].Should().Be("/datasets/private");
                 evaluator["EVAL_DATASETS_CACHE"].Should().Be("/datasets/cache");
-                evaluator["TADSS_SCHEMA_DIR"].Should().Be("/repo/docs/contracts/schemas/v2");
+                evaluator["TADSS_SCHEMA_DIR"].Should().Be("/repo/docs/contracts/schemas/v3");
                 DependsOn(service).Should().Contain("eval-tadss-portability", "evaluator chờ instance PT khỏe");
                 ((Dictionary<object, object>)Load()["volumes"]).Keys.Cast<string>().Should().Contain("eval-datasets");
                 break;

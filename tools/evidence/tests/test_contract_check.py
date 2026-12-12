@@ -38,7 +38,7 @@ def response_text(status: str = "APPROVED", rate: str = "0.5", amount: str = "11
         f'{{"decisionId": "{DECISION}", "reservationId": "{RESERVATION}", "status": "{status}", "deposit": {deposit},'
         f' "strategyName": "DefaultDecisionStrategy", "strategyVersion": "2.0.0", "executionType": "AUTOMATED", "fallbackUsed": false,'
         f' "reasonCode": "PEAK_HOUR_DEPOSIT", "reasons": [], "recommendations": [], "approvalExpiresAt": {approval},'
-        f' "evaluatedAt": "2026-11-18T02:15:00.041Z"}}'
+        f' "riskAssessment": null, "evaluatedAt": "2026-11-18T02:15:00.041Z"}}'
     )
 
 

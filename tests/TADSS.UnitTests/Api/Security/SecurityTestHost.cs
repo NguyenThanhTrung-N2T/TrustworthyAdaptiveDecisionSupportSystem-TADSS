@@ -15,7 +15,7 @@ namespace TADSS.UnitTests.Api.Security;
 /// </summary>
 internal static class SecurityTestHost
 {
-    public const string DecisionsPath = "/api/v2/decisions";
+    public const string DecisionsPath = "/api/v3/decisions";
     public const string DevelopmentSettingsFile = "appsettings.Development.json";
 
     /// <summary>

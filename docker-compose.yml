@@ -255,7 +255,7 @@ services:
       EVAL_DATASETS_PRIVATE: /datasets/private   # CSV SmashCourt thô do người dùng xuất (gitignore, mount chỉ đọc)
       EVAL_DATASETS_CACHE: /datasets/cache   # cache dataset khách sạn đã kiểm SHA-256 (volume eval-datasets)
       EVAL_WORKERS: ${EVAL_WORKERS:-8}   # số luồng gửi của bước (e), mặc định chốt ở spike S-5
-      TADSS_SCHEMA_DIR: /repo/docs/contracts/schemas/v2   # JSON schema v2 để kiểm request/response (mount chỉ đọc của repo)
+      TADSS_SCHEMA_DIR: /repo/docs/contracts/schemas/v3   # JSON schema v3 để kiểm request/response (mount chỉ đọc của repo)
       TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
     extra_hosts:
       - "host.docker.internal:host-gateway"

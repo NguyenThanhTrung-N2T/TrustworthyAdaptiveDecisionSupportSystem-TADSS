@@ -8,7 +8,7 @@ using Xunit;
 namespace TADSS.IntegrationTests;
 
 /// <summary>
-/// IT-02/IT-03/IT-04: idempotency của <c>POST /api/v2/decisions</c> qua HTTP thật trên PostgreSQL thật — gửi lại cùng key và cùng nội dung trả
+/// IT-02/IT-03/IT-04: idempotency của <c>POST /api/v3/decisions</c> qua HTTP thật trên PostgreSQL thật — gửi lại cùng key và cùng nội dung trả
 /// đúng response đã lưu (giống từng byte) mà không chạy lại strategy, đổi nội dung nghiệp vụ thì <c>409 IDEMPOTENCY_KEY_REUSE</c>,
 /// và 50 request song song cùng key chỉ để lại một hàng audit.
 /// </summary>

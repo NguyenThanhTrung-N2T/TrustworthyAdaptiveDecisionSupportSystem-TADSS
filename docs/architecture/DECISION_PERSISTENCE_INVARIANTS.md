@@ -75,7 +75,7 @@ CREATE TABLE tadss.decision_executions (
     cache_hit           boolean      NOT NULL,
     approval_expires_at timestamptz  NULL,
     request_hash        char(64)     NOT NULL,
-    request_payload     jsonb        NOT NULL,   -- request v2 đã chuẩn hóa
+    request_payload     jsonb        NOT NULL,   -- request đã chuẩn hóa (contract v3, gồm `customer.history.events` nếu có)
     response_payload    jsonb        NOT NULL,
     idempotency_key     varchar(128) NULL,
     correlation_id      varchar(128) NULL,
@@ -188,7 +188,7 @@ SELECT count(*) FROM tadss.decision_executions c WHERE /* như trên */;
 
 ### C.2. Quy tắc tính `request_hash`
 
-1. Lấy các trường nghiệp vụ của request v2 (không gồm `requestedAt`, `metadata` và `demand` — ảnh chụp nhu cầu thay đổi giữa các lần retry cùng idempotency key; danh sách trường được khai báo trong mã). `demand` vẫn được lưu trong `request_payload`.
+1. Lấy các trường nghiệp vụ của request (contract v3; không gồm `requestedAt`, `metadata` và `demand` — ảnh chụp nhu cầu thay đổi giữa các lần retry cùng idempotency key; danh sách trường được khai báo trong mã). `demand` vẫn được lưu trong `request_payload`. `customer.history.events` chỉ vào hash khi có ít nhất một phần tử (vắng mặt, `null`, `[]` cho cùng hash như request v2 cũ), sắp theo thời điểm UTC giảm dần rồi tên loại (INTEGRATION_SPEC 3.9).
 2. Thời gian quy về UTC từ giá trị có offset, định dạng `yyyy-MM-ddTHH:mm:ssZ`; chuỗi phân loại viết hoa; số tiền định dạng bất biến theo culture.
 3. Dựng object canonical theo thứ tự trường cố định, serialize JSON không khoảng trắng.
 4. SHA-256 trên UTF-8 → 64 ký tự hex thường.

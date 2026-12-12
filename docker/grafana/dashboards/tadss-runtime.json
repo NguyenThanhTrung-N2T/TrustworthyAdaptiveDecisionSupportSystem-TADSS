@@ -95,7 +95,7 @@
       "id": 2,
       "type": "stat",
       "title": "Tỉ lệ request ≤ 150 ms (POST quyết định)",
-      "description": "Phần request POST /api/v2/decisions xong trong 150 ms (cửa sổ 5 phút), tính trực tiếp từ bucket le=150; ngưỡng SC1 là ≥ 95 %.",
+      "description": "Phần request POST /api/v3/decisions xong trong 150 ms (cửa sổ 5 phút), tính trực tiếp từ bucket le=150; ngưỡng SC1 là ≥ 95 %.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -143,7 +143,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(tadss_decision_duration_milliseconds_bucket{le=\"150\",endpoint=\"POST api/v2/decisions\",instance=~\"$instance\"}[5m])) / sum(rate(tadss_decision_duration_milliseconds_count{endpoint=\"POST api/v2/decisions\",instance=~\"$instance\"}[5m]))",
+          "expr": "sum(rate(tadss_decision_duration_milliseconds_bucket{le=\"150\",endpoint=\"POST api/v3/decisions\",instance=~\"$instance\"}[5m])) / sum(rate(tadss_decision_duration_milliseconds_count{endpoint=\"POST api/v3/decisions\",instance=~\"$instance\"}[5m]))",
           "legendFormat": "",
           "refId": "A",
           "editorMode": "code",
@@ -155,7 +155,7 @@
       "id": 3,
       "type": "stat",
       "title": "Tỉ lệ request ≤ 700 ms (POST quyết định)",
-      "description": "Phần request POST /api/v2/decisions xong trong 700 ms (cửa sổ 5 phút), tính trực tiếp từ bucket le=700; ngưỡng SC2 là p99 ≤ 700 ms.",
+      "description": "Phần request POST /api/v3/decisions xong trong 700 ms (cửa sổ 5 phút), tính trực tiếp từ bucket le=700; ngưỡng SC2 là p99 ≤ 700 ms.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -203,7 +203,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(tadss_decision_duration_milliseconds_bucket{le=\"700\",endpoint=\"POST api/v2/decisions\",instance=~\"$instance\"}[5m])) / sum(rate(tadss_decision_duration_milliseconds_count{endpoint=\"POST api/v2/decisions\",instance=~\"$instance\"}[5m]))",
+          "expr": "sum(rate(tadss_decision_duration_milliseconds_bucket{le=\"700\",endpoint=\"POST api/v3/decisions\",instance=~\"$instance\"}[5m])) / sum(rate(tadss_decision_duration_milliseconds_count{endpoint=\"POST api/v3/decisions\",instance=~\"$instance\"}[5m]))",
           "legendFormat": "",
           "refId": "A",
           "editorMode": "code",

@@ -1,11 +1,11 @@
-"""Replay booking SmashCourt qua TADSS (RP-01, gói 5.6): CSV do `sql/export_smashcourt_bookings.sql` xuất -> request v2 -> bộ dữ liệu D4.
+"""Replay booking SmashCourt qua TADSS (RP-01, gói 5.6): CSV do `sql/export_smashcourt_bookings.sql` xuất -> request v3 -> bộ dữ liệu D4.
 
 Luồng: `load_bookings` (kiểm kiểu từng ô, lỗi kèm số dòng) -> `build_requests` (ẩn danh bằng `Anonymizer` của lượt chạy, dời bội số 7 ngày theo Q-04,
 kiểm request theo schema) -> bước gửi -> `d4_rows` (dạng dài: mỗi booking hai dòng `STATIC_100` và `TADSS_V2`).
 
 Ánh xạ request theo INTEGRATION_SPEC §4.2: `branchTimeZone = Asia/Ho_Chi_Minh`, `currency = VND`, `channel = source`, `totalPrice = final_total`,
 mỗi sân trong cột `items` của CSV là một item (sân nào được xuất do export_smashcourt_bookings.sql quyết định), `tier` từ thứ hạng `min_points` (rank > 5 gộp `DIAMOND`, chưa có hạng là `STANDARD`), khách vãng lai không có `customerId`.
-`demand` bỏ trống (Q-12), `metadata` chỉ ghi nguồn `replay`. Mọi UUID trong request dựng từ mã băm HMAC của định danh gốc (16 byte đầu, đặt bit version/variant),
+`demand` bỏ trống (Q-12), `metadata` chỉ ghi nguồn `replay`. `customer.history.events` lấy từ cột `history_events` (tối đa 20 sự kiện, mới nhất trước) và dời cùng số tuần với `requestedAt`. Mọi UUID trong request dựng từ mã băm HMAC của định danh gốc (16 byte đầu, đặt bit version/variant),
 nên cùng định danh trong một lượt cho cùng UUID và không UUID gốc nào rời khỏi tiến trình.
 
 Booking không có hóa đơn hoặc có `items` rỗng bị `reject_reason` loại trước khi gửi và được đếm theo lý do (`count_rejections`). Booking
@@ -28,8 +28,10 @@ from evidence.anonymize import Anonymizer, uuid_from_hash
 
 EXPORT_COLUMNS = (
     "booking_id", "branch_id", "customer_id", "source", "status", "created_at", "items", "final_total", "tier_rank", "member_since",
-    "history_completed", "history_no_show", "history_cancelled", "history_late_cancelled", "history_payment_expired",
+    "history_completed", "history_no_show", "history_cancelled", "history_late_cancelled", "history_payment_expired", "history_events",
 )
+HISTORY_COUNT_COLUMNS = ("history_completed", "history_no_show", "history_cancelled", "history_late_cancelled", "history_payment_expired")
+EVENT_COUNTER = dict(zip(("COMPLETED", "NO_SHOW", "CANCELLED", "LATE_CANCELLED", "PAYMENT_EXPIRED"), HISTORY_COUNT_COLUMNS))  # loại sự kiện -> cột đếm cùng loại
 D4_COLUMNS = (
     "booking_hash", "branch_hash", "court_count", "booking_date", "start_local", "duration_min", "total_price", "customer_tier", "customer_is_guest", "dev_final_status",
     "policy", "status", "deposit_rate", "deposit_amount", "reason_code",
@@ -42,6 +44,8 @@ SOURCES = ("ONLINE", "WALK_IN")
 BOOKING_STATUSES = (
     "PENDING", "CONFIRMED", "PAID_ONLINE", "IN_PROGRESS", "PENDING_PAYMENT", "COMPLETED", "CANCELLED", "CANCELLED_PENDING_REFUND", "CANCELLED_REFUNDED", "NO_SHOW",
 )
+EVENT_TYPES = tuple(EVENT_COUNTER)
+MAX_HISTORY_EVENTS = 20  # maxItems của customer.history.events (schema v3)
 TIERS = ("STANDARD", "SILVER", "GOLD", "PLATINUM", "DIAMOND")
 MIN_LEAD_MINUTES = 120  # Tadss:Approval:MinLeadMinutes; lead time gốc không quá ngưỡng này thì cờ window_bias bật (Q-04)
 WINDOW_MINUTES = 30  # Tadss:Approval:WindowMinutes (INTEGRATION_SPEC §1.1)
@@ -98,6 +102,7 @@ class Booking:
     tier_rank: int | None
     member_since: datetime | None
     history: tuple[int, ...]  # năm số đếm theo thứ tự: completed, no_show, cancelled, late_cancelled, payment_expired
+    history_events: tuple[tuple[str, datetime], ...] = ()  # sự kiện lịch sử (loại, mốc có múi giờ), mới nhất trước, đúng thứ tự của file xuất
 
 
 def load_bookings(path: Path | str) -> list[Booking]:
@@ -148,7 +153,7 @@ def tier_for_rank(rank: int | None) -> str:
 
 
 def build_requests(bookings: Iterable[Booking], anonymizer: Anonymizer, run_id: str, now: datetime) -> list[dict[str, Any]]:
-    """Dựng request v2 cho mọi booking gửi được; giữ thứ tự đầu vào. Mỗi phần tử: `{idempotency_key, body, meta}`.
+    """Dựng request v3 cho mọi booking gửi được; giữ thứ tự đầu vào. Mỗi phần tử: `{idempotency_key, body, meta}`.
 
     `meta` mang dữ liệu cho D4 và phân tích: `booking_hash`, `branch_hash`, `court_count`, `booking_date`, `start_local`, `duration_min`, `total_price`,
     `customer_tier`, `customer_is_guest`, `dev_final_status`, `channel`, `shift_days`, `lead_time_minutes`, `window_bias` và `request_errors`
@@ -272,6 +277,13 @@ def _build_request(booking: Booking, anonymizer: Anonymizer, run_id: str, now: d
     tier = TIERS[0] if is_guest else tier_for_rank(booking.tier_rank)
     lead_minutes = int((earliest_start - requested_at).total_seconds() // 60)
     completed, no_show, cancelled, late_cancelled, payment_expired = booking.history
+    history: dict[str, Any] = {
+        "completedCount": completed, "noShowCount": no_show, "cancelledCount": cancelled,
+        "lateCancelledCount": late_cancelled, "paymentExpiredCount": payment_expired,
+    }
+    if booking.history_events:  # không có sự kiện thì giữ nguyên dạng request cũ (không có `events`; v3 cho cùng quyết định với `events: []`)
+        # Mốc sự kiện dời cùng số tuần với requestedAt nên vẫn đúng thứ tự giảm dần và nhỏ hơn requestedAt (TADSS trả 400 nếu vi phạm)
+        history["events"] = [{"type": kind, "occurredAt": time_shift.shift(moment.astimezone(_BRANCH_ZONE), weeks).isoformat()} for kind, moment in booking.history_events]
 
     body: dict[str, Any] = {
         "reservationId": uuid_from_hash(booking_hash),
@@ -292,10 +304,7 @@ def _build_request(booking: Booking, anonymizer: Anonymizer, run_id: str, now: d
             "isGuest": is_guest,
             "tier": tier,
             "memberSince": None if is_guest or booking.member_since is None else time_shift.shift(booking.member_since.astimezone(_BRANCH_ZONE), weeks).isoformat(),
-            "history": {
-                "completedCount": completed, "noShowCount": no_show, "cancelledCount": cancelled,
-                "lateCancelledCount": late_cancelled, "paymentExpiredCount": payment_expired,
-            },
+            "history": history,
         },
         "totalPrice": json_number(total_price),
         "currency": CURRENCY,
@@ -357,12 +366,15 @@ def _parse_row(row: dict[str, str], line: int, problems: list[str]) -> Booking |
     items = _items_cell(cell("items"), problems)
     final_total = _decimal_cell(cell("final_total"), "final_total", problems)
     tier_rank = _int_cell(cell("tier_rank"), "tier_rank", problems, minimum=1, required=False)
-    history = tuple(_int_cell(cell(column), column, problems, minimum=0, required=True) or 0 for column in EXPORT_COLUMNS[10:])  # EXPORT_COLUMNS[10:] là năm cột history_*
+    history = tuple(_int_cell(cell(column), column, problems, minimum=0, required=True) or 0 for column in HISTORY_COUNT_COLUMNS)
+    history_events = _events_cell(cell("history_events"), problems)
+    _check_event_invariants(history_events, dict(zip(HISTORY_COUNT_COLUMNS, history)), created_at, problems)
     if problems or created_at is None or booking_id is None or branch_id is None or items is None:
         return None
     return Booking(
         line=line, booking_id=booking_id, branch_id=branch_id, customer_id=customer_id, source=source, status=status, created_at=created_at,
         items=items, final_total=final_total, tier_rank=tier_rank, member_since=member_since, history=history,
+        history_events=history_events,
     )
 
 
@@ -422,6 +434,49 @@ def _int_cell(text: str, column: str, problems: list[str], *, minimum: int, requ
         problems.append(f"cột {column} phải ≥ {minimum}")
         return None
     return value
+
+
+def _events_cell(text: str, problems: list[str]) -> tuple[tuple[str, datetime], ...]:
+    """Cột history_events: mảng JSON tối đa 20 phần tử `{type, occurredAt}` (rỗng hoặc '[]' là không có sự kiện); thứ tự giữ nguyên như file xuất (mới nhất trước)."""
+    if not text:
+        return ()
+    try:
+        raw = json.loads(text)
+    except ValueError:
+        problems.append("cột history_events không phải JSON")
+        return ()
+    if not isinstance(raw, list) or len(raw) > MAX_HISTORY_EVENTS:
+        problems.append(f"cột history_events phải là mảng JSON tối đa {MAX_HISTORY_EVENTS} phần tử")
+        return ()
+    events: list[tuple[str, datetime]] = []
+    for position, element in enumerate(raw, start=1):
+        kind = element.get("type") if isinstance(element, dict) else None
+        if kind not in EVENT_TYPES:
+            problems.append(f"history_events[{position}].type phải thuộc {', '.join(EVENT_TYPES)}")
+            continue
+        label = f"history_events[{position}].occurredAt"
+        moment = _datetime_cell(str(element.get("occurredAt") or ""), label, problems, required=True)
+        if moment is not None:
+            events.append((kind, moment))
+    return tuple(events)
+
+
+def _check_event_invariants(events: tuple[tuple[str, datetime], ...], counters: dict[str, int], created_at: datetime | None, problems: list[str]) -> None:
+    """Bất biến của `customer.history.events` mà TADSS kiểm ở mapping (lỗi ⇒ 400): mốc không tăng dần (mới nhất trước), mọi mốc < `created_at` (requestedAt),
+    số sự kiện mỗi loại <= bộ đếm cùng loại. Kiểm ở đây để dòng sai báo kèm số dòng CSV thay vì thành lỗi 400 khó truy ngược."""
+    for position in range(1, len(events)):
+        if events[position][1] > events[position - 1][1]:
+            problems.append(f"history_events[{position + 1}] mới hơn phần tử đứng trước (phải sắp mới nhất trước)")
+            break
+    if created_at is not None:
+        for position, (_, moment) in enumerate(events, start=1):
+            if moment >= created_at:
+                problems.append(f"history_events[{position}].occurredAt không nhỏ hơn created_at")
+                break
+    for kind, column in EVENT_COUNTER.items():
+        count = sum(1 for event_kind, _ in events if event_kind == kind)
+        if count > counters[column]:
+            problems.append(f"history_events có {count} sự kiện {kind} nhiều hơn {column} ({counters[column]})")
 
 
 def _items_cell(text: str, problems: list[str]) -> tuple[Item, ...] | None:

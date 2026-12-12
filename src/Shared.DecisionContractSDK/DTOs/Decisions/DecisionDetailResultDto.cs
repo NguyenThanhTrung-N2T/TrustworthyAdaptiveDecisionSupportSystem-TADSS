@@ -29,4 +29,7 @@ public sealed class DecisionDetailResultDto
     /// <summary>Hạn duyệt; chỉ có khi <see cref="DecisionStatus.NEED_APPROVAL"/>.</summary>
     [JsonConverter(typeof(OffsetDateTimeConverter))]
     public required DateTimeOffset? ApprovalExpiresAt { get; init; }
+
+    /// <summary>Giải thích mức cọc theo rủi ro; chỉ có thể khác <c>null</c> khi <see cref="DecisionStatus.APPROVED"/>.</summary>
+    public required RiskAssessmentDto? RiskAssessment { get; init; }
 }

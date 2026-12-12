@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace Shared.DecisionContractSDK.Common;
 
 /// <summary>
-/// Converter JSON cho enum của contract v2: chỉ nhận đúng tên đã định nghĩa (phân biệt hoa thường),
+/// Converter JSON cho enum của contract v3: chỉ nhận đúng tên đã định nghĩa (phân biệt hoa thường),
 /// không nhận số hay chuỗi số. <see cref="JsonStringEnumConverter"/> của .NET nhận cả <c>"1"</c> và chữ thường
 /// nên không dùng được cho contract. Gắn trên từng enum bằng <see cref="JsonConverterAttribute"/>.
 /// </summary>

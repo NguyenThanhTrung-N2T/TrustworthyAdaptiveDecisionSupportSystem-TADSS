@@ -92,7 +92,7 @@ def test_sender_sends_required_headers_and_json_body() -> None:
         assert headers["x-api-key"] == API_KEY and headers["content-type"].startswith("application/json")
         assert headers["x-idempotency-key"] == call["key"]
         correlation_ids.add(str(uuid.UUID(headers["x-correlation-id"])))
-        assert call["path"] == "/api/v2/decisions"
+        assert call["path"] == "/api/v3/decisions"
         assert json.loads(call["body"])["reservationId"] == "r" + call["key"][1:]
     assert len(correlation_ids) == 5, "mỗi request một correlation id mới"
     assert {r.correlation_id for r in results} == correlation_ids

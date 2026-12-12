@@ -37,9 +37,9 @@ TOXIC_TEXT = {
 }
 # Biểu thức cho biểu đồ dòng thời gian LT-03 (bước f); mỗi cái ghi ra raw/metrics/lt03-<tên>.json
 TIMELINE_QUERIES = {
-    "request-rate": 'sum(rate(tadss_decision_duration_milliseconds_count{endpoint="POST api/v2/decisions"}[15s]))',
-    "p99-ms": 'histogram_quantile(0.99, sum by (le) (rate(tadss_decision_duration_milliseconds_bucket{endpoint="POST api/v2/decisions"}[15s])))',
-    "status-503-rate": 'sum(rate(tadss_decision_duration_milliseconds_count{endpoint="POST api/v2/decisions",status_code="503"}[15s]))',
+    "request-rate": 'sum(rate(tadss_decision_duration_milliseconds_count{endpoint="POST api/v3/decisions"}[15s]))',
+    "p99-ms": 'histogram_quantile(0.99, sum by (le) (rate(tadss_decision_duration_milliseconds_bucket{endpoint="POST api/v3/decisions"}[15s])))',
+    "status-503-rate": 'sum(rate(tadss_decision_duration_milliseconds_count{endpoint="POST api/v3/decisions",status_code="503"}[15s]))',
     "fallback-rate": "sum(rate(tadss_fallbacks_total[15s]))",
     "circuit-state": "max by (strategy) (tadss_circuit_state)",
     "cache-circuit-state": "max(tadss_cache_circuit_state)",

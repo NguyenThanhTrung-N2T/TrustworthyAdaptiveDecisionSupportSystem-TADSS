@@ -19,7 +19,7 @@ public class ProblemResponseWriterTests
     private static async Task<(DefaultHttpContext Context, JsonElement Body)> WriteAsync(ProblemResponse problem)
     {
         var context = new DefaultHttpContext { TraceIdentifier = TraceId };
-        context.Request.Path = "/api/v2/decisions";
+        context.Request.Path = "/api/v3/decisions";
         using var bodyStream = new MemoryStream();
         context.Response.Body = bodyStream;
 
@@ -68,7 +68,7 @@ public class ProblemResponseWriterTests
         body.GetProperty("title").GetString().Should().Be("Persistence Unavailable");
         body.GetProperty("status").GetInt32().Should().Be(503);
         body.GetProperty("detail").GetString().Should().Be("Chi tiết chung.");
-        body.GetProperty("instance").GetString().Should().Be("/api/v2/decisions");
+        body.GetProperty("instance").GetString().Should().Be("/api/v3/decisions");
         body.GetProperty("code").GetString().Should().Be("PERSISTENCE_UNAVAILABLE");
         body.GetProperty("traceId").GetString().Should().Be(TraceId);
         if (withRetryAfter)

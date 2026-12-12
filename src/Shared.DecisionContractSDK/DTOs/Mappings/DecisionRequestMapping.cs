@@ -6,7 +6,7 @@ using Shared.DecisionContractSDK.DTOs.Decisions;
 namespace Shared.DecisionContractSDK.DTOs.Mappings;
 
 /// <summary>
-/// Ánh xạ request wire v2 sang domain theo hai tầng lỗi (B-06): mọi ràng buộc mà <c>decision-request.schema.json</c> diễn đạt
+/// Ánh xạ request wire v3 sang domain theo hai tầng lỗi (B-06): mọi ràng buộc mà <c>decision-request.schema.json</c> diễn đạt
 /// được (múi giờ, items, giá, currency, khách, lịch sử, nhu cầu, metadata) bị chặn trước khi dựng domain bằng
 /// <see cref="ContractValidationException"/> (wire <c>VALIDATION_ERROR</c>, <c>ErrorCode</c> chi tiết, <c>FieldName</c> là
 /// đường dẫn JSON); quy tắc ngoài schema (<c>endTime &gt; startTime</c>, định danh <see cref="Guid.Empty"/>) và các bất biến
@@ -17,9 +17,9 @@ public static class DecisionRequestMapping
     // Cùng mẫu với schema (^[A-Z]{3}$) nhưng dùng \z để không nhận chuỗi có xuống dòng ở cuối.
     private static readonly Regex CurrencyPattern = new(@"^[A-Z]{3}\z", RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
-    /// <summary>Dựng <see cref="Reservation"/> từ request v2.</summary>
+    /// <summary>Dựng <see cref="Reservation"/> từ request v3.</summary>
     /// <param name="request">Request đã deserialize.</param>
-    /// <exception cref="ContractValidationException">Khi request vi phạm ràng buộc hình thức của schema: múi giờ không phải mã IANA, items null/rỗng/quá 20/có phần tử null, giá hoặc tổng tiền âm, currency sai mẫu, thiếu hoặc mâu thuẫn thông tin khách, số đếm lịch sử âm, nhu cầu ngoài miền, metadata có giá trị null.</exception>
+    /// <exception cref="ContractValidationException">Khi request vi phạm ràng buộc hình thức của schema: múi giờ không phải mã IANA, items null/rỗng/quá 20/có phần tử null, giá hoặc tổng tiền âm, currency sai mẫu, thiếu hoặc mâu thuẫn thông tin khách, số đếm lịch sử âm, sự kiện lịch sử sai (quá 20, null, không mới nhất trước, không trước <c>requestedAt</c>, nhiều hơn bộ đếm cùng loại), nhu cầu ngoài miền, metadata có giá trị null.</exception>
     public static Reservation ToDomain(this DecisionRequestDto request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -28,6 +28,7 @@ public static class DecisionRequestMapping
         ValidateItems(request.Items);
         ValidateAmounts(request);
         ValidateCustomer(request.Customer);
+        ValidateHistoryEvents(request.Customer.History, request.RequestedAt);
         ValidateDemand(request.Demand);
 
         if (request.Metadata is not null && request.Metadata.Any(entry => entry.Value is null))
@@ -40,7 +41,14 @@ public static class DecisionRequestMapping
             .ToArray();
 
         var history = request.Customer.History is { } h
-            ? new CustomerHistory(h.CompletedCount, h.NoShowCount, h.CancelledCount, h.LateCancelledCount, h.PaymentExpiredCount, h.LastCompletedAt)
+            ? new CustomerHistory(
+                h.CompletedCount,
+                h.NoShowCount,
+                h.CancelledCount,
+                h.LateCancelledCount,
+                h.PaymentExpiredCount,
+                h.LastCompletedAt,
+                h.Events?.Select(item => new CustomerHistoryEvent(item.Type, item.OccurredAt)).ToArray() ?? [])
             : null;
 
         var customer = new CustomerProfile(
@@ -143,6 +151,56 @@ public static class DecisionRequestMapping
         if (value < 0)
         {
             throw new ContractValidationException("INVALID_HISTORY", $"{property} must be greater than or equal to 0.", $"customer.history.{property}");
+        }
+    }
+
+    // Sự kiện có ngày: tối đa 20, không null, loại hợp lệ, trước requestedAt, mới nhất trước (cùng instant được phép),
+    // số sự kiện mỗi loại không vượt bộ đếm cùng loại.
+    private static void ValidateHistoryEvents(CustomerHistoryDto? history, DateTimeOffset requestedAt)
+    {
+        const string Code = "INVALID_HISTORY_EVENTS";
+        const string Field = "customer.history.events";
+        if (history?.Events is not { } events)
+        {
+            return;
+        }
+
+        if (events.Count > CustomerHistory.MaxEvents)
+        {
+            throw new ContractValidationException(Code, $"events must contain at most {CustomerHistory.MaxEvents} elements.", Field);
+        }
+
+        for (var i = 0; i < events.Count; i++)
+        {
+            var item = events[i] ?? throw new ContractValidationException(Code, "events must not contain null elements.", $"{Field}[{i}]");
+            if (!Enum.IsDefined(item.Type))
+            {
+                throw new ContractValidationException(Code, $"type '{item.Type}' is not a defined event type.", $"{Field}[{i}].type");
+            }
+
+            if (item.OccurredAt >= requestedAt)
+            {
+                throw new ContractValidationException(Code, "occurredAt must be earlier than requestedAt.", $"{Field}[{i}].occurredAt");
+            }
+
+            if (i > 0 && events[i - 1] is { } previous && item.OccurredAt > previous.OccurredAt)
+            {
+                throw new ContractValidationException(Code, "events must be ordered newest first by occurredAt.", $"{Field}[{i}].occurredAt");
+            }
+        }
+
+        foreach (var group in events.GroupBy(item => item.Type))
+        {
+            var limit = CustomerHistory.CountFor(
+                group.Key, history.CompletedCount, history.NoShowCount, history.CancelledCount, history.LateCancelledCount, history.PaymentExpiredCount);
+            var count = group.Count();
+            if (count > limit)
+            {
+                throw new ContractValidationException(
+                    Code,
+                    $"number of {group.Key} events ({count}) exceeds the matching history count ({limit}).",
+                    Field);
+            }
         }
     }
 

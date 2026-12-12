@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Xuất booking SmashCourt để replay qua TADSS (RP-01, gói 5.6). CHỈ ĐỌC.
 --
--- Mục đích: mỗi dòng CSV là một booking với đủ dữ liệu để evaluator dựng request v2
+-- Mục đích: mỗi dòng CSV là một booking với đủ dữ liệu để evaluator dựng request v3
 -- (INTEGRATION_SPEC §4.2): sân đang hoạt động, tổng sau giảm giá, hạng khách, ngày tạo tài khoản và lịch sử
 -- của khách TẠI THỜI ĐIỂM đặt. Evaluator ẩn danh các định danh (HMAC khóa ngẫu nhiên của lượt chạy) trước khi
 -- ghi bất kỳ file nào vào Evidence Pack; file CSV thô chỉ nằm ở data/private/ (gitignore), không vào repo.
@@ -28,6 +28,11 @@
 --   tier_rank                                                thứ hạng của hạng HIỆN TẠI theo loyalty_tiers.min_points tăng dần (1…n); rỗng nếu chưa có hạng
 --   member_since                                             users.created_at, ISO 8601 UTC (rỗng nếu vãng lai)
 --   history_*                                                số booking ĐÃ KẾT THÚC trước created_at của booking này (xem quy tắc dưới)
+--   history_events                                           JSON một dòng (customer.history.events của contract v3): tối đa 20 sự kiện của CHÍNH
+--                                                            các booking được đếm ở history_*, mỗi phần tử {type, occurredAt}; type là loại lịch sử viết hoa
+--                                                            (COMPLETED, NO_SHOW, CANCELLED, LATE_CANCELLED, PAYMENT_EXPIRED), occurredAt là mốc kết thúc
+--                                                            (ISO 8601 UTC, micro giây). Mới nhất trước; cùng mốc thì theo type (so từng byte) rồi booking_id,
+--                                                            giống CustomerHistoryCalculator của BE nên cùng lịch sử ra cùng 20 sự kiện. Không có thì '[]'
 --
 -- Quy tắc lịch sử (INTEGRATION_SPEC §3.3: "hủy do nhân viên không tính"):
 --   Khách có tài khoản ghép theo customer_id; khách vãng lai (customer_id rỗng) ghép theo số điện thoại đã chuẩn hóa
@@ -36,15 +41,20 @@
 --   Mốc kết thúc: COMPLETED/NO_SHOW là giờ kết thúc muộn nhất của các sân (giờ Asia/Ho_Chi_Minh); các trạng thái hủy là cancelled_at.
 --   Chỉ tính booking có mốc kết thúc < created_at của booking đang xét (và khác chính nó).
 --
---   status                                        cancel_source        loại lịch sử
+--   status                                        cancel_reason        loại lịch sử
 --   COMPLETED                                     -                    completed
 --   NO_SHOW                                       -                    no_show
 --   CANCELLED | CANCELLED_PENDING_REFUND |
---   CANCELLED_REFUNDED                            SYSTEM               payment_expired (BE hủy do hết hạn hoặc thanh toán thất bại; hóa đơn EXPIRED)
---                                                 CUSTOMER | LINK      khách tự hủy (app hoặc link hủy): late_cancelled nếu ĐÃ THANH TOÁN
+--   CANCELLED_REFUNDED                            PAYMENT_EXPIRED      payment_expired (BE hủy do hết hạn hoặc thanh toán thất bại; hóa đơn EXPIRED)
+--                                                 CUSTOMER_CANCELLED   khách tự hủy (app hoặc link hủy): late_cancelled nếu ĐÃ THANH TOÁN
 --                                                                      (có payment SUCCESS/REFUNDED) mà tỷ lệ hoàn lớn nhất trong refunds < 100
 --                                                                      (kể cả không có bản ghi hoàn = 0 %), ngược lại cancelled
---                                                 STAFF | rỗng         không tính
+--                                                 lý do khác | rỗng    không tính (STAFF_CANCELLED, APPROVAL_EXPIRED, APPROVAL_REJECTED,
+--                                                                      POLICY_REJECTED, SYSTEM_CLEANUP)
+--   Phân loại theo cancel_reason, KHÔNG theo cancel_source, giống CustomerHistoryCalculator của BE: BE ghi cancel_source = SYSTEM cho cả
+--   hết hạn thanh toán, hết hạn duyệt cọc, TADSS từ chối và dọn đơn, nên cancel_source không phân biệt được. Dữ liệu trước Phase 6
+--   đã được backfill cancel_reason từ cancel_source (SmashCourt-BE/docs/database/phase6_deposit.sql: SYSTEM -> PAYMENT_EXPIRED,
+--   STAFF -> STAFF_CANCELLED, CUSTOMER | LINK -> CUSTOMER_CANCELLED; cancel_source rỗng giữ rỗng) nên phân loại dữ liệu cũ không đổi.
 --   Các trạng thái khác (PENDING, CONFIRMED, PAID_ONLINE, IN_PROGRESS, PENDING_PAYMENT) không tính.
 --   Phân loại dựa vào tỷ lệ hoàn thực (refunds.refund_percent), KHÔNG dựa vào tên trạng thái, vì BE giữ CANCELLED khi chính sách hủy cho hoàn 0 %
 --   và chỉ chuyển CANCELLED_PENDING_REFUND -> CANCELLED_REFUNDED khi có tiền hoàn. Khách tự hủy khi chưa trả tiền không mất gì nên tính là cancelled.
@@ -58,7 +68,7 @@ WITH booking_party AS (
     -- Khóa ghép lịch sử: tài khoản theo customer_id, vãng lai theo số điện thoại chuẩn hóa. Số điện thoại KHÔNG ra khỏi CTE này.
     SELECT b.id,
            b.status,
-           b.cancel_source,
+           b.cancel_reason,
            b.cancelled_at,
            b.created_at,
            CASE
@@ -83,8 +93,8 @@ history_event AS MATERIALIZED (
                WHEN bp.status = 'NO_SHOW' THEN 'no_show'
                WHEN bp.status IN ('CANCELLED', 'CANCELLED_PENDING_REFUND', 'CANCELLED_REFUNDED') THEN
                    CASE
-                       WHEN bp.cancel_source = 'SYSTEM' THEN 'payment_expired'
-                       WHEN bp.cancel_source IN ('CUSTOMER', 'LINK') THEN
+                       WHEN bp.cancel_reason = 'PAYMENT_EXPIRED' THEN 'payment_expired'
+                       WHEN bp.cancel_reason = 'CUSTOMER_CANCELLED' THEN
                            CASE
                                WHEN EXISTS (
                                         SELECT 1
@@ -143,7 +153,8 @@ SELECT b.id AS booking_id,
        hist.no_show AS history_no_show,
        hist.cancelled AS history_cancelled,
        hist.late_cancelled AS history_late_cancelled,
-       hist.payment_expired AS history_payment_expired
+       hist.payment_expired AS history_payment_expired,
+       hist.events AS history_events
 FROM bookings b
 JOIN booking_party bp ON bp.id = b.id
 LEFT JOIN invoices inv ON inv.booking_id = b.id
@@ -151,17 +162,32 @@ LEFT JOIN users u ON u.id = b.customer_id
 LEFT JOIN customer_loyalty cl ON cl.user_id = b.customer_id
 LEFT JOIN loyalty_tiers lt ON lt.id = cl.tier_id
 CROSS JOIN LATERAL (
+    -- Bộ đếm và sự kiện lấy từ cùng một tập dòng (một điều kiện lọc) nên số sự kiện mỗi loại không bao giờ vượt bộ đếm cùng loại
     SELECT count(*) FILTER (WHERE h.category = 'completed') AS completed,
            count(*) FILTER (WHERE h.category = 'no_show') AS no_show,
            count(*) FILTER (WHERE h.category = 'cancelled') AS cancelled,
            count(*) FILTER (WHERE h.category = 'late_cancelled') AS late_cancelled,
-           count(*) FILTER (WHERE h.category = 'payment_expired') AS payment_expired
-    FROM history_event h
-    WHERE bp.party_key IS NOT NULL
-      AND h.party_key = bp.party_key
-      AND h.id <> b.id
-      AND h.category IS NOT NULL
-      AND h.ended_at < b.created_at
+           count(*) FILTER (WHERE h.category = 'payment_expired') AS payment_expired,
+           coalesce(
+               jsonb_agg(
+                   jsonb_build_object(
+                       'type', h.event_type,
+                       'occurredAt', to_char(h.ended_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'))
+                   ORDER BY h.newest_rank) FILTER (WHERE h.newest_rank <= 20),
+               '[]'::jsonb)::text AS events
+    FROM (
+        SELECT counted.*,
+               row_number() OVER (ORDER BY counted.ended_at DESC, counted.event_type COLLATE "C", counted.id) AS newest_rank
+        FROM (
+            SELECT h.id, h.category, h.ended_at, upper(h.category) AS event_type
+            FROM history_event h
+            WHERE bp.party_key IS NOT NULL
+              AND h.party_key = bp.party_key
+              AND h.id <> b.id
+              AND h.category IS NOT NULL
+              AND h.ended_at < b.created_at
+        ) AS counted
+    ) AS h
 ) AS hist
 ORDER BY b.created_at, b.id;
 
