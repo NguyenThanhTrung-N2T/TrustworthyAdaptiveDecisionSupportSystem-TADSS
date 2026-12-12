@@ -29,7 +29,7 @@ WHERE role = 'PRIMARY' AND strategy_name = 'DefaultDecisionStrategy' AND strateg
 ORDER BY created_at
 """
 POST = r'''cat > /tmp/6d-replay.json && wget -q -O - --header="X-Api-Key: $TadssConfig__ApiKey" --header="Content-Type: application/json" \
-  --header="X-Idempotency-Key: $1" --header="X-Correlation-ID: $2" --post-file=/tmp/6d-replay.json "${TadssConfig__BaseUrl%/}/api/v2/decisions"'''
+  --header="X-Idempotency-Key: $1" --header="X-Correlation-ID: $2" --post-file=/tmp/6d-replay.json "${TadssConfig__BaseUrl%/}/api/v3/decisions"'''
 
 
 def rows():

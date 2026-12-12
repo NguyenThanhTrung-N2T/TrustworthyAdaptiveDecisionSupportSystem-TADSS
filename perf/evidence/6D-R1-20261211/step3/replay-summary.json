@@ -1,0 +1,31 @@
+{
+ "total": 255,
+ "match": 255,
+ "errors": 0,
+ "byExpected": {
+  "APPROVED/OFF_PEAK_DEPOSIT": {
+   "total": 6,
+   "match": 6
+  },
+  "REJECTED/REPEATED_PAYMENT_EXPIRY": {
+   "total": 19,
+   "match": 19
+  },
+  "NEED_APPROVAL/HIGH_VALUE_REVIEW": {
+   "total": 18,
+   "match": 18
+  },
+  "APPROVED/TIER_DEPOSIT": {
+   "total": 114,
+   "match": 114
+  },
+  "NEED_APPROVAL/NO_SHOW_HISTORY_REVIEW": {
+   "total": 94,
+   "match": 94
+  },
+  "NEED_APPROVAL/None": {
+   "total": 4,
+   "match": 4
+  }
+ }
+}
