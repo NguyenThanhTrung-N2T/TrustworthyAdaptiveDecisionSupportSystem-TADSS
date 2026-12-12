@@ -41,17 +41,17 @@
 
 | Trong phạm vi | Ngoài phạm vi (Khóa luận / future work) |
 | :--- | :--- |
-| Contract SDK v2, runtime, strategies quy tắc (Default theo hạng, MockAlternative theo khung giờ), định tuyến theo request, shadow mode | Thuật toán Adaptive Trust Score, mô hình học máy dự báo no-show |
+| Contract SDK v3, runtime, strategies quy tắc (Default theo hạng, MockAlternative theo khung giờ), định tuyến theo request, shadow mode | Thuật toán Adaptive Trust Score, mô hình học máy dự báo no-show |
 | Audit bất biến (execution, override, outcome) — nguồn dữ liệu cho Khóa luận | Decision Trace API giải thích quyết định |
 | Tích hợp SmashCourt: cọc, chờ duyệt, dashboard Manager, feature flag, job hết hạn/outcome | Mô phỏng đa tác tử, ablation study, ràng buộc công bằng |
 | Hạ tầng kiểm thử & minh chứng: Testcontainers, Toxiproxy, k6, Playwright, Schemathesis, Stryker.NET, OpenTelemetry + Grafana, bộ sinh báo cáo `report.html` — gộp trong chế độ đánh giá một lệnh (chạy cùng `docker compose up -d --build`, D-14) | Event sourcing / outbox phân tán |
-| Replay 215 booking SmashCourt, adapter Hotel Booking Demand (dữ liệu import, không pilot người dùng thật) | |
+| Replay booking SmashCourt (xuất từ DB deploy), adapter Hotel Booking Demand (dữ liệu import, không pilot người dùng thật) | |
 
 ### Ranh giới kiến trúc
 
 1. **Database:** TADSS có database riêng, mọi bảng nằm ở schema `tadss`; tùy môi trường database này nằm cùng máy chủ PostgreSQL với SmashCourt (bản deploy: hai database `smashcourt` và `tadss` trong một container PostgreSQL) hoặc ở máy chủ riêng (dev: project Neon riêng). SmashCourt không đọc/ghi trực tiếp bảng của TADSS và ngược lại; hai bên chỉ trao đổi qua API.
 2. **Thanh toán:** TADSS không biết VNPay; TADSS chỉ trả quyết định và số tiền cọc. SmashCourt sở hữu giao dịch đặt sân và thanh toán.
-3. **Domain portability:** domain khác (khách sạn, phòng họp) chỉ cần adapter phía client ánh xạ về contract v2; không sửa mã runtime.
+3. **Domain portability:** domain khác (khách sạn, phòng họp) chỉ cần adapter phía client ánh xạ về contract v3; không sửa mã runtime.
 4. **Dữ liệu cho Khóa luận:** snapshot input, quyết định, override và outcome do Đồ án 2 lưu là đầu vào cho Khóa luận.
 
 ---
@@ -60,7 +60,7 @@
 
 - **RQ1 — Resilience & tính toàn vẹn giao dịch:** Khi strategy, Redis, PostgreSQL hoặc kết nối SmashCourt ↔ TADSS gặp sự cố (tiêm lỗi ở tầng mạng trên hạ tầng thật), hệ thống có luôn trả về quyết định an toàn trong ngân sách thời gian và giữ cho booking của SmashCourt không rơi vào trạng thái mâu thuẫn không?
 - **RQ2 — Governance & khả năng kiểm toán:** Mô hình audit bất biến (execution + override + outcome, được DB bảo vệ) có đảm bảo mọi quyết định truy vết được, không bị sửa sau khi ghi, và chống ghi đè đồng thời của nhiều Manager không?
-- **RQ3 — Chất lượng tích hợp & sử dụng:** Khi tích hợp vào luồng đặt sân thật, TADSS ảnh hưởng thế nào đến độ trễ đặt sân, và trên 215 đơn đặt sân SmashCourt đã ẩn danh (phát sinh khi phát triển và demo Đồ án 1) thì tỷ lệ đơn cần duyệt và mức cọc thay đổi ra sao so với chính sách cọc 100%?
+- **RQ3 — Chất lượng tích hợp & sử dụng:** Khi tích hợp vào luồng đặt sân thật, TADSS ảnh hưởng thế nào đến độ trễ đặt sân, và trên các đơn đặt sân SmashCourt đã ẩn danh (xuất từ DB deploy, dữ liệu thử của E2E và perf) thì tỷ lệ đơn cần duyệt và mức cọc thay đổi ra sao so với chính sách cọc 100%?
 
 Câu hỏi nghiên cứu của Khóa luận (RQ1–RQ6): xem [`PROPOSAL_KHOA_LUAN.md`](PROPOSAL_KHOA_LUAN.md).
 
@@ -81,7 +81,7 @@ Câu hỏi nghiên cứu của Khóa luận (RQ1–RQ6): xem [`PROPOSAL_KHOA_LUA
 | Bất biến lưu trữ & schema `tadss` | [`DECISION_PERSISTENCE_INVARIANTS.md`](../architecture/DECISION_PERSISTENCE_INVARIANTS.md) | |
 | Phân loại lỗi & pipeline chịu lỗi | [`RESILIENCE_AND_FAULT_TAXONOMY.md`](../architecture/RESILIENCE_AND_FAULT_TAXONOMY.md) | |
 | Quyết định kiến trúc | [`ARCHITECTURE_DECISION_RECORDS.md`](../architecture/ARCHITECTURE_DECISION_RECORDS.md) + [`adr/`](../architecture/adr/) | |
-| Tích hợp SmashCourt ↔ TADSS + **contract v2** | [`INTEGRATION_SPEC.md`](../contracts/INTEGRATION_SPEC.md), `openapi-v2.yaml`, `schemas/v2/` | Nguồn cho Phase 5–6; contract v1 (Phase 1–4) đã gỡ, tra lại qua tag `phase4-baseline` |
+| Tích hợp SmashCourt ↔ TADSS + **contract v3** | [`INTEGRATION_SPEC.md`](../contracts/INTEGRATION_SPEC.md), `openapi-v3.yaml`, `schemas/v3/` | Nguồn cho Phase 5–6; contract v1 (Phase 1–4) đã gỡ, tra lại qua tag `phase4-baseline` |
 | Danh mục kiểm thử, KPI, giao thức thực nghiệm | [`EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md`](../research/EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md) | **Nguồn duy nhất về test case & KPI** |
 | Dữ liệu minh chứng & Evidence Pack | [`DATASET_SCHEMA_SPECIFICATION.md`](../research/DATASET_SCHEMA_SPECIFICATION.md) | |
 | Đề cương Khóa luận | [`PROPOSAL_KHOA_LUAN.md`](PROPOSAL_KHOA_LUAN.md) | Bản thảo; định hướng ban đầu ở `RESEARCH_THESIS_DEFENSE.md` là tài liệu lịch sử |

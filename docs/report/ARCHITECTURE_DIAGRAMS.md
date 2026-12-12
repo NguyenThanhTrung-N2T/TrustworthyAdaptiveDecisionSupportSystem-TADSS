@@ -97,7 +97,7 @@ flowchart LR
     be --- hangfire
     be -- "EF Core" --> scdb
     be -- "HTTP snake_case" --> ai
-    be -- "HTTP JSON + X-Api-Key<br/>POST /api/v2/decisions<br/>/override, /outcome" --> rt
+    be -- "HTTP JSON + X-Api-Key<br/>POST /api/v3/decisions<br/>/override, /outcome" --> rt
     hangfire -- "POST /outcome" --> rt
     be -- "URL thanh toán, IPN" --> vnpay
     rt -- "đọc / ghi" --> redis
@@ -196,7 +196,7 @@ Strategy mặc định (từ 2.1.0) trả `REJECTED` khi khách lặp lại vi�
 flowchart TB
     subgraph API["TADSS.Runtime.Api (composition root + trình bày)"]
         mw["Middleware: correlation id, API key,<br/>giới hạn kích thước, rate limit, security headers"]
-        ctrl["DecisionsController<br/>5 endpoint /api/v2/decisions"]
+        ctrl["DecisionsController<br/>5 endpoint /api/v3/decisions"]
         err["GlobalExceptionHandler<br/>→ RFC 7807 ProblemDetails"]
     end
 
@@ -217,7 +217,7 @@ flowchart TB
     end
 
     subgraph SDK["Shared.DecisionContractSDK (chỉ BCL)"]
-        dom["Domain Reservation, DTO v2,<br/>IReservationDecisionStrategy"]
+        dom["Domain Reservation, DTO v3,<br/>IReservationDecisionStrategy"]
     end
 
     subgraph STR["Strategy (mỗi strategy một project, chỉ phụ thuộc SDK)"]

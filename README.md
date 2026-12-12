@@ -127,7 +127,7 @@ Bảng khóa đầy đủ, giá trị mặc định và ràng buộc: [CONFIGURA
 | Contract, fuzz API | JSON Schema, Schemathesis | Chế độ đánh giá |
 | Mutation | Stryker.NET | Chế độ đánh giá |
 | Tải, sự cố dưới tải | k6, Toxiproxy | Chế độ đánh giá, môi trường `perf` |
-| Đánh giá trên dữ liệu thật | Replay 215 đơn SmashCourt, Hotel Booking Demand | Chế độ đánh giá |
+| Đánh giá trên dữ liệu thật | Replay đơn SmashCourt (xuất từ DB deploy), Hotel Booking Demand | Chế độ đánh giá |
 
 - **Danh mục test** (mã, tiêu chí, KPI SC1–SC8): [phương pháp đánh giá](docs/research/EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md), bản máy đọc ở `tests/catalog.yaml`.
 - **Báo cáo tổng kết chất lượng** cho người đọc không chuyên: `python perf/board.py update` ⇒ `perf/results/BAO_CAO_MOI_NHAT.html`.

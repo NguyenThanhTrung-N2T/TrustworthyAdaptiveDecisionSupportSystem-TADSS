@@ -15,10 +15,10 @@
                                 ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
 │ LỚP 2 — TADSS DECISION RUNTIME (Đồ án 2)                                 │
-│   Contract SDK v2 · định tuyến strategy · Polly v8 · audit bất biến      │
+│   Contract SDK v3 · định tuyến strategy · Polly v8 · audit bất biến      │
 │   override/outcome · cache · shadow mode · OpenTelemetry                 │
 └───────────────────────────────┬──────────────────────────────────────────┘
-                                │ HTTP REST contract v2 (API key)
+                                │ HTTP REST contract v3 (API key)
                                 ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
 │ LỚP 1 — SMASHCOURT (Đồ án 1, được mở rộng ở Đồ án 2)                     │
@@ -112,7 +112,7 @@ Tiêu chí chi tiết của từng milestone: Mục IV và V trong [`MASTER_EXEC
 | **R3** | Thay đổi DB SmashCourt (enum `booking_status`, trường cọc) làm vỡ luồng cũ | Trung bình / Cao | Toàn bộ thay đổi qua script SQL có review; test hồi quy BE trước khi merge | Feature flag tắt → luồng 100% như Đồ án 1 |
 | **R4** | Manager không duyệt kịp, đơn chờ quá lâu | Trung bình / Trung bình | Hạn duyệt cấu hình; ngưỡng thời gian bắt đầu gần → SmashCourt áp 100% thay vì chờ | Job hết hạn hủy đơn, không tự duyệt |
 | **R6** | Môi trường tích hợp (Docker Compose)/VNPay sandbox trục trặc | Thấp / Cao | Chốt môi trường tích hợp ở W08, chạy thử ở W13 | Chạy từng repo bằng `dotnet run`/`npm run dev` trên máy local, nối nhau qua localhost |
-| **R7** | Dữ liệu SmashCourt hiện có là dữ liệu môi trường phát triển (nhãn NO_SHOW/CANCELLED do job tự sinh) | Đã xảy ra / Trung bình | Chỉ dùng 215 booking làm input có hình dạng thực tế cho replay; không dùng làm nhãn hành vi | Dùng dataset công khai (Hotel Booking Demand) cho phân tích có nhãn |
+| **R7** | Dữ liệu SmashCourt hiện có là dữ liệu môi trường phát triển (nhãn NO_SHOW/CANCELLED do job tự sinh) | Đã xảy ra / Trung bình | Chỉ dùng booking đã xuất làm input có hình dạng thực tế cho replay; không dùng làm nhãn hành vi | Dùng dataset công khai (Hotel Booking Demand) cho phân tích có nhãn |
 | **R8** | Lộ bí mật cấu hình (connection string, khóa VNPay/JWT) | Đã xảy ra / Cao | Không đọc/in file `appsettings.Development.json`, `.env`; secret chỉ ở các file đó hoặc user-secrets (gitignore, không commit); image Docker chứa `appsettings.Development.json` chỉ dùng local, không push registry | Đổi mật khẩu/khóa đã lộ ngay khi phát hiện |
 | **R9** | Mutation score thấp hơn ngưỡng G5 | Trung bình / Trung bình | Chạy Stryker từ W07 để có thời gian bổ sung test | Bổ sung test cho mutant sống sót trước M5 |
 

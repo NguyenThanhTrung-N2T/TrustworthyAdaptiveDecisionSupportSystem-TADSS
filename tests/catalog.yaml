@@ -7,7 +7,7 @@ codes:
     group: "UT"
     group_label: "Unit TADSS"
     systems: ["TADSS"]
-    title: "Bất biến domain v2 (items, khách vãng lai, thời lượng, giá, lịch sử)"
+    title: "Bất biến domain v3 (items, khách vãng lai, thời lượng, giá, lịch sử)"
     criteria: "Mọi bất biến có test biên đúng/sai"
     runner: ""
     tool: "xUnit"
@@ -17,7 +17,7 @@ codes:
     group: "UT"
     group_label: "Unit TADSS"
     systems: ["TADSS"]
-    title: "Serialization contract v2 (round-trip, enum strict, additionalProperties)"
+    title: "Serialization contract v3 (round-trip, enum strict, additionalProperties)"
     criteria: "Round-trip không mất dữ liệu; giá trị lạ bị từ chối"
     runner: ""
     tool: "xUnit"
@@ -27,7 +27,7 @@ codes:
     group: "UT"
     group_label: "Unit TADSS"
     systems: ["TADSS"]
-    title: "Strategies v2: bảng quyết định theo hạng, khung giờ, ngưỡng giá trị lớn; giảm cọc giờ thấp điểm của Default 2.2.0"
+    title: "Strategies: bảng quyết định theo hạng, khung giờ, ngưỡng giá trị lớn; giảm cọc giờ thấp điểm của Default 2.2.0"
     criteria: "Mọi ô trong bảng quyết định có test, gồm biên; tính chất của chính sách cọc đúng trên mọi tổ hợp đại diện (trạng thái không đổi so với khi tắt giảm cọc, chỉ nhóm đủ điều kiện được…"
     runner: ""
     tool: "xUnit"
@@ -637,7 +637,7 @@ codes:
     group: "BE-UT"
     group_label: "Unit BE"
     systems: ["BE"]
-    title: "Ánh xạ booking → request v2 (nhiều sân, hạng, lịch sử)"
+    title: "Ánh xạ booking → request v3 (nhiều sân, hạng, lịch sử)"
     criteria: "Mỗi booking_court một item (resourceId = courtId, resourceTypeId = courtTypeId, giá trước giảm); totalPrice = finalTotal; branchTimeZone = Asia/Ho_Chi_Minh; thời gian ISO 8601 có…"
     runner: ""
     tool: "xUnit"
@@ -1477,7 +1477,7 @@ codes:
     group: "RP"
     group_label: "Replay dữ liệu thật"
     systems: ["TADSS"]
-    title: "Xuất 215 booking bằng truy vấn chỉ đọc, ẩn danh hóa, dựng request v2, chạy qua TADSS với cấu hình định tuyến chuẩn"
+    title: "Xuất booking từ DB SmashCourt của bản deploy bằng truy vấn chỉ đọc, ẩn danh hóa, dựng request v3, chạy qua TADSS với cấu hình định tuyến chuẩn"
     criteria: ""
     runner: ""
     tool: "Python (evaluator)"
@@ -1487,7 +1487,7 @@ codes:
     group: "RP"
     group_label: "Replay dữ liệu thật"
     systems: ["TADSS"]
-    title: "So sánh chính sách cọc 100% tĩnh với chính sách v2 trên cùng tập booking"
+    title: "So sánh chính sách cọc 100% tĩnh với chính sách của TADSS trên cùng tập booking"
     criteria: ""
     runner: ""
     tool: "Python (evaluator)"
@@ -1497,7 +1497,7 @@ codes:
     group: "PT"
     group_label: "Độc lập domain"
     systems: ["TADSS"]
-    title: "Adapter ánh xạ ≥ 10.000 đơn đặt phòng khách sạn (múi giờ Europe/Lisbon) → request v2 → TADSS"
+    title: "Adapter ánh xạ ≥ 10.000 đơn đặt phòng khách sạn (múi giờ Europe/Lisbon) → request v3 → TADSS"
     criteria: "0 lỗi contract; git diff của src/TADSS.Runtime.Api và src/Shared.DecisionContractSDK trước/sau khi thêm adapter là rỗng"
     runner: ""
     tool: "Python (evaluator)"
@@ -1617,7 +1617,7 @@ codes:
     group: "NG"
     group_label: "Expose ngrok"
     systems: ["TADSS"]
-    title: "Container thăm dò trong cùng network gọi http://tadss-runtime:8080: /health/ready 200; POST /api/v2/decisions không có key → 401, có key → 200; app không khởi động khi thiếu API k…"
+    title: "Container thăm dò trong cùng network gọi http://tadss-runtime:8080: /health/ready 200; POST /api/v3/decisions không có key → 401, có key → 200; app không khởi động khi thiếu API k…"
     criteria: ""
     runner: "tự động"
     tool: "verify-expose.sh"
@@ -1627,7 +1627,7 @@ codes:
     group: "NG"
     group_label: "Expose ngrok"
     systems: ["TADSS"]
-    title: "Truy cập database: sau POST, GET /api/v2/decisions/{id} trả đúng quyết định vừa ghi (chứng minh đường ghi và đọc DB), và đếm bản ghi bằng psql trong container PostgreSQL tạm của v…"
+    title: "Truy cập database: sau POST, GET /api/v3/decisions/{id} trả đúng quyết định vừa ghi (chứng minh đường ghi và đọc DB), và đếm bản ghi bằng psql trong container PostgreSQL tạm của v…"
     criteria: ""
     runner: "tự động (PostgreSQL tạm); với Neon thật do người dùng chạy ở NG-4"
     tool: "verify-expose.sh"
