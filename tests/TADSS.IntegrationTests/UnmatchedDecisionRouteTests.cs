@@ -20,10 +20,10 @@ public class UnmatchedDecisionRouteTests : DecisionApiTestBase
 
     /// <summary>GET/override/outcome với định danh không phải GUID (kể cả dạng Schemathesis sinh ra) → 404 problem+json <c>DECISION_NOT_FOUND</c>.</summary>
     [Theory]
-    [InlineData("GET", "/api/v2/decisions/not-a-guid")]
-    [InlineData("GET", "/api/v2/decisions/null%2Cnull")]
-    [InlineData("POST", "/api/v2/decisions/not-a-guid/override")]
-    [InlineData("POST", "/api/v2/decisions/null%2Cnull/outcome")]
+    [InlineData("GET", "/api/v3/decisions/not-a-guid")]
+    [InlineData("GET", "/api/v3/decisions/null%2Cnull")]
+    [InlineData("POST", "/api/v3/decisions/not-a-guid/override")]
+    [InlineData("POST", "/api/v3/decisions/null%2Cnull/outcome")]
     [Trait("CatalogId", "CT-03")]
     public async Task NonGuidDecisionId_Returns404ProblemDetails(string method, string path)
     {
@@ -43,12 +43,12 @@ public class UnmatchedDecisionRouteTests : DecisionApiTestBase
         problem.RootElement.GetProperty("status").GetInt32().Should().Be(404);
     }
 
-    /// <summary>Sai phương thức trên <c>/api/v2/decisions</c> (không có đoạn sau) không bị route catch-all che: vẫn là 405 của routing.</summary>
+    /// <summary>Sai phương thức trên <c>/api/v3/decisions</c> (không có đoạn sau) không bị route catch-all che: vẫn là 405 của routing.</summary>
     [Fact]
     [Trait("CatalogId", "CT-03")]
     public async Task CollectionRouteWithWrongMethod_StillReturns405()
     {
-        using var response = await Api.DeleteAsync("/api/v2/decisions");
+        using var response = await Api.DeleteAsync("/api/v3/decisions");
 
         response.StatusCode.Should().Be(HttpStatusCode.MethodNotAllowed);
     }
@@ -60,7 +60,7 @@ public class UnmatchedDecisionRouteTests : DecisionApiTestBase
     {
         var longId = new string('x', 200);
 
-        using var response = await Api.GetAsync($"/api/v2/decisions/{longId}");
+        using var response = await Api.GetAsync($"/api/v3/decisions/{longId}");
 
         using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         problem.RootElement.GetProperty("detail").GetString().Should().NotContain(longId).And.Contain(new string('x', 64));

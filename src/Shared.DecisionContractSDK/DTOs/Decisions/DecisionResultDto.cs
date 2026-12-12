@@ -5,7 +5,7 @@ using Shared.DecisionContractSDK.Enums;
 namespace Shared.DecisionContractSDK.DTOs.Decisions;
 
 /// <summary>
-/// Response 200 của <c>POST /api/v2/decisions</c> (INTEGRATION_SPEC §3.3).
+/// Response 200 của <c>POST /api/v3/decisions</c> (INTEGRATION_SPEC §3.3).
 /// <see cref="Deposit"/> có ⇔ <see cref="DecisionStatus.APPROVED"/>; <see cref="ApprovalExpiresAt"/> có ⇔
 /// <see cref="DecisionStatus.NEED_APPROVAL"/> (INV-7). Hai trường này luôn xuất hiện trên wire, có thể là <c>null</c>.
 /// </summary>
@@ -52,4 +52,7 @@ public sealed class DecisionResultDto
     /// <summary>Thời điểm đánh giá.</summary>
     [JsonConverter(typeof(OffsetDateTimeConverter))]
     public required DateTimeOffset EvaluatedAt { get; init; }
+
+    /// <summary>Giải thích mức cọc theo rủi ro; chỉ có thể khác <c>null</c> khi <see cref="DecisionStatus.APPROVED"/>.</summary>
+    public required RiskAssessmentDto? RiskAssessment { get; init; }
 }

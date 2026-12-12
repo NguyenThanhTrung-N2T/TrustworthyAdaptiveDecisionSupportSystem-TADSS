@@ -24,13 +24,13 @@ using Xunit;
 namespace TADSS.UnitTests.Api.Composition;
 
 /// <summary>
-/// UT-02 / UT-08 / UT-09 / UT-10: pipeline HTTP của host thử nghiệm (không PostgreSQL/Redis) — cấu hình JSON v2 của MVC, tập endpoint
-/// đúng năm route v2, correlation id đi xuyên success/error, hành vi với Content-Type lạ, Swagger sinh được tài liệu <c>v2</c> và
+/// UT-02 / UT-08 / UT-09 / UT-10: pipeline HTTP của host thử nghiệm (không PostgreSQL/Redis) — cấu hình JSON v3 của MVC, tập endpoint
+/// đúng năm route v3, correlation id đi xuyên success/error, hành vi với Content-Type lạ, Swagger sinh được tài liệu <c>v3</c> và
 /// đồ thị DI hợp lệ khi bật <c>ValidateOnBuild</c>/<c>ValidateScopes</c> như môi trường Development.
 /// </summary>
 public class HttpPipelineTests : IClassFixture<DecisionsApiFactory>
 {
-    private const string DecisionsPath = "/api/v2/decisions";
+    private const string DecisionsPath = "/api/v3/decisions";
 
     private readonly DecisionsApiFactory _factory;
     private readonly HttpClient _client;
@@ -113,7 +113,7 @@ public class HttpPipelineTests : IClassFixture<DecisionsApiFactory>
         _factory.DecisionService.Calls.Should().BeEmpty();
     }
 
-    /// <summary>Options JSON của MVC không có converter ngoài và <c>TadssJson.Apply</c> chạy lại không ném (idempotent), cấu hình đúng chuẩn v2.</summary>
+    /// <summary>Options JSON của MVC không có converter ngoài và <c>TadssJson.Apply</c> chạy lại không ném (idempotent), cấu hình đúng chuẩn v3.</summary>
     [Fact]
     [Trait("CatalogId", "UT-02")]
     public void JsonOptions_DoNotContainJsonStringEnumConverter()
@@ -131,12 +131,12 @@ public class HttpPipelineTests : IClassFixture<DecisionsApiFactory>
     }
 
     /// <summary>
-    /// Chỉ có đúng 5 endpoint controller v2 (đánh giá, chi tiết, hàng chờ, override, outcome), cộng một route catch-all ẩn khỏi OpenAPI trả 404 <c>DECISION_NOT_FOUND</c>
-    /// cho định danh sai hình thức (CT-03), và không có route v1 nào.
+    /// Chỉ có đúng 5 endpoint controller v3 (đánh giá, chi tiết, hàng chờ, override, outcome), cộng hai route catch-all ẩn khỏi OpenAPI trả 404 <c>DECISION_NOT_FOUND</c>
+    /// cho định danh sai hình thức (CT-03) và cho phiên bản contract đã gỡ (CT-05), và không có route v1, v2 nào.
     /// </summary>
     [Fact]
     [Trait("CatalogId", "UT-09")]
-    public void Routes_OnlyV2DecisionEndpointsExist()
+    public void Routes_OnlyV3DecisionEndpointsExist()
     {
         var allActions = _factory.Services.GetRequiredService<IActionDescriptorCollectionProvider>()
             .ActionDescriptors.Items.OfType<ControllerActionDescriptor>().ToList();
@@ -153,35 +153,40 @@ public class HttpPipelineTests : IClassFixture<DecisionsApiFactory>
 
         actions.Should().BeEquivalentTo(new[]
         {
-            (Method: (string?)"POST", Template: (string?)"api/v2/decisions"),
-            (Method: (string?)"GET", Template: (string?)"api/v2/decisions/{decisionId:guid}"),
-            (Method: (string?)"GET", Template: (string?)"api/v2/decisions/pending-approvals"),
-            (Method: (string?)"POST", Template: (string?)"api/v2/decisions/{decisionId:guid}/override"),
-            (Method: (string?)"POST", Template: (string?)"api/v2/decisions/{decisionId:guid}/outcome")
+            (Method: (string?)"POST", Template: (string?)"api/v3/decisions"),
+            (Method: (string?)"GET", Template: (string?)"api/v3/decisions/{decisionId:guid}"),
+            (Method: (string?)"GET", Template: (string?)"api/v3/decisions/pending-approvals"),
+            (Method: (string?)"POST", Template: (string?)"api/v3/decisions/{decisionId:guid}/override"),
+            (Method: (string?)"POST", Template: (string?)"api/v3/decisions/{decisionId:guid}/outcome")
         });
-        catchAll.Should().ContainSingle().Which.AttributeRouteInfo!.Template.Should().Be("api/v2/decisions/{identifier}/{**rest}");
+        catchAll.Select(action => action.AttributeRouteInfo!.Template).Should().BeEquivalentTo(
+        [
+            "api/v3/decisions/{identifier}/{**rest}",
+            "api/{version:regex(^v(?!3$)\\d+$)}/decisions/{**rest}"
+        ]);
         allRoutePatterns.Should().NotContain(pattern => pattern.Contains("v1", StringComparison.OrdinalIgnoreCase));
+        allRoutePatterns.Should().NotContain(pattern => pattern.Contains("v2", StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>Swagger sinh được tài liệu <c>v2</c> không cần DB: đúng 5 path, header idempotency bắt buộc ở mọi POST, đủ mã phản hồi.</summary>
+    /// <summary>Swagger sinh được tài liệu <c>v3</c> không cần DB: đúng 5 path, header idempotency bắt buộc ở mọi POST, đủ mã phản hồi.</summary>
     [Fact]
     [Trait("CatalogId", "UT-09")]
-    public void Swagger_GeneratesV2Document_WithHeadersAndErrorResponses()
+    public void Swagger_GeneratesV3Document_WithHeadersAndErrorResponses()
     {
-        var document = _factory.Services.GetRequiredService<ISwaggerProvider>().GetSwagger("v2");
+        var document = _factory.Services.GetRequiredService<ISwaggerProvider>().GetSwagger("v3");
 
-        document.Info.Version.Should().Be("2.0.0");
+        document.Info.Version.Should().Be("3.0.0");
         document.Paths.Keys.Should().BeEquivalentTo(
         [
-            "/api/v2/decisions",
-            "/api/v2/decisions/{decisionId}",
-            "/api/v2/decisions/pending-approvals",
-            "/api/v2/decisions/{decisionId}/override",
-            "/api/v2/decisions/{decisionId}/outcome"
+            "/api/v3/decisions",
+            "/api/v3/decisions/{decisionId}",
+            "/api/v3/decisions/pending-approvals",
+            "/api/v3/decisions/{decisionId}/override",
+            "/api/v3/decisions/{decisionId}/outcome"
         ]);
-        var post = document.Paths["/api/v2/decisions"].Operations.Should().ContainSingle().Which.Value;
-        var get = document.Paths["/api/v2/decisions/{decisionId}"].Operations.Should().ContainSingle().Which.Value;
-        var overrideOperation = document.Paths["/api/v2/decisions/{decisionId}/override"].Operations.Should().ContainSingle().Which.Value;
+        var post = document.Paths["/api/v3/decisions"].Operations.Should().ContainSingle().Which.Value;
+        var get = document.Paths["/api/v3/decisions/{decisionId}"].Operations.Should().ContainSingle().Which.Value;
+        var overrideOperation = document.Paths["/api/v3/decisions/{decisionId}/override"].Operations.Should().ContainSingle().Which.Value;
         post.Responses.Keys.Should().BeEquivalentTo(["200", "400", "401", "409", "413", "415", "429", "500", "503", "504"]);
         get.Responses.Keys.Should().BeEquivalentTo(["200", "401", "404", "429", "500", "503"]);
         overrideOperation.Responses.Keys.Should().BeEquivalentTo(["200", "400", "401", "404", "409", "413", "415", "429", "500", "503"]);

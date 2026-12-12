@@ -47,9 +47,9 @@ Mỗi lượt chạy ghi lại: CPU, RAM, hệ điều hành, phiên bản Docke
 | xUnit + FluentAssertions + Moq | Unit test | TADSS, SmashCourt-BE | UT, BE-UT |
 | **Testcontainers for .NET** | PostgreSQL/Redis/Toxiproxy thật trong test | TADSS, SmashCourt-BE | IT, BE-IT |
 | `Microsoft.AspNetCore.Mvc.Testing` | Chạy API trong test qua HTTP pipeline thật | TADSS, SmashCourt-BE | IT, BE-IT |
-| **WireMock.Net** | Giả lập TADSS cho BE-IT, response kiểm tra theo JSON schema v2 | SmashCourt-BE | BE-IT, CT-04 |
-| **JsonSchema.Net** | Kiểm tra response theo JSON schema v2 | TADSS, SmashCourt-BE | CT-01, CT-04 |
-| **Schemathesis** 4.29.3 (pip, trong image evaluator) | Sinh request tự động từ OpenAPI v2 để dò lỗi contract | E-EVAL | CT-03 |
+| **WireMock.Net** | Giả lập TADSS cho BE-IT, response kiểm tra theo JSON schema v3 | SmashCourt-BE | BE-IT, CT-04 |
+| **JsonSchema.Net** | Kiểm tra response theo JSON schema v3 | TADSS, SmashCourt-BE | CT-01, CT-04 |
+| **Schemathesis** 4.29.3 (pip, trong image evaluator) | Sinh request tự động từ OpenAPI v3 để dò lỗi contract | E-EVAL | CT-03 |
 | **Stryker.NET** (`dotnet-stryker` 4.16.0, tool cục bộ trong `.config/dotnet-tools.json`; 5.0.0 chỉ chạy trên SDK 10 nên không dùng được trong image SDK 8) | Mutation testing — đo khả năng phát hiện lỗi của bộ test | TADSS | MT |
 | coverlet + **ReportGenerator** 5.5.11 | Độ bao phủ mã (báo cáo HTML) | TADSS, SmashCourt-BE | Bổ trợ MT |
 | **Toxiproxy** | Tiêm lỗi mạng: ngắt, trễ, giới hạn băng thông, reset kết nối | E-TC, E-EVAL | FI |
@@ -97,13 +97,16 @@ Cột **Xây dựng** là phase viết test; mọi test case được **chạy l
 | UT-06 | `RequestHasher` tất định, không phụ thuộc múi giờ máy chủ | Cùng hash khi chạy với TZ = UTC và UTC+7; khác hash khi đổi dữ liệu nghiệp vụ | P5 |
 | UT-07 | Cấu hình pipeline Polly (thứ tự, tham số, ngân sách) | Khớp cấu hình; ngân sách ≤ outer timeout | P1–P5 |
 | UT-08 | Map exception → HTTP/`code` | Lỗi server không thành 4xx | P5 |
-| UT-09 | Kiểm thử kiến trúc: dependency purity, public API baseline v2 | Đạt | P2, P5 |
+| UT-09 | Kiểm thử kiến trúc: dependency purity, public API baseline v3 | Đạt | P2, P5 |
 | UT-10 | Quy tắc approval window | Đổi `NEED_APPROVAL` → `APPROVED` 100% đúng điều kiện | P5 |
 | UT-11 | Điều phối `DecisionService` bằng test double (thứ tự idempotency → cache → pipeline → approval window → audit; fail-closed; lỗi cache chỉ là miss); làm nóng lúc khởi động (`DecisionPathWarmup`) | Đúng thứ tự gọi; lỗi ghi audit lan ra và không có response; idempotency trả lại bản cũ hoặc 409; không gọi strategy khi request sai; làm nóng chạy mọi strategy nhưng không ghi audit/cache, lỗi hay hết ngân sách không chặn khởi động | P5 |
 | UT-12 | `DepositCalculator` (làm tròn theo tiền tệ, biên 0 và 1) | `amount = round(totalPrice × rate)` đúng đơn vị nhỏ nhất của từng tiền tệ, gồm biên rate 0 và 1 | P5 |
 | UT-13 | Cache v2: key (tên, phiên bản strategy, `optionsFingerprint`, `request_hash`), chính sách theo strategy, chỉ lưu `StrategyDecision`, lỗi cache bị cô lập (breaker Redis bằng test double thuộc gói 5.4) | Key đổi khi đổi tham số strategy hoặc lịch cao điểm; lỗi/payload hỏng chỉ là miss; `request_hash` và fingerprint tất định (INV-3) | P5 |
 | UT-14 | Kiến trúc và quy ước (gói 5.2d, Clean Architecture nhiều project): đồ thị tham chiếu SDK ← Application ← Infrastructure ← Runtime.Api đúng quy tắc; Application không tham chiếu assembly hạ tầng; controller/middleware không dùng kiểu Infrastructure (kể cả qua `global using`/`<Using>`); Application và Infrastructure không có `FrameworkReference`/Web SDK; namespace khớp project + thư mục; không còn kiểu/namespace "V2"; mỗi kiểu public một file; `Options` chỉ ở `Options/`, exception nghiệp vụ chỉ ở `Exceptions/`; port chỉ khai báo ở `Application/Abstractions`, EF Core chỉ trong `Persistence/`; bất biến tỷ lệ cọc 4 chữ số thập phân; mọi options có `SectionName` (tìm bằng reflection) có validator đăng ký cùng `ValidateOnStart` (không có ngoại lệ, kể cả `DatabaseOptions`); thứ tự middleware, gồm các middleware bảo mật (xác thực API key, giới hạn kích thước, rate limiter, security headers), qua hành vi quan sát được; trần 250 dòng mỗi file nguồn (trừ `Migrations/`) | Vi phạm quy ước làm test đỏ; thêm kiểu sai chỗ bị phát hiện ngay | P5 |
 | UT-15 | Quy tắc quản trị của override và outcome bằng test double (gói 5.3): thứ tự kiểm tra, idempotency theo payload, quy đổi cọc `rate`/`amount`, hạn duyệt, ranh giới với bản `SHADOW` | Mỗi quy tắc và mỗi nhánh lỗi (400/404/409) có test; không gọi lưu trữ khi từ chối | P5 |
+| UT-18 | Strategy `RiskAdjusted` (Epic 6D-C, plan 6D-C Mục 6.2): ma trận nền `APPROVED` / `REJECTED` / `NEED_APPROVAL`, khách sạch / vãng lai / lịch sử null, ranh giới p̂ và ngày, làm tròn, mã lý do, hồ sơ rủi ro (câu "còn bao nhiêu lần nữa"), phần thời gian (T26), chân dung P0…P10, thread-safe | Mỗi ca có test; số kỳ vọng lấy từ file vector, không viết tay; nền ném lỗi thì lỗi lan ra | 6D-C |
+| UT-19 | Cấu hình `RiskAdjusted`: `Validate()` từng lỗi, khóa lạ (fail-fast), `ActiveTable` sai, fingerprint đổi theo ô / tham số / `HalfLifeDays`, không cache, cấu hình đè bằng biến môi trường đúng kiểu compose, SHA-256 bảng ổn định | Mỗi lỗi cấu hình có thông báo nêu khóa; fingerprint và SHA-256 đổi đúng khi đổi nội dung | 6D-C |
+| UT-20 | Test thuộc tính của `RiskAdjusted` (lưới đầu vào sinh tất định: không bao giờ < nền, đơn điệu tăng theo `k`, giảm theo số lần chơi đủ, thêm `COMPLETED` không tăng cọc, đẩy sự kiện lùi xa không tăng cọc, xác định) và định tuyến `HasAdverseHistory` (khớp / không khớp / vãng lai / bộ đếm tùy chọn, validator, `Signature`, P6-81) | Mọi thuộc tính đúng trên toàn lưới; chân dung P0, P4, P6 không được định tuyến, các chân dung còn lại được | 6D-C |
 
 Mã UT-16, UT-17 (bộ máy chính sách dạng dữ liệu `TADSS.Policy` và snapshot chính sách mỗi request, Epic 6D đợt A) đã thu hồi khi gỡ bộ máy đó (P6-79); không dùng lại hai mã này.
 
@@ -126,6 +129,7 @@ Mã UT-16, UT-17 (bộ máy chính sách dạng dữ liệu `TADSS.Policy` và s
 | IT-13 | Cache trên Redis thật; strategy tắt cache | Có `CACHE_HIT` khi được phép; strategy tắt cache không bao giờ hit |
 | IT-14 | Định tuyến: request giờ cao điểm / thấp điểm theo giờ chi nhánh | Đúng strategy theo quy tắc |
 | IT-15 | Migration trên DB trống; model snapshot; migration gỡ schema bộ máy chính sách (`RemovePolicyEngineSchema`, `PolicyEngineSchemaRemovalTests`): schema cuối trùng schema trước `PolicySetsAndDecisionProvenance`, gỡ được trên database đã có `policy_sets` và quyết định mang năm cột nguồn gốc, `Down` rồi `Up` lại | Áp dụng thành công; không có thay đổi chưa tạo migration; không mất quyết định nào khi gỡ; `Down` dựng lại đúng bảng, trigger chỉ ghi thêm, ràng buộc và khóa ngoại |
+| IT-17 | Luồng `RiskAdjusted` trên Testcontainers (PostgreSQL + Redis) với đúng `appsettings.json` và bảng thật: giai đoạn shadow và PRIMARY cho P0…P10 qua v2 / v3, gửi lại y hệt, vòng đời outcome và override, 50 request đồng thời, đổi `ActiveTable` bằng biến môi trường, audit ghi strategy và mã lý do | Khách sạch đi Default, khách có thiệt hại đi `RiskAdjusted`; Redis không có khóa của `RiskAdjusted`; mức cọc đúng Mục 6.1 |
 
 Mã IT-16 (lưu bộ chính sách và nạp chính sách trên hạ tầng thật, Epic 6D đợt A) đã thu hồi khi gỡ bộ máy chính sách (P6-79); không dùng lại mã này.
 
@@ -133,10 +137,11 @@ Mã IT-16 (lưu bộ chính sách và nạp chính sách trên hạ tầng thậ
 
 | ID | Kịch bản | Tiêu chí đạt |
 | :--- | :--- | :--- |
-| CT-01 | Mọi response trong IT hợp lệ theo JSON schema v2 | 0 vi phạm |
-| CT-02 | Public API surface SDK so với baseline v2 | Khớp |
-| CT-03 | Schemathesis trên `openapi-v2.yaml` (E-EVAL, do evaluator chạy) | 0 lỗi 5xx; 0 response sai schema |
-| CT-04 | `TadssClient` của SmashCourt-BE với response mẫu hợp lệ theo schema v2 (E-TC, SmashCourt-BE, Phase 6, T6.2; BE không reference SDK nên đây là chốt tương thích duy nhất, INTEGRATION_SPEC §4.1) | Parse đúng mọi trạng thái và mã lỗi. Response thành công BE nhận — mẫu `APPROVED` (kể cả fallback `fallbackUsed = true`, `APPROVAL_WINDOW_UNAVAILABLE`), `NEED_APPROVAL`, `REJECTED`, override `APPROVE`/`REJECT`, outcome — đều qua schema tương ứng trong `docs/contracts/schemas/v2/` (`decision-result`, `override-response`, `outcome-response`) trước khi đưa vào test. Response lỗi: `schemas/v2/` không có schema cho problem+json, nên mẫu lỗi được đối chiếu với bảng INTEGRATION_SPEC §3.8 (HTTP status ↔ `code` ↔ header `Retry-After` của 503 `PERSISTENCE_UNAVAILABLE` và 429 `RATE_LIMITED`), mỗi dòng của bảng có ít nhất một mẫu; 415 không có `code` nên `TadssClient` phân loại theo HTTP status. `reasonCode` lạ không làm lỗi (§6). Chiều gửi: request đánh giá, override và outcome do BE serialize hợp lệ theo `decision-request`, `override-request` (`REJECT` bỏ hẳn khóa `deposit`), `outcome-request` |
+| CT-01 | Mọi response trong IT hợp lệ theo JSON schema v3 | 0 vi phạm |
+| CT-02 | Public API surface SDK so với baseline v3 | Khớp |
+| CT-03 | Schemathesis trên `openapi-v3.yaml` (E-EVAL, do evaluator chạy) | 0 lỗi 5xx; 0 response sai schema |
+| CT-04 | `TadssClient` của SmashCourt-BE với response mẫu hợp lệ theo schema v3 (E-TC, SmashCourt-BE, Phase 6, T6.2; BE không reference SDK nên đây là chốt tương thích duy nhất, INTEGRATION_SPEC §4.1) | Parse đúng mọi trạng thái và mã lỗi. Response thành công BE nhận — mẫu `APPROVED` (kể cả fallback `fallbackUsed = true`, `APPROVAL_WINDOW_UNAVAILABLE`), `NEED_APPROVAL`, `REJECTED`, override `APPROVE`/`REJECT`, outcome — đều qua schema tương ứng trong `docs/contracts/schemas/v3/` (`decision-result`, `override-response`, `outcome-response`) trước khi đưa vào test. Response lỗi: `schemas/v3/` không có schema cho problem+json, nên mẫu lỗi được đối chiếu với bảng INTEGRATION_SPEC §3.8 (HTTP status ↔ `code` ↔ header `Retry-After` của 503 `PERSISTENCE_UNAVAILABLE` và 429 `RATE_LIMITED`), mỗi dòng của bảng có ít nhất một mẫu; 415 không có `code` nên `TadssClient` phân loại theo HTTP status. `reasonCode` lạ không làm lỗi (§6). Chiều gửi: request đánh giá, override và outcome do BE serialize hợp lệ theo `decision-request`, `override-request` (`REJECT` bỏ hẳn khóa `deposit`), `outcome-request` |
+| CT-05 | Contract v3 thay hẳn v2 (P6-89; route `/api/v3`, thêm `history.events` và `riskAssessment`): JSON schema v3 khớp DTO, OpenAPI v3 không lệch (drift), baseline v3; request dạng v2 cũ (không có `events`) trên `/api/v3` cho cùng quyết định và cùng hash; `/api/v2/...` ⇒ 404 problem+json; `riskAssessment` đúng dạng, null khi không nâng; sự kiện sai thứ tự / quá 20 / sau `requestedAt` / vượt bộ đếm ⇒ 400. Thêm: loại sự kiện lạ, `occurredAt` không có offset ⇒ 400; hai sự kiện cùng thời điểm được nhận; `events: []` và không có `events` cho cùng `request_hash` và cùng kết quả; cùng idempotency key, lần đầu không có sự kiện, lần sau có sự kiện ⇒ 409; mã problem+json của lỗi giữ như trước khi đổi phiên bản. BE: DTO v3 khớp bản sao schema, `CustomerHistoryCalculator` ra đúng sự kiện (kiểm cả trên PostgreSQL thật, ca ở T25) | Đạt mọi ca; `NoLegacyV2Tests` (UT-09) chặn v2 quay lại mã và tạo tác contract |
 
 ### 4.4. MT — Mutation testing (Stryker.NET)
 
@@ -164,6 +169,7 @@ Mã IT-16 (lưu bộ chính sách và nạp chính sách trên hạ tầng thậ
 | FI-12 | TADSS chậm hơn `TimeoutMs` của BE | Toxiproxy (BE → TADSS) | Áp 100%; retry dùng cùng idempotency key; không có quyết định trùng |
 | FI-13 | Tắt `EnableTadssDecision` khi đang chạy | Sửa cấu hình | Có hiệu lực < 2 giây; booking mới không gọi TADSS và áp 100% |
 | FI-14 | Đứt mạng BE ↔ TADSS giữa chừng | Toxiproxy (reset kết nối) | Booking nhất quán; không treo slot |
+| FI-15 | Lỗi riêng của `RiskAdjusted`: PRIMARY ném lỗi hoặc chậm quá ngân sách; SHADOW ném lỗi hoặc chậm | Decorator tiêm lỗi (môi trường `Testing`) | PRIMARY lỗi hoặc chậm ⇒ `APPROVED` cọc 100 %, `FALLBACK`; SHADOW lỗi hoặc chậm ⇒ quyết định thật không đổi, không chậm thêm, metric shadow ghi lỗi |
 
 Sau **mỗi** kịch bản FI ở mức E2E (FI-11…FI-14), chạy bộ truy vấn bất biến booking (Mục 5, SC6).
 

@@ -4,7 +4,7 @@ using Shared.DecisionContractSDK.Domain;
 namespace Shared.DecisionContractSDK.Interfaces;
 
 /// <summary>
-/// Hợp đồng strategy v2 (SOFTWARE_ARCHITECTURE_SPECIFICATION 4.1). Strategy phải stateless, thread-safe,
+/// Hợp đồng strategy v3 (SOFTWARE_ARCHITECTURE_SPECIFICATION 4.1). Strategy phải stateless, thread-safe,
 /// không I/O ngoài SDK và không đọc đồng hồ hệ thống.
 /// </summary>
 public interface IReservationDecisionStrategy

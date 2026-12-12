@@ -18,7 +18,7 @@ namespace TADSS.UnitTests.Api.Security;
 /// </summary>
 public class SecurityHeadersTests : IClassFixture<DecisionsApiFactory>
 {
-    private const string UnknownDecisionPath = "/api/v2/decisions/0f9c7e5a-0000-4000-8000-00000000d099";
+    private const string UnknownDecisionPath = "/api/v3/decisions/0f9c7e5a-0000-4000-8000-00000000d099";
     private const string HstsHeader = "Strict-Transport-Security";
 
     private readonly DecisionsApiFactory _factory;

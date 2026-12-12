@@ -7,7 +7,7 @@ using Xunit;
 namespace TADSS.IntegrationTests;
 
 /// <summary>
-/// IT-09: <c>GET /api/v2/decisions/pending-approvals</c> trên PostgreSQL thật qua pipeline HTTP thật, đồng hồ giả. Response 200 đã được kiểm theo
+/// IT-09: <c>GET /api/v3/decisions/pending-approvals</c> trên PostgreSQL thật qua pipeline HTTP thật, đồng hồ giả. Response 200 đã được kiểm theo
 /// <c>pending-approvals.schema.json</c> (CT-01). Ngữ nghĩa lọc và kế hoạch dùng index đã kiểm ở <c>PendingApprovalsQueryTests</c>; ở đây kiểm đường HTTP:
 /// phân trang theo chi nhánh và các lỗi tham số.
 /// </summary>

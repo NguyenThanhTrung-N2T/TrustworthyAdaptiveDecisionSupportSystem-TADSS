@@ -28,12 +28,16 @@ public sealed class StrategyDecision
     /// <summary>Khuyến nghị kèm theo.</summary>
     public IReadOnlyList<DecisionRecommendation> Recommendations { get; }
 
+    /// <summary>Số liệu giải thích mức cọc (chỉ khi strategy nâng cọc, gắn bằng <see cref="WithRiskAssessment"/>); <c>null</c> nếu không có.</summary>
+    public RiskAssessment? RiskAssessment { get; }
+
     private StrategyDecision(
         DecisionStatus status,
         decimal? depositRate,
         string reasonCode,
         IReadOnlyList<string> reasons,
-        IReadOnlyList<DecisionRecommendation> recommendations)
+        IReadOnlyList<DecisionRecommendation> recommendations,
+        RiskAssessment? riskAssessment = null)
     {
         if (string.IsNullOrWhiteSpace(reasonCode) || reasonCode.Length > MaxReasonCodeLength)
         {
@@ -58,6 +62,7 @@ public sealed class StrategyDecision
         ReasonCode = reasonCode;
         Reasons = Array.AsReadOnly(reasons.ToArray());
         Recommendations = Array.AsReadOnly(recommendations.ToArray());
+        RiskAssessment = riskAssessment;
     }
 
     /// <summary>Duyệt với tỷ lệ cọc <paramref name="depositRate"/>.</summary>
@@ -90,4 +95,20 @@ public sealed class StrategyDecision
     /// <param name="reasons">Lý do cho người đọc.</param>
     public static StrategyDecision Reject(string reasonCode, IReadOnlyList<string> reasons) =>
         new(DecisionStatus.REJECTED, null, reasonCode, reasons, []);
+
+    /// <summary>Bản sao của quyết định <c>APPROVED</c> này kèm số liệu giải thích mức cọc.</summary>
+    /// <param name="riskAssessment">Số liệu giải thích mức cọc.</param>
+    /// <exception cref="DomainInvariantException">Khi quyết định không phải <see cref="DecisionStatus.APPROVED"/>.</exception>
+    public StrategyDecision WithRiskAssessment(RiskAssessment riskAssessment)
+    {
+        ArgumentNullException.ThrowIfNull(riskAssessment);
+
+        if (Status != DecisionStatus.APPROVED)
+        {
+            throw new DomainInvariantException(
+                "INVALID_RISK_ASSESSMENT", "Only an APPROVED decision can carry a RiskAssessment.", nameof(RiskAssessment));
+        }
+
+        return new StrategyDecision(Status, DepositRate, ReasonCode, Reasons, Recommendations, riskAssessment);
+    }
 }

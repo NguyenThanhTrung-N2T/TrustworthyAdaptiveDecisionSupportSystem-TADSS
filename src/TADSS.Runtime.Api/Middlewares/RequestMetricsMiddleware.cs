@@ -8,7 +8,7 @@ namespace TADSS.Runtime.Api.Middlewares;
 
 /// <summary>
 /// Ghi <c>tadss.decision.duration</c> cho mọi request <c>/api/*</c> với <b>status cuối</b>: đứng ngoài exception handler nên 409/503/504 do handler dựng
-/// được thấy đúng. Nhãn <c>endpoint</c> là mẫu route (<c>POST api/v2/decisions</c>), không bao giờ là đường dẫn thật (chứa <c>decisionId</c>);
+/// được thấy đúng. Nhãn <c>endpoint</c> là mẫu route (<c>POST api/v3/decisions</c>), không bao giờ là đường dẫn thật (chứa <c>decisionId</c>);
 /// request bị từ chối trước routing (401/413/429) là <c>"{METHOD} unmatched"</c>. Health và Swagger không được đo.
 /// </summary>
 public partial class RequestMetricsMiddleware(RequestDelegate next, TadssMetrics metrics, TimeProvider timeProvider)

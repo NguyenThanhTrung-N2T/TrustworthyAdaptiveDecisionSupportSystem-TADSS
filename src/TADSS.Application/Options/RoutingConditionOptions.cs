@@ -35,11 +35,18 @@ public sealed class RoutingConditionOptions
     public bool? IsGuest { get; set; }
 
     /// <summary>
+    /// <c>true</c>: chỉ khách có thiệt hại trong lịch sử (tổng các bộ đếm ở <c>Tadss:Routing:AdverseHistoryCounters</c> lớn hơn 0);
+    /// <c>false</c>: chỉ khách không có (kể cả khách vãng lai, request không có lịch sử). Khách vãng lai hoặc không có lịch sử luôn tính là không có thiệt hại.
+    /// </summary>
+    public bool? HasAdverseHistory { get; set; }
+
+    /// <summary>
     /// Có ít nhất một điều kiện ràng buộc (giá trị khác <c>null</c> hoặc danh sách không rỗng).
     /// </summary>
     public bool HasAnyCondition() =>
         PeakHour is not null
         || IsGuest is not null
+        || HasAdverseHistory is not null
         || BranchIds is { Count: > 0 }
         || Channels is { Count: > 0 }
         || Tiers is { Count: > 0 };

@@ -74,11 +74,13 @@ def group_of(code: str) -> str:
 
 
 def systems_of(code: str, group: str) -> tuple[str, ...]:
-    """Tab dashboard hiện mã này. OPS thuộc cả ba; SP-10 đo BE + AI; FI-11…14, CT-04, LT-04 là tích hợp phía BE."""
+    """Tab dashboard hiện mã này. OPS thuộc cả ba; SP-10 đo BE + AI; CT-05 (contract v3) kiểm ở cả BE lẫn TADSS; FI-11…14, CT-04, LT-04 là tích hợp phía BE."""
     if group == "OPS":
         return SYSTEMS
     if code == "SP-10":
         return ("BE", "AI")
+    if code == "CT-05":
+        return ("BE", "TADSS")
     if group in _BE_GROUPS or code in {"CT-04", "LT-04"} or re.fullmatch(r"FI-1[1-4]", code):
         return ("BE",)
     if group in _AI_GROUPS:

@@ -34,7 +34,7 @@ def test_group_of_strips_only_the_trailing_number(code, group):
 
 @pytest.mark.parametrize(
     ("code", "systems"),
-    [("UT-01", ("TADSS",)), ("FI-03", ("TADSS",)), ("FI-12", ("BE",)), ("CT-04", ("BE",)), ("LT-04", ("BE",)), ("BE-IT-20", ("BE",)),
+    [("UT-01", ("TADSS",)), ("FI-03", ("TADSS",)), ("FI-12", ("BE",)), ("CT-04", ("BE",)), ("CT-05", ("BE", "TADSS")), ("LT-04", ("BE",)), ("BE-IT-20", ("BE",)),
      ("AI-CT-01", ("AI",)), ("SEC-AI-4", ("AI",)), ("OPS-01", ("BE", "TADSS", "AI")), ("SP-10", ("BE", "AI")), ("SP-01", ("BE",))],
 )
 def test_systems_of_puts_code_on_the_right_tabs(code, systems):

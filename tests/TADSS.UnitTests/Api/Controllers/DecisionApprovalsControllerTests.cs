@@ -21,7 +21,7 @@ namespace TADSS.UnitTests.Api.Controllers;
 /// </summary>
 public class DecisionApprovalsControllerTests : IClassFixture<DecisionsApiFactory>
 {
-    private const string BasePath = "/api/v2/decisions";
+    private const string BasePath = "/api/v3/decisions";
     private const string PendingPath = BasePath + "/pending-approvals";
     private const string ProblemContentType = "application/problem+json";
     private const string ValidBody = """{"action":"APPROVE","deposit":{"rate":0.3},"reason":"Khách quen, chi nhánh bảo lãnh"}""";

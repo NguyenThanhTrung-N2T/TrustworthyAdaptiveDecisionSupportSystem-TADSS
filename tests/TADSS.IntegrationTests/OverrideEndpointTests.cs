@@ -8,7 +8,7 @@ using Xunit;
 namespace TADSS.IntegrationTests;
 
 /// <summary>
-/// IT-06 / IT-07 / IT-08 / IT-11: <c>POST /api/v2/decisions/{decisionId}/override</c> trên PostgreSQL + Redis thật qua pipeline HTTP thật, đồng hồ giả.
+/// IT-06 / IT-07 / IT-08 / IT-11: <c>POST /api/v3/decisions/{decisionId}/override</c> trên PostgreSQL + Redis thật qua pipeline HTTP thật, đồng hồ giả.
 /// Mọi response 200 đã được kiểm theo <c>override-response.schema.json</c> (CT-01); chi tiết quyết định (<c>GET</c>) kiểm theo <c>decision-detail.schema.json</c>.
 /// Tranh chấp override-override do <c>UNIQUE(decision_id)</c> bảo đảm nên đúng một hàng <c>decision_overrides</c>.
 /// </summary>

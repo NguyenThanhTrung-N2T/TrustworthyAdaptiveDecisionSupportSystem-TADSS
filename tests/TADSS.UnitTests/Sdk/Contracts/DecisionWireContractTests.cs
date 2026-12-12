@@ -166,7 +166,8 @@ public class DecisionWireContractTests
             Reasons = ["Giá trị lớn."],
             Recommendations = [new DecisionRecommendationDto { Type = RecommendationType.REQUIRE_APPROVAL, Description = "Manager xem xét." }],
             ApprovalExpiresAt = new DateTimeOffset(2026, 11, 18, 2, 45, 0, TimeSpan.Zero),
-            EvaluatedAt = new DateTimeOffset(2026, 11, 18, 2, 15, 0, TimeSpan.Zero)
+            EvaluatedAt = new DateTimeOffset(2026, 11, 18, 2, 15, 0, TimeSpan.Zero),
+            RiskAssessment = null
         };
 
         var root = ContractSamples.Object(JsonNode.Parse(JsonSerializer.Serialize(result, TadssJson.Options)));

@@ -20,8 +20,8 @@ namespace TADSS.UnitTests.Api.Middlewares;
 /// </summary>
 public class RequestMetricsMiddlewareTests : IClassFixture<DecisionsApiFactory>
 {
-    private const string PostEndpoint = "POST api/v2/decisions";
-    private const string GetEndpoint = "GET api/v2/decisions/{decisionId}";
+    private const string PostEndpoint = "POST api/v3/decisions";
+    private const string GetEndpoint = "GET api/v3/decisions/{decisionId}";
     private static readonly Guid DecisionId = Guid.Parse("7c1f5e9a-0000-4000-8000-00000000b001");
 
     private readonly DecisionsApiFactory _factory;
@@ -150,7 +150,7 @@ public class RequestMetricsMiddlewareTests : IClassFixture<DecisionsApiFactory>
     [Trait("CatalogId", "OB-5")]
     [InlineData("/health/live", "Testing")]
     [InlineData("/health/ready", "Testing")]
-    [InlineData("/swagger/v2/swagger.json", "Development")]
+    [InlineData("/swagger/v3/swagger.json", "Development")]
     public async Task RequestMetrics_HealthAndSwagger_NotRecorded(string path, string environment)
     {
         using var factory = SecurityTestHost.WithEnvironment(_factory, environment)

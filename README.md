@@ -4,7 +4,7 @@ Trustworthy Adaptive Decision Support System (TADSS): Decision Runtime Engine.
 
 [![CI](https://github.com/NguyenThanhTrung-N2T/TrustworthyAdaptiveDecisionSupportSystem-TADSS/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/NguyenThanhTrung-N2T/TrustworthyAdaptiveDecisionSupportSystem-TADSS/actions/workflows/ci.yml)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4)
-![Contract](https://img.shields.io/badge/contract-v2.0.0%20(frozen)-blue)
+![Contract](https://img.shields.io/badge/contract-v3.0.0%20(frozen)-blue)
 
 Nền tảng ra quyết định chịu lỗi cho hệ thống đặt chỗ dịch vụ. Hệ thống đặt chỗ gửi một yêu cầu quyết định (ví dụ: khách này phải đặt cọc bao nhiêu); TADSS chọn strategy phù hợp, chạy strategy trong pipeline chịu lỗi, lưu vết bất biến và cho quản lý duyệt hoặc ghi đè. Ứng dụng đối chứng là **SmashCourt** (hệ thống đặt sân cầu lông, Đồ án 1); repo này là **Đồ án 2**.
 
@@ -28,7 +28,7 @@ Nền tảng ra quyết định chịu lỗi cho hệ thống đặt chỗ dịc
 
 ```mermaid
 flowchart LR
-    BE["SmashCourt-BE"] -- "POST /api/v2/decisions<br/>X-Api-Key" --> API["TADSS Runtime API"]
+    BE["SmashCourt-BE"] -- "POST /api/v3/decisions<br/>X-Api-Key" --> API["TADSS Runtime API"]
     API --> Router["Định tuyến strategy"]
     Router --> Pipeline["Pipeline chịu lỗi (Polly v8)"]
     Pipeline --> Strategy["Strategy<br/>(Default 2.2.0, MockAlternative)"]
@@ -65,7 +65,7 @@ Clean Architecture nhiều project; hướng phụ thuộc chỉ đi vào trong,
 
 | Project | Vai trò | Phụ thuộc |
 | :--- | :--- | :--- |
-| `src/Shared.DecisionContractSDK` | Hợp đồng v2: domain `Reservation`, DTO, enum, `IReservationDecisionStrategy` | Chỉ BCL |
+| `src/Shared.DecisionContractSDK` | Hợp đồng v3: domain `Reservation`, DTO, enum, `IReservationDecisionStrategy` | Chỉ BCL |
 | `src/TADSS.Application` | Use case (quyết định, truy vấn, duyệt, outcome), port, định tuyến, shadow | SDK |
 | `src/TADSS.Infrastructure` | EF Core + PostgreSQL, Redis, pipeline Polly, migration | Application |
 | `src/TADSS.Runtime.Api` | Controller, middleware, xử lý lỗi RFC 7807, composition root | Tất cả |
@@ -95,14 +95,14 @@ Mọi endpoint `/api/*` cần header `X-Api-Key`; lỗi trả về `application/
 
 | Method | Endpoint | Mô tả |
 | :--- | :--- | :--- |
-| `POST` | `/api/v2/decisions` | Ra quyết định (idempotent theo `X-Idempotency-Key`) |
-| `GET` | `/api/v2/decisions/{decisionId}` | Đọc một quyết định đã lưu |
-| `GET` | `/api/v2/decisions/pending-approvals` | Hàng chờ duyệt |
-| `POST` | `/api/v2/decisions/{decisionId}/override` | Duyệt kèm mức cọc / từ chối |
-| `POST` | `/api/v2/decisions/{decisionId}/outcome` | Báo kết cục của đơn |
+| `POST` | `/api/v3/decisions` | Ra quyết định (idempotent theo `X-Idempotency-Key`) |
+| `GET` | `/api/v3/decisions/{decisionId}` | Đọc một quyết định đã lưu |
+| `GET` | `/api/v3/decisions/pending-approvals` | Hàng chờ duyệt |
+| `POST` | `/api/v3/decisions/{decisionId}/override` | Duyệt kèm mức cọc / từ chối |
+| `POST` | `/api/v3/decisions/{decisionId}/outcome` | Báo kết cục của đơn |
 | `GET` | `/health/live`, `/health/ready` | Health (không cần API key) |
 
-Hợp đồng: [INTEGRATION_SPEC](docs/contracts/INTEGRATION_SPEC.md) · [OpenAPI](docs/contracts/openapi-v2.yaml) (sinh từ mã, test chặn lệch) · [JSON Schema](docs/contracts/schemas/v2/).
+Hợp đồng: [INTEGRATION_SPEC](docs/contracts/INTEGRATION_SPEC.md) · [OpenAPI](docs/contracts/openapi-v3.yaml) (sinh từ mã, test chặn lệch) · [JSON Schema](docs/contracts/schemas/v3/).
 
 ## Cấu hình
 
@@ -160,7 +160,7 @@ TADSS-Runtime/
 | Cần | Tài liệu |
 | :--- | :--- |
 | Tổng hợp dự án để review, trình bày | [PROJECT_SUMMARY](docs/PROJECT_SUMMARY.md) |
-| Hợp đồng API v2 | [INTEGRATION_SPEC](docs/contracts/INTEGRATION_SPEC.md) |
+| Hợp đồng API v3 | [INTEGRATION_SPEC](docs/contracts/INTEGRATION_SPEC.md) |
 | Kiến trúc, quyết định kiến trúc | [SAS](docs/architecture/SOFTWARE_ARCHITECTURE_SPECIFICATION.md), [ADR](docs/architecture/ARCHITECTURE_DECISION_RECORDS.md) |
 | Phát triển, cấu hình, bảo mật | [DEVELOPER_GUIDE](docs/guides/DEVELOPER_GUIDE.md), [CONFIGURATION_REFERENCE](docs/guides/CONFIGURATION_REFERENCE.md) |
 | Chạy và vận hành | [RUNBOOK](docs/guides/RUNBOOK.md) |
@@ -175,7 +175,8 @@ Mỗi chủ đề có đúng một tài liệu sở hữu; khi hai tài liệu k
 | Giai đoạn | Trạng thái |
 | :--- | :--- |
 | Phase 1–4: contract v1 | Xong; v1 đã gỡ (tra lại qua tag `phase4-baseline`) |
-| Phase 5: contract v2, kiểm thử trên hạ tầng thật, chế độ đánh giá | Gate M5 đạt 18/10/2026; contract v2.0.0 đóng băng |
+| Phase 5: contract v2, kiểm thử trên hạ tầng thật, chế độ đánh giá | Gate M5 đạt 18/10/2026; contract v2.0.0 đóng băng 11/10/2026, sau đó thay bằng v3.0.0 (xem dòng Epic 6D) |
+| Epic 6D: contract v3 (lịch sử khách có ngày, `riskAssessment`), strategy cọc theo rủi ro | Contract v3.0.0 thay hẳn v2 ngày 12/12/2026 (P6-89); plan [6D-C](spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md) |
 | Phase 6: tích hợp cọc vào SmashCourt (BE, FE), DevOps, đo hiệu năng | Đang làm: [spec Phase 6](spec/PHASE6_DESIGN_SPEC.md), [plan 6C](spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md) |
 
 Lịch trình và gate: [MASTER_EXECUTION_PLAN](docs/planning/MASTER_EXECUTION_PLAN.md).
@@ -184,7 +185,7 @@ Lịch trình và gate: [MASTER_EXECUTION_PLAN](docs/planning/MASTER_EXECUTION_P
 
 - Nhánh làm việc `develop`; commit theo [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`).
 - Trước khi push: build `--warnaserror` đạt 0 warning, toàn bộ test xanh; sửa tài liệu thì chạy `python tools/docs/check_docs.py`.
-- Không sửa `docs/contracts/baseline_public_api.txt`, `openapi-v2.yaml`, `schemas/v2/` để test xanh: đổi public API là một phiên bản lớn mới.
+- Không sửa `docs/contracts/baseline_public_api.txt`, `openapi-v3.yaml`, `schemas/v3/` để test xanh: đổi public API là một phiên bản lớn mới.
 - Không commit bí mật (`appsettings.Development.json`, `.env`); thêm hoặc đổi cấu hình thì cập nhật CONFIGURATION_REFERENCE trong cùng đợt.
 
 Quy ước chi tiết cho người làm việc trong repo: [CLAUDE.md](CLAUDE.md).

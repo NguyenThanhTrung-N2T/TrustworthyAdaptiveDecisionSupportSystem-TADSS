@@ -51,11 +51,11 @@ public static class PresentationServiceCollectionExtensions
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(c =>
         {
-            c.SwaggerDoc("v2", new Microsoft.OpenApi.Models.OpenApiInfo
+            c.SwaggerDoc("v3", new Microsoft.OpenApi.Models.OpenApiInfo
             {
                 Title = "TADSS Decision Runtime API",
-                Version = "2.0.0",
-                Description = "Decision Runtime của TADSS cho SmashCourt: đánh giá quyết định đặt sân (POST /api/v2/decisions), tra cứu chi tiết quyết định (GET /api/v2/decisions/{decisionId}), hàng chờ duyệt (GET /api/v2/decisions/pending-approvals), Manager duyệt hoặc từ chối (POST /api/v2/decisions/{decisionId}/override) và ghi kết cục thực tế (POST /api/v2/decisions/{decisionId}/outcome). Contract v2: INTEGRATION_SPEC."
+                Version = "3.0.0",
+                Description = "Decision Runtime của TADSS cho SmashCourt: đánh giá quyết định đặt sân (POST /api/v3/decisions), tra cứu chi tiết quyết định (GET /api/v3/decisions/{decisionId}), hàng chờ duyệt (GET /api/v3/decisions/pending-approvals), Manager duyệt hoặc từ chối (POST /api/v3/decisions/{decisionId}/override) và ghi kết cục thực tế (POST /api/v3/decisions/{decisionId}/outcome). Contract v3: INTEGRATION_SPEC."
             });
 
             // Load API XML documentation if present
@@ -91,7 +91,7 @@ public static class PresentationServiceCollectionExtensions
             });
             c.OperationFilter<SecurityResponsesOperationFilter>();
 
-            // problem+json của contract mang thêm code/traceId...; chuẩn hóa xuống dòng để openapi-v2.yaml sinh ổn định giữa các máy
+            // problem+json của contract mang thêm code/traceId...; chuẩn hóa xuống dòng để openapi-v3.yaml sinh ổn định giữa các máy
             c.SchemaFilter<ProblemDetailsSchemaFilter>();
             c.DocumentFilter<LineEndingDocumentFilter>();
         });

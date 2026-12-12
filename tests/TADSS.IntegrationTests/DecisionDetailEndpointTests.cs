@@ -7,7 +7,7 @@ using Xunit;
 namespace TADSS.IntegrationTests;
 
 /// <summary>
-/// IT-01: <c>GET /api/v2/decisions/{decisionId}</c> trên PostgreSQL thật — chi tiết quyết định vừa ghi hợp lệ theo
+/// IT-01: <c>GET /api/v3/decisions/{decisionId}</c> trên PostgreSQL thật — chi tiết quyết định vừa ghi hợp lệ theo
 /// <c>decision-detail.schema.json</c> (CT-01) và <c>DECISION_NOT_FOUND</c> cho định danh lạ.
 /// </summary>
 [Collection(TadssInfrastructureCollection.Name)]

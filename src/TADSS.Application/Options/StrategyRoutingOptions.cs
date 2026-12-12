@@ -21,4 +21,17 @@ public sealed class StrategyRoutingOptions
     /// Các rule định tuyến theo thứ tự ưu tiên. Rỗng (mặc định) thì mọi request dùng <see cref="DefaultStrategy"/>.
     /// </summary>
     public List<RoutingRuleOptions> Rules { get; set; } = [];
+
+    /// <summary>
+    /// Bộ đếm của lịch sử khách được cộng lại để xét điều kiện <c>HasAdverseHistory</c> (tên trong <see cref="SupportedAdverseHistoryCounters"/>, không phân biệt hoa thường).
+    /// Rỗng (mặc định) nghĩa là dùng <see cref="DefaultAdverseHistoryCounters"/>. Mã cố ý không khởi tạo sẵn: binder của .NET nối thêm phần tử vào danh sách có sẵn
+    /// thay vì thay thế, nên biến môi trường sẽ sinh phần tử trùng.
+    /// </summary>
+    public List<string> AdverseHistoryCounters { get; set; } = [];
+
+    /// <summary>Các bộ đếm hợp lệ của <see cref="AdverseHistoryCounters"/>, ánh xạ tới trường cùng tên trong lịch sử khách (<c>NoShowCount</c>…).</summary>
+    public static IReadOnlyList<string> SupportedAdverseHistoryCounters { get; } = ["NoShow", "LateCancelled", "Cancelled", "PaymentExpired"];
+
+    /// <summary>Bộ đếm mặc định khi <see cref="AdverseHistoryCounters"/> rỗng: không đến và hủy muộn (hủy sớm và hết hạn thanh toán không là thiệt hại).</summary>
+    public static IReadOnlyList<string> DefaultAdverseHistoryCounters { get; } = ["NoShow", "LateCancelled"];
 }

@@ -88,7 +88,7 @@ public class RequestSizeLimitTests : IClassFixture<DecisionsApiFactory>
     {
         using var client = _factory.CreateClient();
 
-        using var response = await client.GetAsync("/api/v2/decisions/pending-approvals?branchId=1f2e3d4c-0000-4000-8000-000000000001");
+        using var response = await client.GetAsync("/api/v3/decisions/pending-approvals?branchId=1f2e3d4c-0000-4000-8000-000000000001");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }

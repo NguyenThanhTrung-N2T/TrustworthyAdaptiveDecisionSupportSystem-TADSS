@@ -13,14 +13,14 @@ namespace TADSS.Runtime.Api.Controllers;
 /// kiểm tra header (<c>X-Idempotency-Key</c>, <c>X-Actor-Id</c>) và tham số truy vấn, gọi service, trả kết quả. Mọi lỗi đi qua <c>GlobalExceptionHandler</c>.
 /// </summary>
 [ApiController]
-[Route("api/v2/decisions")]
+[Route("api/v3/decisions")]
 public class DecisionApprovalsController(IDecisionQueryService decisionQueryService, IOverrideService overrideService) : ControllerBase
 {
     /// <summary>Media type của mọi phản hồi lỗi (RFC 7807), dùng cho tài liệu OpenAPI.</summary>
     private const string ProblemContentType = "application/problem+json";
 
     /// <summary>
-    /// Lấy một trang hàng chờ duyệt của chi nhánh (<c>GET /api/v2/decisions/pending-approvals</c>).
+    /// Lấy một trang hàng chờ duyệt của chi nhánh (<c>GET /api/v3/decisions/pending-approvals</c>).
     /// </summary>
     /// <param name="branchId">Chi nhánh cần lấy hàng chờ (bắt buộc).</param>
     /// <param name="page">Số trang, từ 1 (mặc định 1).</param>
@@ -53,7 +53,7 @@ public class DecisionApprovalsController(IDecisionQueryService decisionQueryServ
     }
 
     /// <summary>
-    /// Manager duyệt hoặc từ chối một quyết định đang chờ duyệt (<c>POST /api/v2/decisions/{decisionId}/override</c>). Gửi lại cùng
+    /// Manager duyệt hoặc từ chối một quyết định đang chờ duyệt (<c>POST /api/v3/decisions/{decisionId}/override</c>). Gửi lại cùng
     /// <c>X-Idempotency-Key</c> và cùng nội dung thì trả lại bản đã lưu.
     /// </summary>
     /// <param name="decisionId">Định danh quyết định do runtime cấp.</param>

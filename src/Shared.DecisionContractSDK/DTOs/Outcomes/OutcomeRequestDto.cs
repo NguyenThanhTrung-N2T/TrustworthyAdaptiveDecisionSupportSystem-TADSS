@@ -4,7 +4,7 @@ using Shared.DecisionContractSDK.Enums;
 
 namespace Shared.DecisionContractSDK.DTOs.Outcomes;
 
-/// <summary>Request <c>POST /api/v2/decisions/{decisionId}/outcome</c> (INTEGRATION_SPEC §3.7).</summary>
+/// <summary>Request <c>POST /api/v3/decisions/{decisionId}/outcome</c> (INTEGRATION_SPEC §3.7).</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed class OutcomeRequestDto
 {

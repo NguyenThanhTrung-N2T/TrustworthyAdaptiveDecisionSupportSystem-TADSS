@@ -1,3 +1,4 @@
+using Shared.DecisionContractSDK.Decisions;
 using Shared.DecisionContractSDK.Domain;
 using Shared.DecisionContractSDK.DTOs.Decisions;
 using Shared.DecisionContractSDK.Enums;
@@ -81,7 +82,8 @@ public sealed class DecisionResponseComposer
                 })
                 .ToArray(),
             ApprovalExpiresAt = window.ApprovalExpiresAt,
-            EvaluatedAt = nowUtc
+            EvaluatedAt = nowUtc,
+            RiskAssessment = window.Status == DecisionStatus.APPROVED ? ToDto(outcome.Decision.RiskAssessment) : null
         };
 
         var record = new DecisionExecutionRecord(
@@ -144,4 +146,17 @@ public sealed class DecisionResponseComposer
 
         return rate;
     }
+
+    // Giải thích mức cọc chỉ đi ra wire cùng quyết định APPROVED (strategy chỉ gắn được vào APPROVED).
+    private static RiskAssessmentDto? ToDto(RiskAssessment? assessment) => assessment is null
+        ? null
+        : new RiskAssessmentDto
+        {
+            BaseDepositRate = assessment.BaseDepositRate,
+            RiskScore = assessment.RiskScore,
+            AdverseCount = assessment.AdverseCount,
+            SettledCount = assessment.SettledCount,
+            LastAdverseAt = assessment.LastAdverseAt,
+            CompletionsToBaseRate = assessment.CompletionsToBaseRate
+        };
 }

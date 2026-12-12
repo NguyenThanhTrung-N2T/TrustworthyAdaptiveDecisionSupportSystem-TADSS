@@ -33,7 +33,7 @@ namespace TADSS.IntegrationTests.Infrastructure;
 public abstract class DecisionApiTestBase : IntegrationTestBase
 {
     /// <summary>Đường dẫn collection quyết định.</summary>
-    protected const string DecisionsPath = "/api/v2/decisions";
+    protected const string DecisionsPath = "/api/v3/decisions";
 
     /// <summary>Mốc đồng hồ ban đầu của mọi test: trùng <c>requestedAt</c> của request mẫu (18/11/2026 09:15 +07:00).</summary>
     protected static readonly DateTimeOffset InitialInstant = new(2026, 11, 18, 2, 15, 0, TimeSpan.Zero);
@@ -130,7 +130,7 @@ public abstract class DecisionApiTestBase : IntegrationTestBase
     protected static string NewKey() => "it-" + Guid.NewGuid().ToString("N");
 
     /// <summary>
-    /// <c>POST /api/v2/decisions</c>. <paramref name="idempotencyKey"/> <c>null</c> thì không gửi header. Response 200 phải hợp lệ theo
+    /// <c>POST /api/v3/decisions</c>. <paramref name="idempotencyKey"/> <c>null</c> thì không gửi header. Response 200 phải hợp lệ theo
     /// <c>decision-result.schema.json</c> (CT-01).
     /// </summary>
     protected async Task<DecisionHttpResponse> PostDecisionAsync(
@@ -163,7 +163,7 @@ public abstract class DecisionApiTestBase : IntegrationTestBase
     }
 
     /// <summary>
-    /// <c>GET /api/v2/decisions/{decisionId}</c>. Response 200 phải hợp lệ theo <c>decision-detail.schema.json</c> (CT-01).
+    /// <c>GET /api/v3/decisions/{decisionId}</c>. Response 200 phải hợp lệ theo <c>decision-detail.schema.json</c> (CT-01).
     /// </summary>
     protected async Task<DecisionHttpResponse> GetDecisionAsync(Guid decisionId)
     {
@@ -177,7 +177,7 @@ public abstract class DecisionApiTestBase : IntegrationTestBase
     }
 
     /// <summary>
-    /// <c>POST /api/v2/decisions/{decisionId}/override</c>. Header <c>X-Idempotency-Key</c>/<c>X-Actor-Id</c> <c>null</c> thì không gửi. Response 200
+    /// <c>POST /api/v3/decisions/{decisionId}/override</c>. Header <c>X-Idempotency-Key</c>/<c>X-Actor-Id</c> <c>null</c> thì không gửi. Response 200
     /// phải hợp lệ theo <c>override-response.schema.json</c> (CT-01).
     /// </summary>
     protected async Task<DecisionHttpResponse> PostOverrideAsync(
@@ -211,7 +211,7 @@ public abstract class DecisionApiTestBase : IntegrationTestBase
     }
 
     /// <summary>
-    /// <c>POST /api/v2/decisions/{decisionId}/outcome</c>. <paramref name="idempotencyKey"/> <c>null</c> thì không gửi header. Response 200 phải hợp lệ
+    /// <c>POST /api/v3/decisions/{decisionId}/outcome</c>. <paramref name="idempotencyKey"/> <c>null</c> thì không gửi header. Response 200 phải hợp lệ
     /// theo <c>outcome-response.schema.json</c> (CT-01).
     /// </summary>
     protected async Task<DecisionHttpResponse> PostOutcomeAsync(Guid decisionId, string body, string? idempotencyKey)
@@ -235,7 +235,7 @@ public abstract class DecisionApiTestBase : IntegrationTestBase
     }
 
     /// <summary>
-    /// <c>GET /api/v2/decisions/pending-approvals{query}</c> (<paramref name="query"/> gồm cả dấu <c>?</c>, hoặc rỗng). Response 200 phải hợp lệ theo
+    /// <c>GET /api/v3/decisions/pending-approvals{query}</c> (<paramref name="query"/> gồm cả dấu <c>?</c>, hoặc rỗng). Response 200 phải hợp lệ theo
     /// <c>pending-approvals.schema.json</c> (CT-01).
     /// </summary>
     protected async Task<DecisionHttpResponse> GetPendingApprovalsAsync(string query)

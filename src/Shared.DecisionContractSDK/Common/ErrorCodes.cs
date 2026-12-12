@@ -1,7 +1,7 @@
 namespace Shared.DecisionContractSDK.Common;
 
 /// <summary>
-/// Mã lỗi của contract v2, trả trong trường <c>code</c> của RFC 7807 (INTEGRATION_SPEC §3.8).
+/// Mã lỗi của contract v3, trả trong trường <c>code</c> của RFC 7807 (INTEGRATION_SPEC §3.8).
 /// </summary>
 public static class ErrorCodes
 {

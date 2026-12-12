@@ -1,14 +1,14 @@
 openapi: 3.0.1
 info:
   title: TADSS Decision Runtime API
-  description: 'Decision Runtime của TADSS cho SmashCourt: đánh giá quyết định đặt sân (POST /api/v2/decisions), tra cứu chi tiết quyết định (GET /api/v2/decisions/{decisionId}), hàng chờ duyệt (GET /api/v2/decisions/pending-approvals), Manager duyệt hoặc từ chối (POST /api/v2/decisions/{decisionId}/override) và ghi kết cục thực tế (POST /api/v2/decisions/{decisionId}/outcome). Contract v2: INTEGRATION_SPEC.'
-  version: 2.0.0
+  description: 'Decision Runtime của TADSS cho SmashCourt: đánh giá quyết định đặt sân (POST /api/v3/decisions), tra cứu chi tiết quyết định (GET /api/v3/decisions/{decisionId}), hàng chờ duyệt (GET /api/v3/decisions/pending-approvals), Manager duyệt hoặc từ chối (POST /api/v3/decisions/{decisionId}/override) và ghi kết cục thực tế (POST /api/v3/decisions/{decisionId}/outcome). Contract v3: INTEGRATION_SPEC.'
+  version: 3.0.0
 paths:
-  /api/v2/decisions/pending-approvals:
+  /api/v3/decisions/pending-approvals:
     get:
       tags:
         - DecisionApprovals
-      summary: Lấy một trang hàng chờ duyệt của chi nhánh (`GET /api/v2/decisions/pending-approvals`).
+      summary: Lấy một trang hàng chờ duyệt của chi nhánh (`GET /api/v3/decisions/pending-approvals`).
       parameters:
         - name: branchId
           in: query
@@ -88,11 +88,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
-  '/api/v2/decisions/{decisionId}/override':
+  '/api/v3/decisions/{decisionId}/override':
     post:
       tags:
         - DecisionApprovals
-      summary: "Manager duyệt hoặc từ chối một quyết định đang chờ duyệt (`POST /api/v2/decisions/{decisionId}/override`). Gửi lại cùng\n`X-Idempotency-Key` và cùng nội dung thì trả lại bản đã lưu."
+      summary: "Manager duyệt hoặc từ chối một quyết định đang chờ duyệt (`POST /api/v3/decisions/{decisionId}/override`). Gửi lại cùng\n`X-Idempotency-Key` và cùng nội dung thì trả lại bản đã lưu."
       parameters:
         - name: decisionId
           in: path
@@ -209,11 +209,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
-  '/api/v2/decisions/{decisionId}/outcome':
+  '/api/v3/decisions/{decisionId}/outcome':
     post:
       tags:
         - DecisionOutcomes
-      summary: 'Ghi outcome của một quyết định (`POST /api/v2/decisions/{decisionId}/outcome`). Gửi lại cùng nội dung thì trả lại bản đã lưu.'
+      summary: 'Ghi outcome của một quyết định (`POST /api/v3/decisions/{decisionId}/outcome`). Gửi lại cùng nội dung thì trả lại bản đã lưu.'
       parameters:
         - name: decisionId
           in: path
@@ -321,11 +321,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
-  /api/v2/decisions:
+  /api/v3/decisions:
     post:
       tags:
         - Decisions
-      summary: "Đánh giá một yêu cầu đặt sân (`POST /api/v2/decisions`). Gửi lại cùng `X-Idempotency-Key` và cùng nội dung thì trả\nlại đúng response đã lưu."
+      summary: "Đánh giá một yêu cầu đặt sân (`POST /api/v3/decisions`). Gửi lại cùng `X-Idempotency-Key` và cùng nội dung thì trả\nlại đúng response đã lưu."
       parameters:
         - name: X-Idempotency-Key
           in: header
@@ -343,7 +343,7 @@ paths:
             type: string
             example: 018e3a2b-8a71-7000-8c24-998877665544
       requestBody:
-        description: Request v2 (INTEGRATION_SPEC §3.3).
+        description: Request v3 (INTEGRATION_SPEC §3.3).
         content:
           application/json:
             schema:
@@ -426,11 +426,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
-  '/api/v2/decisions/{decisionId}':
+  '/api/v3/decisions/{decisionId}':
     get:
       tags:
         - Decisions
-      summary: 'Tra cứu chi tiết một quyết định đã lưu (`GET /api/v2/decisions/{decisionId}`), kèm override và outcome nếu có.'
+      summary: 'Tra cứu chi tiết một quyết định đã lưu (`GET /api/v3/decisions/{decisionId}`), kèm override và outcome nếu có.'
       parameters:
         - name: decisionId
           in: path
@@ -558,8 +558,37 @@ components:
           description: 'Thời điểm hoàn tất gần nhất (tùy chọn, có offset).'
           format: date-time
           nullable: true
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerHistoryEventDto'
+          description: 'Tối đa 20 sự kiện có ngày gần nhất, mới nhất trước (tùy chọn; vắng mặt, `null` và danh sách rỗng là như nhau).'
+          nullable: true
       additionalProperties: false
       description: Lịch sử đặt chỗ của khách (INTEGRATION_SPEC §3.3).
+    CustomerHistoryEventDto:
+      required:
+        - occurredAt
+        - type
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/CustomerHistoryEventType'
+        occurredAt:
+          type: string
+          description: 'Thời điểm xảy ra (có offset), phải trước `requestedAt`.'
+          format: date-time
+      additionalProperties: false
+      description: Một sự kiện có ngày trong `customer.history.events` (INTEGRATION_SPEC §3.3).
+    CustomerHistoryEventType:
+      enum:
+        - COMPLETED
+        - NO_SHOW
+        - LATE_CANCELLED
+        - CANCELLED
+        - PAYMENT_EXPIRED
+      type: string
+      description: "Loại một sự kiện trong lịch sử có ngày của khách (contract v3, `history.events`); mỗi loại ứng với một bộ đếm của lịch sử.\nTrên wire là chuỗi đúng tên thành viên; số, chuỗi số và chữ thường bị từ chối."
     CustomerTier:
       enum:
         - STANDARD
@@ -609,7 +638,7 @@ components:
           description: Correlation id của request đánh giá (nếu có).
           nullable: true
       additionalProperties: false
-      description: 'Response `GET /api/v2/decisions/{decisionId}` (INTEGRATION_SPEC §3.4).'
+      description: 'Response `GET /api/v3/decisions/{decisionId}` (INTEGRATION_SPEC §3.4).'
     DecisionDetailResultDto:
       required:
         - approvalExpiresAt
@@ -617,6 +646,7 @@ components:
         - reasonCode
         - reasons
         - recommendations
+        - riskAssessment
         - status
         - strategyStatus
       type: object
@@ -648,6 +678,8 @@ components:
           description: Hạn duyệt; chỉ có khi Shared.DecisionContractSDK.Enums.DecisionStatus.NEED_APPROVAL.
           format: date-time
           nullable: true
+        riskAssessment:
+          $ref: '#/components/schemas/RiskAssessmentDto'
       additionalProperties: false
       description: 'Kết quả máy trong chi tiết quyết định, gồm trạng thái gốc của strategy.'
     DecisionOutcome:
@@ -731,7 +763,7 @@ components:
           description: Metadata không ảnh hưởng quyết định (tùy chọn).
           nullable: true
       additionalProperties: false
-      description: "Request `POST /api/v2/decisions` (INTEGRATION_SPEC §3.3). Thiếu trường bắt buộc, trường lạ, enum lạ\nhoặc thời gian thiếu offset làm deserialize thất bại (400 `VALIDATION_ERROR`)."
+      description: "Request `POST /api/v3/decisions` (INTEGRATION_SPEC §3.3). Thiếu trường bắt buộc, trường lạ, enum lạ\nhoặc thời gian thiếu offset làm deserialize thất bại (400 `VALIDATION_ERROR`)."
     DecisionResultDto:
       required:
         - approvalExpiresAt
@@ -744,6 +776,7 @@ components:
         - reasons
         - recommendations
         - reservationId
+        - riskAssessment
         - status
         - strategyName
         - strategyVersion
@@ -799,8 +832,10 @@ components:
           type: string
           description: Thời điểm đánh giá.
           format: date-time
+        riskAssessment:
+          $ref: '#/components/schemas/RiskAssessmentDto'
       additionalProperties: false
-      description: "Response 200 của `POST /api/v2/decisions` (INTEGRATION_SPEC §3.3).\nShared.DecisionContractSDK.DTOs.Decisions.DecisionResultDto.Deposit có ⇔ Shared.DecisionContractSDK.Enums.DecisionStatus.APPROVED; Shared.DecisionContractSDK.DTOs.Decisions.DecisionResultDto.ApprovalExpiresAt có ⇔\nShared.DecisionContractSDK.Enums.DecisionStatus.NEED_APPROVAL (INV-7). Hai trường này luôn xuất hiện trên wire, có thể là `null`."
+      description: "Response 200 của `POST /api/v3/decisions` (INTEGRATION_SPEC §3.3).\nShared.DecisionContractSDK.DTOs.Decisions.DecisionResultDto.Deposit có ⇔ Shared.DecisionContractSDK.Enums.DecisionStatus.APPROVED; Shared.DecisionContractSDK.DTOs.Decisions.DecisionResultDto.ApprovalExpiresAt có ⇔\nShared.DecisionContractSDK.Enums.DecisionStatus.NEED_APPROVAL (INV-7). Hai trường này luôn xuất hiện trên wire, có thể là `null`."
     DecisionStatus:
       enum:
         - APPROVED
@@ -902,7 +937,7 @@ components:
           description: Thời điểm xảy ra (có offset).
           format: date-time
       additionalProperties: false
-      description: 'Request `POST /api/v2/decisions/{decisionId}/outcome` (INTEGRATION_SPEC §3.7).'
+      description: 'Request `POST /api/v3/decisions/{decisionId}/outcome` (INTEGRATION_SPEC §3.7).'
     OutcomeResponseDto:
       required:
         - decisionId
@@ -963,7 +998,7 @@ components:
           description: Lý do (5..500 ký tự).
           nullable: true
       additionalProperties: false
-      description: "Request `POST /api/v2/decisions/{decisionId}/override` (INTEGRATION_SPEC §3.6). `APPROVE` bắt buộc\nđúng một trong `deposit.rate`/`deposit.amount`; `REJECT` không gửi `deposit` — runtime kiểm tra các ràng buộc này khi nhận request."
+      description: "Request `POST /api/v3/decisions/{decisionId}/override` (INTEGRATION_SPEC §3.6). `APPROVE` bắt buộc\nđúng một trong `deposit.rate`/`deposit.amount`; `REJECT` không gửi `deposit` — runtime kiểm tra các ràng buộc này khi nhận request."
     OverrideResponseDto:
       required:
         - action
@@ -1107,7 +1142,7 @@ components:
           type: boolean
           description: Có trang trước.
       additionalProperties: false
-      description: Kết quả phân trang của contract v2 (INTEGRATION_SPEC §3.5).
+      description: Kết quả phân trang của contract v3 (INTEGRATION_SPEC §3.5).
     ProblemDetails:
       type: object
       properties:
@@ -1129,7 +1164,7 @@ components:
           nullable: true
         code:
           type: string
-          description: Mã lỗi của contract v2 (INTEGRATION_SPEC §3.8); không có ở lỗi do framework dựng như 415.
+          description: Mã lỗi của contract v3 (INTEGRATION_SPEC §3.8); không có ở lỗi do framework dựng như 415.
         traceId:
           type: string
           description: Correlation id của request (trùng header X-Correlation-ID).
@@ -1184,6 +1219,44 @@ components:
           format: double
       additionalProperties: false
       description: Một item của request.
+    RiskAssessmentDto:
+      required:
+        - adverseCount
+        - baseDepositRate
+        - completionsToBaseRate
+        - lastAdverseAt
+        - riskScore
+        - settledCount
+      type: object
+      properties:
+        baseDepositRate:
+          type: number
+          description: 'Tỷ lệ cọc nền (khi không nâng) trong `[0, 1]`.'
+          format: double
+        riskScore:
+          type: number
+          description: 'Điểm rủi ro trong `[0, 1]`.'
+          format: double
+        adverseCount:
+          type: integer
+          description: Số lần thiệt hại được tính.
+          format: int32
+        settledCount:
+          type: integer
+          description: Số đơn đã kết thúc được tính.
+          format: int32
+        lastAdverseAt:
+          type: string
+          description: Thời điểm thiệt hại gần nhất (có offset) hoặc `null`.
+          format: date-time
+          nullable: true
+        completionsToBaseRate:
+          type: integer
+          description: Số lần hoàn tất thêm để cọc về mức nền (0..50); `null` khi cần nhiều hơn 50.
+          format: int32
+          nullable: true
+      additionalProperties: false
+      description: "Giải thích mức cọc do strategy tính theo rủi ro của khách (INTEGRATION_SPEC §3.3). Chỉ có khi quyết định là `APPROVED`\nvà strategy cung cấp; mọi trường luôn xuất hiện trên wire."
   securitySchemes:
     ApiKey:
       type: apiKey

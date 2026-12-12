@@ -10,14 +10,14 @@ namespace TADSS.Runtime.Api.Controllers;
 /// (bắt buộc theo §3.2 nhưng không được lưu), gọi service và trả kết quả. Mọi lỗi đi qua <c>GlobalExceptionHandler</c>.
 /// </summary>
 [ApiController]
-[Route("api/v2/decisions")]
+[Route("api/v3/decisions")]
 public class DecisionOutcomesController(IOutcomeService outcomeService) : ControllerBase
 {
     /// <summary>Media type của mọi phản hồi lỗi (RFC 7807), dùng cho tài liệu OpenAPI.</summary>
     private const string ProblemContentType = "application/problem+json";
 
     /// <summary>
-    /// Ghi outcome của một quyết định (<c>POST /api/v2/decisions/{decisionId}/outcome</c>). Gửi lại cùng nội dung thì trả lại bản đã lưu.
+    /// Ghi outcome của một quyết định (<c>POST /api/v3/decisions/{decisionId}/outcome</c>). Gửi lại cùng nội dung thì trả lại bản đã lưu.
     /// </summary>
     /// <param name="decisionId">Định danh quyết định do runtime cấp.</param>
     /// <param name="request">Kết cục và thời điểm xảy ra (INTEGRATION_SPEC §3.7).</param>

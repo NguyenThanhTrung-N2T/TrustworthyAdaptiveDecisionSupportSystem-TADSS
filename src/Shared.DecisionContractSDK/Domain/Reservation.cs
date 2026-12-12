@@ -6,9 +6,9 @@ using Shared.DecisionContractSDK.Enums;
 namespace Shared.DecisionContractSDK.Domain;
 
 /// <summary>
-/// Aggregate Root của một yêu cầu đánh giá v2: một hoặc nhiều item, khách, giá, tiền tệ, kênh, nhu cầu và múi giờ
-/// chi nhánh. Bất biến phổ quát được kiểm tra trong constructor (ADR-004); chính sách nghiệp vụ (thời lượng tối
-/// thiểu/tối đa) thuộc runtime (P-01).
+/// Aggregate Root của một yêu cầu đánh giá (contract v3): một hoặc nhiều item, khách, giá, tiền tệ, kênh, nhu cầu và múi giờ
+/// chi nhánh. Bất biến phổ quát được kiểm tra trong constructor (ADR-004), gồm cả "mọi sự kiện lịch sử có ngày xảy ra trước
+/// <see cref="RequestedAt"/>"; chính sách nghiệp vụ (thời lượng tối thiểu/tối đa) thuộc runtime (P-01).
 /// </summary>
 public sealed class Reservation
 {
@@ -111,6 +111,12 @@ public sealed class Reservation
         if (!Enum.IsDefined(channel))
         {
             throw new DomainInvariantException("INVALID_CHANNEL", $"Channel '{channel}' is not defined.", nameof(Channel));
+        }
+
+        if (customer.History is { } history && history.Events.Any(item => item.OccurredAt >= requestedAt))
+        {
+            throw new DomainInvariantException(
+                "INVALID_HISTORY_EVENTS", "History events must occur before RequestedAt.", nameof(CustomerHistory.Events));
         }
 
         ReservationId = reservationId;

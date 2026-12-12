@@ -21,7 +21,7 @@ public class ProblemDetailsSchemaFilter : ISchemaFilter
         schema.Properties["code"] = new OpenApiSchema
         {
             Type = "string",
-            Description = "Mã lỗi của contract v2 (INTEGRATION_SPEC §3.8); không có ở lỗi do framework dựng như 415."
+            Description = "Mã lỗi của contract v3 (INTEGRATION_SPEC §3.8); không có ở lỗi do framework dựng như 415."
         };
         schema.Properties["traceId"] = new OpenApiSchema
         {

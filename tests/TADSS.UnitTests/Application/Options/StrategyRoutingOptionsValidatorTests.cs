@@ -96,6 +96,42 @@ public class StrategyRoutingOptionsValidatorTests
     }
 
     /// <summary>
+    /// UT-20 (P6-81): <c>AdverseHistoryCounters</c> — tên lạ, rỗng, trùng (kể cả khác hoa thường) bị từ chối với thông báo nêu đường dẫn khóa phần tử và không in giá trị;
+    /// danh sách rỗng (mặc định), tên đúng không phân biệt hoa thường và đủ bốn bộ đếm đạt; <c>HasAdverseHistory</c> một mình là điều kiện hợp lệ cho rule.
+    /// </summary>
+    [Theory]
+    [Trait("CatalogId", "UT-20")]
+    [InlineData("Bogus", null, "Tadss:Routing:AdverseHistoryCounters:0")]
+    [InlineData("NoShow,Bogus", null, "Tadss:Routing:AdverseHistoryCounters:1")]
+    [InlineData("NoShow, ", null, "Tadss:Routing:AdverseHistoryCounters:1")]
+    [InlineData("NoShow,noshow", null, "Tadss:Routing:AdverseHistoryCounters:1")]
+    [InlineData("Cancelled,NoShow,CANCELLED", null, "Tadss:Routing:AdverseHistoryCounters:2")]
+    [InlineData("", "ok", null)]
+    [InlineData("noshow,LATECANCELLED", "ok", null)]
+    [InlineData("NoShow,LateCancelled,Cancelled,PaymentExpired", "ok", null)]
+    public void Validate_AdverseHistoryCounters_Theory(string counters, string? ok, string? expectedKey)
+    {
+        var options = new StrategyRoutingOptions
+        {
+            AdverseHistoryCounters = counters.Length == 0 ? [] : [.. counters.Split(',')],
+            Rules = [new RoutingRuleOptions { Name = "risk", Strategy = Mock, When = new RoutingConditionOptions { HasAdverseHistory = true } }]
+        };
+
+        var result = new StrategyRoutingOptionsValidator().Validate(null, options);
+
+        if (ok is not null)
+        {
+            result.Succeeded.Should().BeTrue(result.FailureMessage);
+            return;
+        }
+
+        result.Failed.Should().BeTrue();
+        var failure = result.Failures.Should().ContainSingle().Subject;
+        failure.Should().Contain(expectedKey!);
+        failure.Should().NotContain("Bogus");
+    }
+
+    /// <summary>
     /// Qua host thật (<c>ValidateOnStart</c> trong <c>AddApplication</c>): <c>DefaultStrategy</c> hợp lệ (kể cả strategy thay thế) thì host khởi động và router
     /// dùng nó làm mặc định. Thay cho <c>StrategyOptions_ValidActiveStrategyName_StartsHost_Theory</c>.
     /// </summary>

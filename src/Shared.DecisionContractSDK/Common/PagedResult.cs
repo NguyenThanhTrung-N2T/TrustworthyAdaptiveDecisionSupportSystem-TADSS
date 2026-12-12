@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace Shared.DecisionContractSDK.Common;
 
 /// <summary>
-/// Kết quả phân trang của contract v2 (INTEGRATION_SPEC §3.5).
+/// Kết quả phân trang của contract v3 (INTEGRATION_SPEC §3.5).
 /// </summary>
 /// <typeparam name="T">Kiểu phần tử.</typeparam>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

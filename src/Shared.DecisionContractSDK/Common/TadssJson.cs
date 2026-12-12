@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace Shared.DecisionContractSDK.Common;
 
 /// <summary>
-/// Cấu hình JSON duy nhất của contract v2, dùng chung cho API, audit payload và test.
+/// Cấu hình JSON duy nhất của contract v3, dùng chung cho API, audit payload và test.
 /// Tên thuộc tính phân biệt hoa thường (camelCase), số phải là số JSON (không nhận chuỗi số), trường lạ bị từ chối.
 /// Enum và thời gian được kiểm tra chặt bằng converter gắn trên kiểu/thuộc tính, nên cấu hình này
 /// <b>không</b> được thêm <see cref="JsonStringEnumConverter"/> toàn cục (converter toàn cục ghi đè converter trên kiểu).
@@ -15,7 +15,7 @@ public static class TadssJson
     public static JsonSerializerOptions Options { get; } = CreateReadOnlyOptions();
 
     /// <summary>
-    /// Áp cấu hình contract v2 lên một <see cref="JsonSerializerOptions"/> có sẵn (ví dụ options của ASP.NET Core):
+    /// Áp cấu hình contract v3 lên một <see cref="JsonSerializerOptions"/> có sẵn (ví dụ options của ASP.NET Core):
     /// camelCase, phân biệt hoa thường, số chặt (<see cref="JsonNumberHandling.Strict"/>), từ chối trường lạ.
     /// Ghi đè các giá trị lỏng hơn mà <see cref="JsonSerializerDefaults.Web"/> bật sẵn.
     /// </summary>
@@ -30,8 +30,8 @@ public static class TadssJson
         if (options.Converters.OfType<JsonStringEnumConverter>().Any())
         {
             throw new InvalidOperationException(
-                "Options đã có JsonStringEnumConverter toàn cục, làm enum v2 nhận chữ thường và chuỗi số. " +
-                "Hãy dùng options riêng cho contract v2 hoặc gỡ converter enum toàn cục trước khi gọi TadssJson.Apply.");
+                "Options đã có JsonStringEnumConverter toàn cục, làm enum v3 nhận chữ thường và chuỗi số. " +
+                "Hãy dùng options riêng cho contract v3 hoặc gỡ converter enum toàn cục trước khi gọi TadssJson.Apply.");
         }
 
         options.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;

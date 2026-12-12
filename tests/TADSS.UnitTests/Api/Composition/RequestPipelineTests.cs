@@ -21,7 +21,7 @@ namespace TADSS.UnitTests.Api.Composition;
 public class RequestPipelineTests : IClassFixture<DecisionsApiFactory>
 {
     private const string DevelopmentSettingsFile = "appsettings.Development.json";
-    private const string SwaggerPath = "/swagger/v2/swagger.json";
+    private const string SwaggerPath = "/swagger/v3/swagger.json";
 
     private readonly DecisionsApiFactory _factory;
 
@@ -38,7 +38,7 @@ public class RequestPipelineTests : IClassFixture<DecisionsApiFactory>
     {
         using var client = _factory.CreateClient();
         _factory.DecisionService.Behavior = _ => throw new InvalidOperationException("SECRET-pipeline-boom");
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v2/decisions")
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v3/decisions")
         {
             Content = new StringContent(ContractSamples.RequestJson, Encoding.UTF8, "application/json")
         };
@@ -56,7 +56,7 @@ public class RequestPipelineTests : IClassFixture<DecisionsApiFactory>
     }
 
     /// <summary>
-    /// Swagger chỉ có ở Development: <c>Testing</c> trả 404, <c>Development</c> trả 200 tại <c>/swagger/v2/swagger.json</c>. Host Development
+    /// Swagger chỉ có ở Development: <c>Testing</c> trả 404, <c>Development</c> trả 200 tại <c>/swagger/v3/swagger.json</c>. Host Development
     /// bỏ nguồn <c>appsettings.Development.json</c> nên test không phụ thuộc cấu hình cục bộ của người chạy.
     /// </summary>
     [Theory]

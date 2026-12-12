@@ -22,7 +22,7 @@ namespace TADSS.UnitTests.Api.Controllers;
 /// </summary>
 public class DecisionsControllerTests : IClassFixture<DecisionsApiFactory>
 {
-    private const string DecisionsPath = "/api/v2/decisions";
+    private const string DecisionsPath = "/api/v3/decisions";
     private const string ProblemContentType = "application/problem+json";
 
     private static readonly string[] ExtraMalformedBodyNames =

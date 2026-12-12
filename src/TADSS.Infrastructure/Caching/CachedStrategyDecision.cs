@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Shared.DecisionContractSDK.Decisions;
 using Shared.DecisionContractSDK.Enums;
 
@@ -25,6 +26,12 @@ internal sealed class CachedStrategyDecision
     /// <summary>Khuyến nghị kèm theo.</summary>
     public required List<CachedRecommendation> Recommendations { get; init; }
 
+    /// <summary>
+    /// Số liệu giải thích mức cọc (chỉ quyết định <c>APPROVED</c>); không ghi khi <c>null</c> nên bản ghi không có nó giống hệt định dạng cũ.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CachedRiskAssessment? RiskAssessment { get; init; }
+
     /// <summary>Chụp lại <paramref name="decision"/> để ghi vào Redis.</summary>
     public static CachedStrategyDecision From(StrategyDecision decision)
     {
@@ -41,13 +48,14 @@ internal sealed class CachedStrategyDecision
                 Type = item.Type,
                 Description = item.Description,
             })],
+            RiskAssessment = decision.RiskAssessment is { } assessment ? CachedRiskAssessment.From(assessment) : null,
         };
     }
 
     /// <summary>
     /// Dựng lại <see cref="StrategyDecision"/> qua factory đúng trạng thái.
     /// </summary>
-    /// <exception cref="InvalidDataException">Khi payload tự mâu thuẫn (tỷ lệ cọc không khớp trạng thái, khuyến nghị ngoài <c>NEED_APPROVAL</c>, phần tử null).</exception>
+    /// <exception cref="InvalidDataException">Khi payload tự mâu thuẫn (tỷ lệ cọc không khớp trạng thái, khuyến nghị ngoài <c>NEED_APPROVAL</c>, <c>riskAssessment</c> ngoài <c>APPROVED</c>, phần tử null).</exception>
     /// <exception cref="Shared.DecisionContractSDK.Domain.DomainInvariantException">Khi vi phạm invariant của <see cref="StrategyDecision"/>.</exception>
     public StrategyDecision ToDecision()
     {
@@ -65,13 +73,15 @@ internal sealed class CachedStrategyDecision
         {
             case DecisionStatus.APPROVED:
                 RequireNoRecommendations();
-                return StrategyDecision.Approve(
+                var approved = StrategyDecision.Approve(
                     DepositRate ?? throw new InvalidDataException("Quyết định APPROVED thiếu depositRate."),
                     ReasonCode,
                     Reasons);
+                return RiskAssessment is { } assessment ? approved.WithRiskAssessment(assessment.ToAssessment()) : approved;
 
             case DecisionStatus.NEED_APPROVAL:
                 RequireNoDepositRate();
+                RequireNoRiskAssessment();
                 return StrategyDecision.RequireApproval(
                     ReasonCode,
                     Reasons,
@@ -79,6 +89,7 @@ internal sealed class CachedStrategyDecision
 
             case DecisionStatus.REJECTED:
                 RequireNoDepositRate();
+                RequireNoRiskAssessment();
                 RequireNoRecommendations();
                 return StrategyDecision.Reject(ReasonCode, Reasons);
 
@@ -92,6 +103,14 @@ internal sealed class CachedStrategyDecision
         if (DepositRate is not null)
         {
             throw new InvalidDataException($"Quyết định {Status} không được có depositRate.");
+        }
+    }
+
+    private void RequireNoRiskAssessment()
+    {
+        if (RiskAssessment is not null)
+        {
+            throw new InvalidDataException($"Quyết định {Status} không được có riskAssessment.");
         }
     }
 

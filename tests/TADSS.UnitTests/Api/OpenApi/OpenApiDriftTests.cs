@@ -12,21 +12,21 @@ using Xunit;
 namespace TADSS.UnitTests.Api.OpenApi;
 
 /// <summary>
-/// CT-01 (tài liệu OpenAPI): <c>docs/contracts/openapi-v2.yaml</c> được SINH từ Swashbuckle của chính app (spec 4.2.1) và test này
-/// chỉ KIỂM TRA lệch, không bao giờ ghi đè file chuẩn. Khi lệch, bản thực tế được ghi ra <c>TestResults/openapi-v2.actual.yaml</c>
+/// CT-01 (tài liệu OpenAPI): <c>docs/contracts/openapi-v3.yaml</c> được SINH từ Swashbuckle của chính app (spec 4.2.1) và test này
+/// chỉ KIỂM TRA lệch, không bao giờ ghi đè file chuẩn. Khi lệch, bản thực tế được ghi ra <c>TestResults/openapi-v3.actual.yaml</c>
 /// (thư mục gốc repo, cạnh <c>baseline_public_api.actual.txt</c>) rồi test fail.
 /// Cách sinh lại có chủ đích: chạy <c>dotnet test --filter OpenApi_GeneratedDocument_MatchesCommittedFile</c>, xem lại bản
-/// <c>TestResults/openapi-v2.actual.yaml</c>, rồi <c>cp TestResults/openapi-v2.actual.yaml docs/contracts/openapi-v2.yaml</c>.
-/// JSON schema viết tay (<c>docs/contracts/schemas/v2</c>) vẫn là nguồn chuẩn; YAML này chỉ là tài liệu mô tả.
+/// <c>TestResults/openapi-v3.actual.yaml</c>, rồi <c>cp TestResults/openapi-v3.actual.yaml docs/contracts/openapi-v3.yaml</c>.
+/// JSON schema viết tay (<c>docs/contracts/schemas/v3</c>) vẫn là nguồn chuẩn; YAML này chỉ là tài liệu mô tả.
 /// </summary>
 public class OpenApiDriftTests : IClassFixture<DecisionsApiFactory>
 {
-    private const string DocumentName = "v2";
-    private const string PostPath = "/api/v2/decisions";
-    private const string GetPath = "/api/v2/decisions/{decisionId}";
-    private const string PendingPath = "/api/v2/decisions/pending-approvals";
-    private const string OverridePath = "/api/v2/decisions/{decisionId}/override";
-    private const string OutcomePath = "/api/v2/decisions/{decisionId}/outcome";
+    private const string DocumentName = "v3";
+    private const string PostPath = "/api/v3/decisions";
+    private const string GetPath = "/api/v3/decisions/{decisionId}";
+    private const string PendingPath = "/api/v3/decisions/pending-approvals";
+    private const string OverridePath = "/api/v3/decisions/{decisionId}/override";
+    private const string OutcomePath = "/api/v3/decisions/{decisionId}/outcome";
     private const string ProblemMediaType = "application/problem+json";
 
     private readonly DecisionsApiFactory _factory;
@@ -50,8 +50,8 @@ public class OpenApiDriftTests : IClassFixture<DecisionsApiFactory>
     public void OpenApi_GeneratedDocument_MatchesCommittedFile()
     {
         var actual = Serialize(GenerateDocument());
-        var committedPath = RepositoryPaths.Resolve("docs", "contracts", "openapi-v2.yaml");
-        var snapshotPath = RepositoryPaths.Resolve("TestResults", "openapi-v2.actual.yaml");
+        var committedPath = RepositoryPaths.Resolve("docs", "contracts", "openapi-v3.yaml");
+        var snapshotPath = RepositoryPaths.Resolve("TestResults", "openapi-v3.actual.yaml");
 
         var expected = File.Exists(committedPath) ? File.ReadAllText(committedPath, Encoding.UTF8) : string.Empty;
         if (Normalize(actual) != Normalize(expected))
@@ -61,21 +61,21 @@ public class OpenApiDriftTests : IClassFixture<DecisionsApiFactory>
         }
 
         File.Exists(committedPath).Should().BeTrue(
-            $"openapi-v2.yaml phải tồn tại tại '{committedPath}'; sinh lần đầu bằng cách sao chép '{snapshotPath}' vào đó.");
+            $"openapi-v3.yaml phải tồn tại tại '{committedPath}'; sinh lần đầu bằng cách sao chép '{snapshotPath}' vào đó.");
         Normalize(actual).Should().Be(
             Normalize(expected),
-            $"tài liệu OpenAPI sinh từ app phải khớp docs/contracts/openapi-v2.yaml. Bản thực tế đã ghi ra '{snapshotPath}'; nếu thay đổi là có chủ đích thì sao chép sang docs/contracts.");
+            $"tài liệu OpenAPI sinh từ app phải khớp docs/contracts/openapi-v3.yaml. Bản thực tế đã ghi ra '{snapshotPath}'; nếu thay đổi là có chủ đích thì sao chép sang docs/contracts.");
     }
 
-    /// <summary>Tài liệu chỉ có đúng năm operation v2 (đánh giá, chi tiết, hàng chờ, override, outcome), cùng nằm dưới base path <c>/api/v2</c>; không có v1.</summary>
+    /// <summary>Tài liệu chỉ có đúng năm operation v3 (đánh giá, chi tiết, hàng chờ, override, outcome), cùng nằm dưới base path <c>/api/v3</c>; không có v1, v2.</summary>
     [Fact]
     [Trait("CatalogId", "CT-01")]
-    public void OpenApi_ContainsOnlyV2DecisionOperations()
+    public void OpenApi_ContainsOnlyV3DecisionOperations()
     {
         var document = GenerateDocument();
 
         document.Paths.Keys.Should().BeEquivalentTo([PostPath, GetPath, PendingPath, OverridePath, OutcomePath]);
-        document.Paths.Keys.Should().OnlyContain(path => path.StartsWith("/api/v2/", StringComparison.Ordinal));
+        document.Paths.Keys.Should().OnlyContain(path => path.StartsWith("/api/v3/", StringComparison.Ordinal));
         var operations = document.Paths.SelectMany(path => path.Value.Operations.Select(op => (path.Key, op.Key))).ToList();
         operations.Should().BeEquivalentTo(new[]
         {
@@ -86,7 +86,7 @@ public class OpenApiDriftTests : IClassFixture<DecisionsApiFactory>
             (OutcomePath, OperationType.Post)
         });
         document.Servers.Should().BeNullOrEmpty("tài liệu phải xác định, không chứa URL máy chủ riêng của môi trường sinh");
-        document.Info.Version.Should().Be("2.0.0");
+        document.Info.Version.Should().Be("3.0.0");
         document.Paths.Keys.Should().NotContain(path => path.Contains("v1", StringComparison.OrdinalIgnoreCase));
     }
 

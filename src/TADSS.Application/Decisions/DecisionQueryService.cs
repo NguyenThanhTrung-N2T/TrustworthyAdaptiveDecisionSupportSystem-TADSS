@@ -60,7 +60,8 @@ public sealed class DecisionQueryService : IDecisionQueryService
                 ReasonCode = response.ReasonCode,
                 Reasons = response.Reasons,
                 Recommendations = response.Recommendations,
-                ApprovalExpiresAt = response.ApprovalExpiresAt
+                ApprovalExpiresAt = response.ApprovalExpiresAt,
+                RiskAssessment = response.RiskAssessment
             },
             Execution = new ExecutionDetailDto
             {

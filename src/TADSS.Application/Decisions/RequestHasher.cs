@@ -18,6 +18,9 @@ namespace TADSS.Application.Decisions;
 /// thường; giá trị vắng (<c>null</c>) ghi JSON <c>null</c> và giữ khóa; enum ghi đúng tên wire; số tiền và số đếm ghi
 /// thành chuỗi theo culture bất biến, bỏ số 0 vô nghĩa ở phần thập phân; <c>items</c> sắp xếp theo B-07 (thời gian bắt
 /// đầu, thời gian kết thúc, <c>resourceId</c>, <c>resourceTypeId</c>, <c>price</c>) để đổi thứ tự item không đổi hash.
+/// <c>history.events</c> chỉ được ghi khi có ít nhất một sự kiện, nên request không có <c>events</c>, có <c>events: []</c>
+/// và request kiểu v2 cũ cho cùng một hash như trước v3; khi có, sự kiện sắp xếp theo thời điểm UTC giảm dần rồi theo
+/// tên loại để hai sự kiện cùng thời điểm đổi chỗ không đổi hash.
 /// </remarks>
 public static class RequestHasher
 {
@@ -89,6 +92,7 @@ public static class RequestHasher
             writer.WriteString("lateCancelledCount", Format(history.LateCancelledCount));
             writer.WriteString("paymentExpiredCount", Format(history.PaymentExpiredCount));
             WriteNullableString(writer, "lastCompletedAt", history.LastCompletedAt is { } lastCompletedAt ? Format(lastCompletedAt) : null);
+            WriteEvents(writer, history.Events);
             writer.WriteEndObject();
         }
         else
@@ -97,6 +101,31 @@ public static class RequestHasher
         }
 
         writer.WriteEndObject();
+    }
+
+    // Danh sách rỗng hoặc vắng mặt không ghi gì để giữ nguyên hash của request không có sự kiện (tương thích v2).
+    private static void WriteEvents(Utf8JsonWriter writer, IReadOnlyList<CustomerHistoryEventDto>? events)
+    {
+        if (events is not { Count: > 0 })
+        {
+            return;
+        }
+
+        var ordered = events
+            .Select(item => (OccurredAt: Format(item.OccurredAt), Type: item.Type.ToString()))
+            .OrderByDescending(item => item.OccurredAt, StringComparer.Ordinal)
+            .ThenBy(item => item.Type, StringComparer.Ordinal);
+
+        writer.WriteStartArray("events");
+        foreach (var (occurredAt, type) in ordered)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("type", type);
+            writer.WriteString("occurredAt", occurredAt);
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
     }
 
     private static void WriteNullableString(Utf8JsonWriter writer, string propertyName, string? value)

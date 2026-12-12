@@ -6,22 +6,22 @@ using TADSS.Runtime.Api.Common;
 namespace TADSS.Runtime.Api.Controllers;
 
 /// <summary>
-/// API quyết định v2 (INTEGRATION_SPEC §3.3–3.4). Controller chỉ chuyển tiếp: kiểm tra header <c>X-Idempotency-Key</c>, gọi service
+/// API quyết định v3 (INTEGRATION_SPEC §3.3–3.4). Controller chỉ chuyển tiếp: kiểm tra header <c>X-Idempotency-Key</c>, gọi service
 /// và trả kết quả. Mọi lỗi (header, giải mã body, nghiệp vụ, hạ tầng) đi qua <c>GlobalExceptionHandler</c> nên controller không tự
 /// dựng <see cref="ProblemDetails"/>.
 /// </summary>
 [ApiController]
-[Route("api/v2/decisions")]
+[Route("api/v3/decisions")]
 public class DecisionsController(IDecisionService decisionService, IDecisionQueryService decisionQueryService) : ControllerBase
 {
     /// <summary>Media type của mọi phản hồi lỗi (RFC 7807), dùng cho tài liệu OpenAPI.</summary>
     private const string ProblemContentType = "application/problem+json";
 
     /// <summary>
-    /// Đánh giá một yêu cầu đặt sân (<c>POST /api/v2/decisions</c>). Gửi lại cùng <c>X-Idempotency-Key</c> và cùng nội dung thì trả
+    /// Đánh giá một yêu cầu đặt sân (<c>POST /api/v3/decisions</c>). Gửi lại cùng <c>X-Idempotency-Key</c> và cùng nội dung thì trả
     /// lại đúng response đã lưu.
     /// </summary>
-    /// <param name="request">Request v2 (INTEGRATION_SPEC §3.3).</param>
+    /// <param name="request">Request v3 (INTEGRATION_SPEC §3.3).</param>
     /// <param name="cancellationToken">Token hủy của request.</param>
     /// <returns>Quyết định đã đánh giá.</returns>
     /// <response code="200">Quyết định (mới, hoặc bản đã lưu khi replay cùng key và cùng nội dung).</response>
@@ -51,7 +51,7 @@ public class DecisionsController(IDecisionService decisionService, IDecisionQuer
     }
 
     /// <summary>
-    /// Tra cứu chi tiết một quyết định đã lưu (<c>GET /api/v2/decisions/{decisionId}</c>), kèm override và outcome nếu có.
+    /// Tra cứu chi tiết một quyết định đã lưu (<c>GET /api/v3/decisions/{decisionId}</c>), kèm override và outcome nếu có.
     /// </summary>
     /// <param name="decisionId">Định danh quyết định do runtime cấp.</param>
     /// <param name="cancellationToken">Token hủy của request.</param>

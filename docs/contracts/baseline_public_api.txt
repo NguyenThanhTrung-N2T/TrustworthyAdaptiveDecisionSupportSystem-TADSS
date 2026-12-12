@@ -1,6 +1,6 @@
-# Shared.DecisionContractSDK Public API Surface Snapshot v2.0.0
-# Assembly: Shared.DecisionContractSDK, Version=2.0.0.0
-# STATUS: FROZEN v2.0.0 BASELINE (Gate M5, 11/10/2026; thay đổi theo INTEGRATION_SPEC Mục 6)
+# Shared.DecisionContractSDK Public API Surface Snapshot v3.0.0
+# Assembly: Shared.DecisionContractSDK, Version=3.0.0.0
+# STATUS: FROZEN v3.0.0 BASELINE (thay v2.0.0 ở Epic 6D, P6-86; thay đổi theo INTEGRATION_SPEC Mục 6)
 --------------------------------------------------
 
 [class] Shared.DecisionContractSDK.Common.ContractValidationException : Exception, ISerializable
@@ -39,10 +39,16 @@
     .ctor()
     Int32 CancelledCount { get; set; }
     Int32 CompletedCount { get; set; }
+    IReadOnlyList`1 Events { get; set; }
     Nullable`1 LastCompletedAt { get; set; }
     Int32 LateCancelledCount { get; set; }
     Int32 NoShowCount { get; set; }
     Int32 PaymentExpiredCount { get; set; }
+
+[class] Shared.DecisionContractSDK.DTOs.Decisions.CustomerHistoryEventDto
+    .ctor()
+    DateTimeOffset OccurredAt { get; set; }
+    CustomerHistoryEventType Type { get; set; }
 
 [class] Shared.DecisionContractSDK.DTOs.Decisions.DecisionDetailDto
     .ctor()
@@ -63,6 +69,7 @@
     String ReasonCode { get; set; }
     IReadOnlyList`1 Reasons { get; set; }
     IReadOnlyList`1 Recommendations { get; set; }
+    RiskAssessmentDto RiskAssessment { get; set; }
     DecisionStatus Status { get; set; }
     DecisionStatus StrategyStatus { get; set; }
 
@@ -97,6 +104,7 @@
     IReadOnlyList`1 Reasons { get; set; }
     IReadOnlyList`1 Recommendations { get; set; }
     Guid ReservationId { get; set; }
+    RiskAssessmentDto RiskAssessment { get; set; }
     DecisionStatus Status { get; set; }
     String StrategyName { get; set; }
     String StrategyVersion { get; set; }
@@ -129,6 +137,15 @@
     Guid ResourceId { get; set; }
     Guid ResourceTypeId { get; set; }
     DateTimeOffset StartTime { get; set; }
+
+[class] Shared.DecisionContractSDK.DTOs.Decisions.RiskAssessmentDto
+    .ctor()
+    Int32 AdverseCount { get; set; }
+    Decimal BaseDepositRate { get; set; }
+    Nullable`1 CompletionsToBaseRate { get; set; }
+    Nullable`1 LastAdverseAt { get; set; }
+    Decimal RiskScore { get; set; }
+    Int32 SettledCount { get; set; }
 
 [class] Shared.DecisionContractSDK.DTOs.Governance.OverrideDepositDto
     .ctor()
@@ -194,6 +211,15 @@
     String Description { get; }
     RecommendationType Type { get; }
 
+[class] Shared.DecisionContractSDK.Decisions.RiskAssessment
+    .ctor(Decimal baseDepositRate, Decimal riskScore, Int32 adverseCount, Int32 settledCount, Nullable`1 lastAdverseAt, Nullable`1 completionsToBaseRate)
+    Int32 AdverseCount { get; }
+    Decimal BaseDepositRate { get; }
+    Nullable`1 CompletionsToBaseRate { get; }
+    Nullable`1 LastAdverseAt { get; }
+    Decimal RiskScore { get; }
+    Int32 SettledCount { get; }
+
 [class] Shared.DecisionContractSDK.Decisions.StrategyCachePolicy
     StrategyCachePolicy Disabled { get; }
     Boolean IsEnabled { get; }
@@ -205,10 +231,12 @@
     String ReasonCode { get; }
     IReadOnlyList`1 Reasons { get; }
     IReadOnlyList`1 Recommendations { get; }
+    RiskAssessment RiskAssessment { get; }
     DecisionStatus Status { get; }
     StrategyDecision Approve(Decimal depositRate, String reasonCode, IReadOnlyList`1 reasons)
     StrategyDecision Reject(String reasonCode, IReadOnlyList`1 reasons)
     StrategyDecision RequireApproval(String reasonCode, IReadOnlyList`1 reasons, IReadOnlyList`1 recommendations)
+    StrategyDecision WithRiskAssessment(RiskAssessment riskAssessment)
 
 [class] Shared.DecisionContractSDK.Domain.BranchCalendar
     .ctor(IEnumerable`1 peakWindows)
@@ -217,12 +245,20 @@
 
 [class] Shared.DecisionContractSDK.Domain.CustomerHistory
     .ctor(Int32 completedCount, Int32 noShowCount, Int32 cancelledCount, Int32 lateCancelledCount, Int32 paymentExpiredCount, Nullable`1 lastCompletedAt)
+    .ctor(Int32 completedCount, Int32 noShowCount, Int32 cancelledCount, Int32 lateCancelledCount, Int32 paymentExpiredCount, Nullable`1 lastCompletedAt, IReadOnlyList`1 events)
     Int32 CancelledCount { get; }
     Int32 CompletedCount { get; }
+    IReadOnlyList`1 Events { get; }
     Nullable`1 LastCompletedAt { get; }
     Int32 LateCancelledCount { get; }
     Int32 NoShowCount { get; }
     Int32 PaymentExpiredCount { get; }
+    Int32 CountOf(CustomerHistoryEventType type)
+
+[class] Shared.DecisionContractSDK.Domain.CustomerHistoryEvent
+    .ctor(CustomerHistoryEventType type, DateTimeOffset occurredAt)
+    DateTimeOffset OccurredAt { get; }
+    CustomerHistoryEventType Type { get; }
 
 [class] Shared.DecisionContractSDK.Domain.CustomerProfile
     .ctor(Boolean isGuest, Nullable`1 customerId, CustomerTier tier, Nullable`1 memberSince, CustomerHistory history)
@@ -277,6 +313,13 @@
 [enum] Shared.DecisionContractSDK.Enums.Channel : IComparable, IConvertible, IFormattable, ISpanFormattable
     ONLINE = 0
     WALK_IN = 1
+
+[enum] Shared.DecisionContractSDK.Enums.CustomerHistoryEventType : IComparable, IConvertible, IFormattable, ISpanFormattable
+    COMPLETED = 0
+    NO_SHOW = 1
+    LATE_CANCELLED = 2
+    CANCELLED = 3
+    PAYMENT_EXPIRED = 4
 
 [enum] Shared.DecisionContractSDK.Enums.CustomerTier : IComparable, IConvertible, IFormattable, ISpanFormattable
     STANDARD = 0

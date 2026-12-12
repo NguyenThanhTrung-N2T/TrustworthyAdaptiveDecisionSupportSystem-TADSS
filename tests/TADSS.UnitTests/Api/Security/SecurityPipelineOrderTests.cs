@@ -58,7 +58,7 @@ public class SecurityPipelineOrderTests : IClassFixture<DecisionsApiFactory>
             'a' => SecurityTestHost.Post(SecurityTestHost.RequestJsonOfSize(65537), correlationId: CorrelationId),
             'b' => SecurityTestHost.Post(ContractSamples.RequestJson, correlationId: CorrelationId),
             'c' => SecurityTestHost.Post(ContractSamples.RequestJson, TestApiKeys.DefaultKey, correlationId: CorrelationId),
-            'd' => new HttpRequestMessage(HttpMethod.Get, "/swagger/v2/swagger.json"),
+            'd' => new HttpRequestMessage(HttpMethod.Get, "/swagger/v3/swagger.json"),
             _ => new HttpRequestMessage(HttpMethod.Get, "/health/live")
         };
 

@@ -43,17 +43,17 @@ Cột *File* ghi đường dẫn tính từ gốc repo. Bảng này do `tools/do
 | `docs/architecture/adr/ADR-004-why-rich-domain-model.md` | hiện hành | ADR-004, Rich Domain Model (Accepted) |
 | `docs/architecture/adr/ADR-005-why-catboost-ml.md` | hiện hành | ADR-005, định hướng Khóa luận (ngoài phạm vi Đồ án 2) |
 | `docs/architecture/adr/ADR-014-policy-as-data.md` | lịch sử | ADR-014, chính sách quyết định là dữ liệu (Epic 6D đợt A; thu hồi 10/12/2026, P6-79) |
-| `docs/contracts/INTEGRATION_SPEC.md` | hiện hành | Contract v2, luồng tích hợp BE ↔ TADSS và bộ JSON schema v2 theo endpoint |
-| `docs/contracts/openapi-v2.yaml` | hiện hành | OpenAPI v2 sinh từ mã, khóa bởi `OpenApiDriftTests` |
-| `docs/contracts/baseline_public_api.txt` | hiện hành | Baseline bề mặt public của SDK, khóa bởi `PublicApiSurfaceTests` |
-| `docs/contracts/schemas/v2/decision-detail.schema.json` | hiện hành | JSON schema v2, chi tiết quyết định |
-| `docs/contracts/schemas/v2/decision-request.schema.json` | hiện hành | JSON schema v2, request đánh giá |
-| `docs/contracts/schemas/v2/decision-result.schema.json` | hiện hành | JSON schema v2, kết quả quyết định |
-| `docs/contracts/schemas/v2/outcome-request.schema.json` | hiện hành | JSON schema v2, request ghi outcome |
-| `docs/contracts/schemas/v2/outcome-response.schema.json` | hiện hành | JSON schema v2, response outcome |
-| `docs/contracts/schemas/v2/override-request.schema.json` | hiện hành | JSON schema v2, request override |
-| `docs/contracts/schemas/v2/override-response.schema.json` | hiện hành | JSON schema v2, response override |
-| `docs/contracts/schemas/v2/pending-approvals.schema.json` | hiện hành | JSON schema v2, hàng chờ duyệt |
+| `docs/contracts/INTEGRATION_SPEC.md` | hiện hành | Contract v3 (duy nhất), luồng tích hợp BE ↔ TADSS và bộ JSON schema v3 theo endpoint |
+| `docs/contracts/openapi-v3.yaml` | hiện hành | OpenAPI v3 sinh từ mã (thay `openapi-v2.yaml`), khóa bởi `OpenApiDriftTests` |
+| `docs/contracts/baseline_public_api.txt` | hiện hành | Baseline bề mặt public của SDK v3.0.0, khóa bởi `PublicApiSurfaceTests` |
+| `docs/contracts/schemas/v3/decision-detail.schema.json` | hiện hành | JSON schema v3, chi tiết quyết định |
+| `docs/contracts/schemas/v3/decision-request.schema.json` | hiện hành | JSON schema v3, request đánh giá |
+| `docs/contracts/schemas/v3/decision-result.schema.json` | hiện hành | JSON schema v3, kết quả quyết định |
+| `docs/contracts/schemas/v3/outcome-request.schema.json` | hiện hành | JSON schema v3, request ghi outcome |
+| `docs/contracts/schemas/v3/outcome-response.schema.json` | hiện hành | JSON schema v3, response outcome |
+| `docs/contracts/schemas/v3/override-request.schema.json` | hiện hành | JSON schema v3, request override |
+| `docs/contracts/schemas/v3/override-response.schema.json` | hiện hành | JSON schema v3, response override |
+| `docs/contracts/schemas/v3/pending-approvals.schema.json` | hiện hành | JSON schema v3, hàng chờ duyệt |
 | `docs/database/schema_smashcourt.sql` | hiện hành | Bản `pg_dump` schema DB SmashCourt (đầu vào của `tools/evidence/sql/verify-export.sh`) |
 | `docs/guides/CONFIGURATION_REFERENCE.md` | hiện hành | Bảng tham chiếu khóa cấu hình `Tadss:*` (kiểu, mặc định, ràng buộc), khớp mã bởi test DOC-4 |
 | `docs/guides/RUNBOOK.md` | hiện hành | Hướng dẫn chạy và vận hành duy nhất (11/11/2026, task 1.42): dev 4 repo, bản deploy + xem DB, CD và mã thoát `cd.sh`, Grafana Cloud, compose từng repo, lượt đánh giá TADSS (sáu bước, đọc kết quả, CSV RP), báo cáo tổng kết chất lượng (`python perf/board.py update` ⇒ `perf/results/BAO_CAO_MOI_NHAT.html`) và dashboard "Kiểm thử", đo hiệu năng `perf`, bảng sự cố, dọn Docker; thay `EVALUATION_RUN_GUIDE.md`, `DOCKER_COMMANDS.md`, `TEST_DASHBOARD.md`, `PERF_ENVIRONMENT.md` |
