@@ -41,7 +41,9 @@ PHASE6_COLUMNS = {
                  "approval_resolved_by", "approval_resolved_at", "approval_resolution_note", "cancel_reason",
                  "tadss_outcome_reported_at",
                  # Bổ sung P6-68 (30/11, phase6_6a7_cancel_refund_percent.sql): tỷ lệ hoàn ghi lúc hủy
-                 "cancel_refund_percent"),
+                 "cancel_refund_percent",
+                 # Bổ sung Epic 6D (T27, phase6_6d_deposit_explanation.sql): câu giải thích mức cọc bị nâng theo rủi ro
+                 "deposit_explanation"),
     "invoices": ("deposit_rate", "deposit_amount", "deposit_source", "hold_deadline"),
 }
 PHASE6_CONSTRAINTS = ("fk_bookings_approval_resolved_by", "chk_bookings_pending_approval", "chk_bookings_approval_resolution",

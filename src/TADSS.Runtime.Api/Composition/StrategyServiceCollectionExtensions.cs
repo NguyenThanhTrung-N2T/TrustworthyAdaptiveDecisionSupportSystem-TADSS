@@ -16,7 +16,8 @@ public static class StrategyServiceCollectionExtensions
     public const string FaultInjectionEnvironment = "Testing";
 
     /// <summary>
-    /// Đăng ký hai <c>RegisteredStrategy</c> (Default, MockAlternative) dựng từ <c>Tadss:Strategies:*</c> và lịch cao điểm.
+    /// Đăng ký ba <c>RegisteredStrategy</c> (Default, MockAlternative, RiskAdjusted) dựng từ <c>Tadss:Strategies:*</c> và lịch cao điểm.
+    /// Đăng ký vào registry không có nghĩa là nhận request: strategy nào chạy do <c>Tadss:Routing</c> / <c>Tadss:Shadow</c> chọn.
     /// Lỗi cấu hình làm registry không dựng được; <see cref="StartupTasks"/> resolve registry sớm nên ứng dụng không khởi động.
     /// Khi <paramref name="environment"/> là <see cref="FaultInjectionEnvironment"/> và <c>Tadss:Testing:FaultInjection:Enabled = true</c>
     /// thì strategy khớp <c>TargetStrategy</c> (hoặc mọi strategy khi để trống) được bọc <see cref="FaultInjectionStrategyDecorator"/>;
@@ -40,6 +41,11 @@ public static class StrategyServiceCollectionExtensions
             sp,
             faultInjectionAllowed,
             StrategyRegistrations.CreateMockAlternative(configuration, sp.GetRequiredService<BranchCalendar>())));
+        // Decorator (khi bật) bọc chính RiskAdjusted; bản Default bên trong là bản riêng, không bị bọc
+        services.AddSingleton(sp => WithFaultInjection(
+            sp,
+            faultInjectionAllowed,
+            StrategyRegistrations.CreateRiskAdjusted(configuration, sp.GetRequiredService<BranchCalendar>())));
 
         return services;
     }

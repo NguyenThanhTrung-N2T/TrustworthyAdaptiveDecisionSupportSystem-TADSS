@@ -158,7 +158,7 @@ codes:
     group_label: "Unit TADSS"
     systems: ["TADSS"]
     title: "Strategy RiskAdjusted (Epic 6D-C, plan 6D-C Mục 6.2): ma trận nền APPROVED / REJECTED / NEED_APPROVAL, khách sạch / vãng lai / lịch sử null, ranh giới p̂ và ngày, làm tròn, mã lý…"
-    criteria: "Mỗi ca có test; số kỳ vọng lấy từ file vector, không viết tay; nền ném lỗi thì lỗi lan ra"
+    criteria: "Mỗi ca có test; số kỳ vọng lấy từ file vector (tools/evidence/risk_vectors.py), không viết tay; C# trùng 100 % với risk_table.score trên mọi vector, không dung sai; nền ném lỗi th…"
     runner: ""
     tool: "xUnit"
     section: "4.1. UT — Unit test (TADSS)"
@@ -177,7 +177,7 @@ codes:
     group: "UT"
     group_label: "Unit TADSS"
     systems: ["TADSS"]
-    title: "Test thuộc tính của RiskAdjusted (lưới đầu vào sinh tất định: không bao giờ < nền, đơn điệu tăng theo k, giảm theo số lần chơi đủ, thêm COMPLETED không tăng cọc, đẩy sự kiện lùi x…"
+    title: "Test thuộc tính của RiskAdjusted (lưới đầu vào sinh tất định: không bao giờ < nền, đơn điệu tăng theo k, giảm theo số lần chơi đủ, thêm COMPLETED không tăng cọc khi danh sách < 20…"
     criteria: "Mọi thuộc tính đúng trên toàn lưới; chân dung P0, P4, P6 không được định tuyến, các chân dung còn lại được"
     runner: ""
     tool: "xUnit"

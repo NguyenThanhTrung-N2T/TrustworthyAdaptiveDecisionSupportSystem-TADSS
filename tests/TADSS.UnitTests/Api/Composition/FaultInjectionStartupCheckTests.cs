@@ -14,7 +14,7 @@ namespace TADSS.UnitTests.Api.Composition;
 /// </summary>
 public class FaultInjectionStartupCheckTests
 {
-    private static readonly string[] Registered = ["DefaultDecisionStrategy", "MockAlternativeDecisionStrategy"];
+    private static readonly string[] Registered = ["DefaultDecisionStrategy", "MockAlternativeDecisionStrategy", "RiskAdjustedDecisionStrategy"];
 
     private static IHostEnvironment Environment(string name) =>
         Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = name }).Environment;

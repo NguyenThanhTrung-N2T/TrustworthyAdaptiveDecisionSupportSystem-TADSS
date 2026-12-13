@@ -7,15 +7,16 @@ using TADSS.Application.Decisions;
 using TADSS.Infrastructure.Persistence;
 using TADSS.Strategies.Default;
 using TADSS.Strategies.MockAlternative;
+using TADSS.Strategies.RiskAdjusted;
 using TADSS.UnitTests.TestData;
 using Xunit;
 
 namespace TADSS.UnitTests.Architecture;
 
 /// <summary>
-/// UT-14: tỷ lệ cọc luôn có đúng 4 chữ số thập phân ở mọi tầng — hằng <c>MaxRateDecimals</c> của hai options strategy và của
+/// UT-14: tỷ lệ cọc luôn có đúng 4 chữ số thập phân ở mọi tầng — hằng <c>MaxRateDecimals</c> của ba options strategy và của
 /// <c>DecisionResponseComposer</c>, và scale của cột <c>deposit_rate</c> trong model EF (C-09, DECISION_PERSISTENCE_INVARIANTS).
-/// Đổi một nơi mà không đổi nơi kia sẽ làm response/DB lệch nhau, nên test khóa cả bốn.
+/// Đổi một nơi mà không đổi nơi kia sẽ làm response/DB lệch nhau, nên test khóa cả năm.
 /// </summary>
 public class RateScaleInvariantTests
 {
@@ -25,9 +26,9 @@ public class RateScaleInvariantTests
 
     /// <summary>Kiểu bắt buộc phải khai báo hằng <c>MaxRateDecimals</c> (để hằng bị xóa/đổi tên thì test vẫn đỏ chứ không pass rỗng).</summary>
     private static readonly Type[] RequiredOwners =
-        [typeof(DefaultStrategyOptions), typeof(MockAlternativeStrategyOptions), typeof(DecisionResponseComposer)];
+        [typeof(DefaultStrategyOptions), typeof(MockAlternativeStrategyOptions), typeof(RiskAdjustedStrategyOptions), typeof(DecisionResponseComposer)];
 
-    /// <summary>Hằng <c>MaxRateDecimals</c> (kể cả private) của mọi kiểu src đều bằng 4, có đủ ba chủ sở hữu, và scale cột <c>deposit_rate</c> cũng bằng 4.</summary>
+    /// <summary>Hằng <c>MaxRateDecimals</c> (kể cả private) của mọi kiểu src đều bằng 4, có đủ bốn chủ sở hữu, và scale cột <c>deposit_rate</c> cũng bằng 4.</summary>
     [Fact]
     [Trait("CatalogId", "UT-14")]
     public void RateDecimals_AreFourEverywhere()

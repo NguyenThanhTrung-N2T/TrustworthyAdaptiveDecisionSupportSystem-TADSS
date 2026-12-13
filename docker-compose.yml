@@ -197,6 +197,7 @@ services:
       Tadss__Shadow__SampleRate: "1"
       Tadss__Shadow__QueueCapacity: "10000"   # tối đa của validator; không phải giới hạn tổng request (worker tiêu thụ liên tục)
       Tadss__Strategies__MockAlternative__HighValueThreshold: "750"   # EUR, cùng lý do với Default (p90 giá trị đơn)
+      Tadss__Strategies__RiskAdjusted__ActiveTable: hotel-v1   # bảng EUR học từ dữ liệu khách sạn (bảng mặc định smashcourt-v1 là VND: đơn EUR sẽ chỉ nhận quyết định nền); RiskAdjusted chỉ được đăng ký, chưa có luật định tuyến / shadow nào chọn nó
     depends_on:
       eval-postgres:
         condition: service_healthy

@@ -14,6 +14,9 @@ internal static class DomainTestData
     /// <summary>Thứ Sáu 20/11/2026 18:00 giờ Việt Nam (giờ cao điểm theo lịch mặc định).</summary>
     public static readonly DateTimeOffset FridayPeakStart = new(2026, 11, 20, 18, 0, 0, TimeSpan.FromHours(7));
 
+    /// <summary>Thời điểm gửi yêu cầu của <see cref="CreateReservation"/>: 18/11/2026 09:15 giờ Việt Nam (gốc tính tuổi sự kiện có ngày).</summary>
+    public static readonly DateTimeOffset RequestedAt = new(2026, 11, 18, 9, 15, 0, TimeSpan.FromHours(7));
+
     /// <summary>Lịch cao điểm mặc định: thứ Hai–Sáu 17:00–21:00, thứ Bảy–Chủ Nhật 08:00–21:00.</summary>
     public static BranchCalendar StandardCalendar()
     {
@@ -61,7 +64,7 @@ internal static class DomainTestData
             totalPrice: totalPrice,
             currency: currency,
             channel: channel,
-            requestedAt: new DateTimeOffset(2026, 11, 18, 9, 15, 0, TimeSpan.FromHours(7)),
+            requestedAt: RequestedAt,
             demand: demand,
             metadata: metadata);
 }

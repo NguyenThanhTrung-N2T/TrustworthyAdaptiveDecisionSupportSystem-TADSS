@@ -18,6 +18,7 @@
     <ProjectReference Include="..\TADSS.Infrastructure\TADSS.Infrastructure.csproj" />
     <ProjectReference Include="..\TADSS.Strategies.Default\TADSS.Strategies.Default.csproj" />
     <ProjectReference Include="..\TADSS.Strategies.MockAlternative\TADSS.Strategies.MockAlternative.csproj" />
+    <ProjectReference Include="..\TADSS.Strategies.RiskAdjusted\TADSS.Strategies.RiskAdjusted.csproj" />
   </ItemGroup>
 
   <ItemGroup>

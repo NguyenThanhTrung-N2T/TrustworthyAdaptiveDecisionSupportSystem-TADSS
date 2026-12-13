@@ -84,10 +84,11 @@ internal static class SourceTree
     public const string RuntimeApi = "TADSS.Runtime.Api";
     public const string DefaultStrategy = "TADSS.Strategies.Default";
     public const string MockAlternativeStrategy = "TADSS.Strategies.MockAlternative";
+    public const string RiskAdjustedStrategy = "TADSS.Strategies.RiskAdjusted";
 
     /// <summary>Tên các project dưới <c>src/</c>.</summary>
     public static readonly string[] Projects =
-        [Sdk, Application, Infrastructure, RuntimeApi, DefaultStrategy, MockAlternativeStrategy];
+        [Sdk, Application, Infrastructure, RuntimeApi, DefaultStrategy, MockAlternativeStrategy, RiskAdjustedStrategy];
 
     /// <summary>Ba project lớp Clean Architecture của runtime (Application, Infrastructure, Runtime.Api).</summary>
     public static readonly string[] RuntimeProjects = [Application, Infrastructure, RuntimeApi];
@@ -100,6 +101,7 @@ internal static class SourceTree
         [RuntimeApi] = typeof(TADSS.Runtime.Api.Composition.PresentationServiceCollectionExtensions).Assembly,
         [DefaultStrategy] = typeof(TADSS.Strategies.Default.DefaultDecisionStrategy).Assembly,
         [MockAlternativeStrategy] = typeof(TADSS.Strategies.MockAlternative.MockAlternativeDecisionStrategy).Assembly,
+        [RiskAdjustedStrategy] = typeof(TADSS.Strategies.RiskAdjusted.RiskAdjustedDecisionStrategy).Assembly,
     };
 
     /// <summary>Assembly của một project src.</summary>

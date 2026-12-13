@@ -269,6 +269,7 @@ public class ComposeFixtureAlignmentTests
                 portability["Tadss__Telemetry__OtlpEndpoint"].Should().Be("http://eval-grafana:4317");
                 portability["Tadss__Validation__MaxItemMinutes"].Should().Be("100800", "phủ lưu trú dài nhất của dataset khách sạn (spike S-2)");
                 portability["Tadss__Strategies__Default__HighValueThreshold"].Should().Be("750", "ngưỡng giá trị cao tính bằng EUR (spike S-2)");
+                portability["Tadss__Strategies__RiskAdjusted__ActiveTable"].Should().Be("hotel-v1", "đơn EUR dùng bảng rủi ro EUR học từ dữ liệu khách sạn");
                 portability.Keys.Should().NotContain(key => key.Contains("FaultInjection", StringComparison.Ordinal) || key == "TADSS_FAULT_INJECTION_FILE", "PT không tiêm lỗi");
                 service.Should().NotContainKey("ports", "NG-5: không mở cổng host");
                 service.Should().NotContainKey("volumes", "NG-1: không mount file nào");

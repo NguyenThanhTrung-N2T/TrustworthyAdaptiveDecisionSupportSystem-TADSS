@@ -80,12 +80,15 @@ Bí danh dưới đây dùng trong mọi kịch bản. Tài liệu không ghi m�
 | `MGR-A2` | `BRANCH_MANAGER` | `CN-A` (Manager thứ hai) | E2E-07, 10. **Không dựng được (03/12, P6-70):** BE chỉ cho mỗi chi nhánh một Quản lý (`BranchManagerService` gỡ người cũ khi gán người mới) ⇒ đợt Playwright dùng `OWNER-1` làm người duyệt thứ hai |
 | `MGR-B1` | `BRANCH_MANAGER` | `CN-B` (Manager chi nhánh khác) | E2E-08 |
 | `STAFF-A1` | `STAFF` | `CN-A` | E2E-08, 09, 10, 13 |
-| `CUS-STD` | `CUSTOMER` | — | Khách hạng thấp nhất (`STANDARD` sau ánh xạ), lịch sử sạch (không có booking `NO_SHOW`, chưa từng để hết hạn thanh toán): các ca `APPROVED` (E2E-01, 05, 06, 09) và người đặt lại slot ở E2E-03 |
+| `CUS-STD` | `CUSTOMER` | — | Khách hạng thấp nhất (`STANDARD` sau ánh xạ), lịch sử sạch (không có booking `NO_SHOW`, chưa từng để hết hạn thanh toán, chưa từng hủy muộn tức đã trả cọc mà được hoàn dưới 100 %): các ca `APPROVED` (E2E-01, 05, 06, 09) và người đặt lại slot ở E2E-03 |
 | `CUS-EXPIRY` | `CUSTOMER` | — | Khách có ít nhất `PaymentExpiryRejectThreshold` (5) booking hủy vì hết hạn thanh toán, nhiều hơn số booking hoàn tất (dựng bằng SQL): ca bị từ chối (E2E-14, E2E-21) |
 | `CUS-SLV` | `CUSTOMER` | — | Khách hạng có giảm giá thành viên > 0 (hạng thứ hai trở lên), không có booking `NO_SHOW` hay hết hạn thanh toán: E2E-15, 22, 23 |
 | `CUS-RACE` | `CUSTOMER` | — | Khách tranh slot với `CUS-STD` ở E2E-17; là người **để đơn hết hạn** trong kịch bản đó (Mục 4.6) |
 | `CUS-NOSHOW` | `CUSTOMER` | — | Khách có đúng `NoShowReviewThreshold − 1` (1) booking `NO_SHOW` đã kết thúc (dựng bằng SQL): E2E-20 |
 | `CUS-REVIEW` | `CUSTOMER` | — | Khách tạo các đơn chờ duyệt (E2E-02, 03, 04, 05, 07, 08, 10, 11, 12) theo điều kiện N ở Mục 3.3; ở E2E-05 còn đặt slot thỏa điều kiện N khi cờ tắt |
+| `CUS-REFUND` | `CUSTOMER` | — | Khách **riêng** cho các kịch bản làm đổi lịch sử bằng hủy muộn: E2E-16 (ba đơn đã trả cọc, hủy ở mốc 100 %, 50 %, 0 %) và đơn hủy hoàn 50 % của E2E-25. Hủy muộn (đã trả cọc thành công, hoàn < 100 %) là thiệt hại trong lịch sử gửi TADSS; nếu dùng `CUS-STD` thì khách bị `RiskAdjusted` nâng cọc và mọi kịch bản sau trong cùng lượt tính cọc kỳ vọng sai (plan 6D-C Mục 11.3, T16). Lịch sử seed: sạch |
+| `CUS-P1`, `CUS-P3`, `CUS-P5`, `CUS-P6`, `CUS-P7`, `CUS-P9` | `CUSTOMER` | — | Chân dung khách của plan 6D-C Mục 6.1 cho nhóm R (E2E-26…38, chưa viết bằng Playwright), lịch sử dựng sẵn bằng SQL ở `e2e/setup/history.ts` (đếm đúng cách `CustomerHistoryCalculator` của BE): P1 một lần không đến (n 1, k 1); P3 bốn lần hủy muộn (hoàn 50 %, 50 %, 50 %, 0 %) và sáu lần chơi đủ (10, 4); P5 hạng thứ ba (GOLD), một lần không đến và năm lần chơi đủ (6, 1); P6 ba lần hủy sớm hoàn 100 % và hai lần chơi đủ (5, 0), hủy sớm không là thiệt hại; P7 một lần không đến, kịch bản tự thêm lần chơi đủ (R8); P9 một lần không đến cách đây 400 ngày (suy giảm theo thời gian, contract v3) |
+| `CUS-R6`, `CUS-R11`, `CUS-R12` | `CUSTOMER` | — | Khách riêng của các kịch bản nhóm R làm **đổi** lịch sử: R6 (trả cọc rồi hủy ở mốc 50 %), R11 (không trả tiền, hết hạn), R12 (hủy sớm hoàn 100 %). Mỗi khách có hình dạng P1 (một lần không đến) để đơn đầu bị nâng cọc. Khách của kịch bản chỉ đọc (R2, R3, R10, R13…) dọn đơn bằng quyền nhân viên (`STAFF_CANCELLED`, không vào lịch sử), không bằng hủy của khách |
 
 Khách vãng lai không dùng trong E2E đặt online: từ Phase 6 đặt sân online bắt buộc đăng nhập `CUSTOMER` (DEPOSIT_APPROVAL_API P6-01; FE đã chỉ cho đặt khi đăng nhập từ 12/05/2026). Khách vãng lai chỉ xuất hiện ở đặt tại quầy (E2E-13). Mọi email của persona là địa chỉ thử `@smashcourt.test`, số điện thoại là số thử. **Mỗi lượt chạy dựng tài khoản khách mới** (P6-72): lịch sử khách là đầu vào của TADSS, tài khoản dùng lại qua nhiều lượt sẽ mang lịch sử của lượt trước làm đổi quyết định (Mục 4.6).
 
@@ -124,7 +127,7 @@ Số cọc kỳ vọng: `depositAmount = round(F × rate)`, VND không có chữ
 
 ### 3.4. Dựng và dọn dữ liệu
 
-1. Dữ liệu thử dựng trên DB của bản deploy bằng lệnh dựng của bộ Playwright ([plan F17](../../spec/PHASE6_PLAN_6B-F17_PLAYWRIGHT_E2E.md) Mục 2): tài khoản theo Mục 3.1 (khách tạo mới mỗi lượt), chi nhánh, sân, giá, dịch vụ, khuyến mãi theo Mục 3.2; lịch sử không tạo được qua giao diện (hạng, `NO_SHOW` cho N2 và `CUS-NOSHOW`, hết hạn thanh toán cho `CUS-EXPIRY`) tạo bằng SQL. Lệnh dựng chạy lại được nhiều lần.
+1. Dữ liệu thử dựng trên DB của bản deploy bằng lệnh dựng của bộ Playwright ([plan F17](../../spec/PHASE6_PLAN_6B-F17_PLAYWRIGHT_E2E.md) Mục 2): tài khoản theo Mục 3.1 (khách tạo mới mỗi lượt), chi nhánh, sân, giá, dịch vụ, khuyến mãi theo Mục 3.2; lịch sử không tạo được qua giao diện (hạng, `NO_SHOW` cho N2 và `CUS-NOSHOW`, hết hạn thanh toán cho `CUS-EXPIRY`, chân dung `CUS-P*` gồm đơn hoàn tất, không đến, hủy muộn và hủy sớm có hóa đơn, thanh toán, khoản hoàn khớp sổ cái) tạo bằng SQL. Lệnh dựng chạy lại được nhiều lần.
 2. Sau đợt: hủy đơn còn mở, khóa tài khoản thử (`INACTIVE`), chuyển chi nhánh thử `INACTIVE`.
 3. Không bao giờ sửa dữ liệu của Neon `main` hay `tadss-dev`; migration mới của DB TADSS không được tự áp (D-05).
 
@@ -195,6 +198,8 @@ Một kịch bản **đạt** khi mọi kỳ vọng của mọi bước đúng, 
 - **Thanh toán giả.** Bước "thanh toán", "thanh toán sandbox", "VNPay → callback và IPN" trong các kịch bản đều làm như sau: lấy `vnp_TxnRef`, `vnp_Amount`, `vnp_ExpireDate` từ `paymentUrl` mà BE trả; ký bộ tham số kết quả bằng HMAC-SHA512 với khóa sandbox của bản deploy (như BE `VnPayHelper`); gửi IPN `GET /api/payments/vnpay/ipn?...` thẳng tới BE; mở trang quay về của FE `/payment/result?...` với cùng bộ tham số (FE gọi `POST /api/payments/vnpay/confirm`). Thành công: `vnp_ResponseCode = 00`; khách hủy giao dịch: `24`. "Số tiền trên VNPay" = `vnp_Amount / 100`. Không gửi IPN cho link đã quá `vnp_ExpireDate` (VNPay thật chặn), trừ E2E-19 là ca cố ý tiền về muộn.
 - **Không để đơn của khách dùng chung hết hạn thanh toán.** Khách STANDARD / SILVER chỉ được giảm cọc giờ thấp điểm khi chưa từng để hết hạn thanh toán, và từ 5 lần hết hạn (nhiều hơn số lần hoàn tất) thì bị `REJECTED`. Vì vậy đơn thừa của `CUS-STD`, `CUS-SLV`, `CUS-REVIEW`, `CUS-NOSHOW` được dọn bằng cách **hủy** (khách hủy đơn chưa trả, không hoàn), không để job hết hạn. Kịch bản cần một đơn hết hạn (E2E-17) dùng `CUS-RACE`.
 - **Hủy để dọn** ghi lý do `CUSTOMER_CANCELLED`, không đổi tỷ lệ cọc của khách.
+- **Khách dùng chung không được làm đổi lịch sử bằng thiệt hại (T16).** Từ khi `RiskAdjusted` là PRIMARY, khách có không đến hoặc hủy muộn bị nâng cọc, nên `CUS-STD`, `CUS-SLV`, `CUS-RACE` không được hủy muộn (đã trả cọc, hoàn dưới 100 %), không được không đến và không được để đơn hết hạn thanh toán. Kịch bản cần hủy muộn dùng `CUS-REFUND` (E2E-16, đơn hoàn 50 % của E2E-25). Khách chân dung `CUS-P*` và `CUS-R*` (Mục 3.1) dọn đơn bằng quyền nhân viên hoặc chủ (`STAFF_CANCELLED`, không vào lịch sử), không bằng hủy của khách: khách tự hủy đơn chưa trả cũng thành `Cancelled`, làm `n` tăng và đổi mức cọc của đơn kế tiếp.
+- **Chạy lại sau T16.** Tệp trạng thái lượt trước (`e2e/.auth/secret.json`) không có các khách mới (`CUS-REFUND`, `CUS-P*`, `CUS-R*`), nên phải dựng lại dữ liệu (`npm run test:e2e`, hoặc `-- --project=seed --no-deps`) trước lượt đầu tiên; chạy riêng một project trên tệp cũ sẽ lỗi `undefined` ở các khách mới.
 
 ---
 
@@ -572,11 +577,11 @@ Người thua có thể bị chặn ở bước kiểm DB của BE, ở TADSS (`
 
 **Mục tiêu:** số tiền hoàn khách thấy trước khi hủy, số BE ghi và số nhân viên xác nhận là một; mốc chính sách chọn đúng; tiền hoàn nhận bằng tiền mặt tại chi nhánh đặt sân.
 
-**Điều kiện trước:** `CUS-STD` có ba đơn đã trả cọc (D1, D2, D3), giờ bắt đầu lần lượt cách lúc hủy hơn 24 giờ, từ 2 tới 24 giờ, dưới 2 giờ (hôm nay, chưa tới giờ chơi) theo chính sách của bản deploy (Mục 3.2); `STAFF-A1` đăng nhập.
+**Điều kiện trước:** `CUS-REFUND` (khách riêng, Mục 3.1) có ba đơn đã trả cọc (D1, D2, D3), giờ bắt đầu lần lượt cách lúc hủy hơn 24 giờ, từ 2 tới 24 giờ, dưới 2 giờ (hôm nay, chưa tới giờ chơi) theo chính sách của bản deploy (Mục 3.2); `STAFF-A1` đăng nhập.
 
 | # | Tác nhân → thao tác | Kỳ vọng |
 | :---: | :--- | :--- |
-| 1 | `CUS-STD` mở hộp hủy của từng đơn | UI: "Bạn được hoàn" lần lượt = D1 (100 %), `round(D2 × 50 %)`, 0; câu nhận tiền mặt tại chi nhánh đặt sân |
+| 1 | `CUS-REFUND` mở hộp hủy của từng đơn | UI: "Bạn được hoàn" lần lượt = D1 (100 %), `round(D2 × 50 %)`, 0; câu nhận tiền mặt tại chi nhánh đặt sân |
 | 2 | Xác nhận hủy từng đơn | API: `POST /api/me/bookings/{id}/cancel`; đơn có tiền hoàn > 0 ⇒ `CANCELLED_PENDING_REFUND`, số chờ hoàn = số ở bước 1; đơn thứ ba (hoàn 0 %) ⇒ `CANCELLED`, không vào hàng chờ hoàn |
 | 3 | `STAFF-A1` mở "Chờ hoàn tiền" | Chỉ có hai đơn đầu; "Cần hoàn" = số ở bước 1 |
 | 4 | `STAFF-A1` xác nhận hoàn từng đơn | Hộp xác nhận ghi đúng số; đơn rời hàng chờ, `CANCELLED_REFUNDED`; khách thấy "Đã hoàn" đúng số |
@@ -775,7 +780,7 @@ Người thua có thể bị chặn ở bước kiểm DB của BE, ở TADSS (`
 
 | # | Tác nhân → thao tác | Kỳ vọng |
 | :---: | :--- | :--- |
-| 1 | Trong một phiên: 2 đơn online `APPROVED` đã trả, 1 đơn chờ duyệt, 1 đơn tại quầy, 1 đơn khách hủy có hoàn, 1 đơn hoàn tất qua check-out | Mỗi thao tác thành công như các kịch bản tương ứng |
+| 1 | Trong một phiên: 2 đơn online `APPROVED` đã trả, 1 đơn chờ duyệt, 1 đơn tại quầy, 1 đơn khách hủy có hoàn (của `CUS-REFUND`, vì hủy hoàn 50 % là hủy muộn trong lịch sử khách), 1 đơn hoàn tất qua check-out | Mỗi thao tác thành công như các kịch bản tương ứng |
 | 2 | `STAFF-A1` xem bảng tóm tắt và các tab lọc | Số đơn theo trạng thái = S0 + các đơn vừa tạo theo trạng thái cuối; "Chờ hoàn tiền" = S0 + 1 |
 | 3 | `MGR-A1` xem menu | Badge "Duyệt cọc" = số đơn đang chờ duyệt (F10), tự giảm sau khi duyệt |
 | 4 | So doanh thu trên bảng | Doanh thu = S0 + `finalTotal` của đơn hoàn tất qua check-out (đơn duy nhất có hóa đơn `PAID`) |

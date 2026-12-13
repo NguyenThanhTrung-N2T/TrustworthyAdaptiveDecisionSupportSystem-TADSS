@@ -5,7 +5,7 @@ namespace TADSS.UnitTests.TestData;
 
 /// <summary>
 /// Chân dung khách P0…P10 của plan 6D-C Mục 6.1 (lịch sử <c>n</c> lần đặt, <c>k</c> lần thiệt hại), dùng chung cho test định tuyến <c>HasAdverseHistory</c>,
-/// test strategy <c>RiskAdjusted</c> và IT-17. Chỉ chứa phần dữ liệu khách (bộ đếm, hạng); số kỳ vọng về cọc nằm ở file vector của strategy, không ở đây.
+/// test strategy <c>RiskAdjusted</c> và IT-17. Chỉ chứa phần dữ liệu khách (bộ đếm, hạng; P9 thêm sự kiện có ngày); số kỳ vọng về cọc nằm ở file vector của strategy, không ở đây.
 /// <see cref="RoutedToRiskAdjusted"/> là kỳ vọng định tuyến với bộ đếm mặc định (<c>NoShow</c> + <c>LateCancelled</c>).
 /// </summary>
 internal static class CustomerPersonas
@@ -53,8 +53,28 @@ internal static class CustomerPersonas
     /// <summary>2 lần không đến (2, 2).</summary>
     public static CustomerProfile P8() => Member(CustomerTier.STANDARD, completed: 0, noShow: 2);
 
-    /// <summary>Như P1 nhưng lần không đến cách đây 400 ngày (bộ đếm vẫn là 1; trọng số theo ngày thuộc contract v3).</summary>
-    public static CustomerProfile P9() => Member(CustomerTier.STANDARD, completed: 0, noShow: 1);
+    /// <summary>Tuổi (ngày) lần không đến của P9: thiệt hại nhẹ đi nhưng vẫn bị nâng.</summary>
+    public const int P9NoShowAgeDays = 400;
+
+    /// <summary>Tuổi (ngày) lần không đến của biến thể P9b: đủ cũ để về mức nền.</summary>
+    public const int P9bNoShowAgeDays = 1000;
+
+    /// <summary>
+    /// Như P1 nhưng lần không đến là sự kiện có ngày (contract v3 <c>history.events</c>) cách <see cref="DomainTestData.RequestedAt"/>
+    /// <paramref name="noShowAgeDays"/> ngày (mặc định 400; P9b dùng <see cref="P9bNoShowAgeDays"/>). Bộ đếm vẫn (1, 1).
+    /// </summary>
+    /// <param name="noShowAgeDays">Số ngày từ lần không đến tới lúc gửi yêu cầu.</param>
+    public static CustomerProfile P9(int noShowAgeDays = P9NoShowAgeDays) =>
+        DomainTestData.CreateMember(
+            CustomerTier.STANDARD,
+            new CustomerHistory(
+                completedCount: 0,
+                noShowCount: 1,
+                cancelledCount: 0,
+                lateCancelledCount: 0,
+                paymentExpiredCount: 0,
+                lastCompletedAt: null,
+                events: [new CustomerHistoryEvent(CustomerHistoryEventType.NO_SHOW, DomainTestData.RequestedAt.AddDays(-noShowAgeDays))]));
 
     /// <summary>Như P1, đặt đơn lớn (phần đơn lớn thuộc reservation, không thuộc hồ sơ khách).</summary>
     public static CustomerProfile P10() => Member(CustomerTier.STANDARD, completed: 0, noShow: 1);

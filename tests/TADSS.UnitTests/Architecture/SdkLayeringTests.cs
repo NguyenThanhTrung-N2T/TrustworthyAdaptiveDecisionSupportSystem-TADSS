@@ -3,6 +3,7 @@ using FluentAssertions;
 using Shared.DecisionContractSDK.Domain;
 using TADSS.Strategies.Default;
 using TADSS.Strategies.MockAlternative;
+using TADSS.Strategies.RiskAdjusted;
 using Xunit;
 
 namespace TADSS.UnitTests.Architecture;
@@ -51,6 +52,7 @@ public class SdkLayeringTests
     [Trait("CatalogId", "UT-09")]
     [InlineData(typeof(DefaultDecisionStrategy))]
     [InlineData(typeof(MockAlternativeDecisionStrategy))]
+    [InlineData(typeof(RiskAdjustedDecisionStrategy))]
     public void Strategies_ReferenceOnlySdk_AmongSystemAssemblies(Type strategyType)
     {
         var referenced = strategyType.Assembly.GetReferencedAssemblies()

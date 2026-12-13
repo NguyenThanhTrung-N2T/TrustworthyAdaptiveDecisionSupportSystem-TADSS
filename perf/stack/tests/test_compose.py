@@ -136,3 +136,5 @@ def test_rule_strategies_run_without_decision_cache_like_deploy():
     env = _environment("tadss")
     assert env["Tadss__Strategies__Default__CacheTtlMinutes"] == "0"
     assert env["Tadss__Strategies__MockAlternative__CacheTtlMinutes"] == "0"
+    # RiskAdjusted không cache và từ chối khóa CacheTtlMinutes (khóa lạ ⇒ không khởi động)
+    assert not [key for key in env if key.startswith("Tadss__Strategies__RiskAdjusted__CacheTtlMinutes")]
