@@ -72,6 +72,7 @@ Cột *File* ghi đường dẫn tính từ gốc repo. Bảng này do `tools/do
 | `docs/research/EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md` | hiện hành | Danh mục kiểm thử, KPI SC1–SC8, quy tắc DOC-1…DOC-4 |
 | `docs/research/E2E_TEST_SPECIFICATION.md` | hiện hành | Đặc tả từng bước các kịch bản E2E-01…E2E-14 (T5.27): dữ liệu thử, bước, quan sát kỳ vọng, minh chứng, truy vết |
 | `docs/research/DATASET_SCHEMA_SPECIFICATION.md` | hiện hành | Cấu trúc dataset và Evidence Pack |
+| `docs/research/PREREGISTRATION_RISK_ADJUSTED.md` | hiện hành | Đăng ký trước đánh giá hiệu quả `RiskAdjusted` trên tập kiểm tra khách sạn (Epic 6D-C, T11, P6-93): dữ liệu và SHA-256, nhóm so sánh, chỉ số G-B/C/D, luật kết luận viết thành điều kiện, lưới 12 bộ tham số và luật chọn với kết quả hai dải, script mở tập kiểm tra một lần và mã băm, bảng độ nhạy `HalfLifeDays`; không sửa sau khi mở tập kiểm tra (T12) |
 | `docs/research/RESEARCH_THESIS_DEFENSE.md` | lịch sử | Định hướng Khóa luận ban đầu (khung ATDA), ảnh chụp 13/11/2026. Thay thế: `docs/planning/PROPOSAL_KHOA_LUAN.md` |
 | `docs/research/RESEARCH_PROBLEM_BACKLOG.md` | lịch sử | Khảo sát tiền đề trước khi khóa phạm vi, ảnh chụp 27/09/2026. Thay thế: `docs/planning/PROPOSAL_DO_AN_2.md` |
 | `src/Shared.DecisionContractSDK/README.md` | hiện hành | Giới thiệu SDK `Shared.DecisionContractSDK` (đóng gói vào NuGet) |

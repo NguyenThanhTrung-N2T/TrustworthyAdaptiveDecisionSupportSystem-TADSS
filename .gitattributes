@@ -3,3 +3,11 @@
 
 # Ảnh chụp chính sách hủy SmashCourt: SHA-256 tính trên byte của file (ghi vào manifest), nên cố định LF để tái lập giữa Windows và Linux
 /tools/evidence/config/*.json text eol=lf
+
+# Đăng ký trước của Epic 6D-C (T11): SHA-256 ghi trong docs/research/PREREGISTRATION_RISK_ADJUSTED.md tính trên byte LF, giữ LF ở mọi máy để kiểm lại được
+/tools/evidence/preregistered_test.py text eol=lf
+/tools/evidence/risk_selection.py text eol=lf
+/tools/evidence/risk_table.py text eol=lf
+/tools/evidence/hotel_adapter.py text eol=lf
+/tools/evidence/policy_metrics.py text eol=lf
+/docs/research/PREREGISTRATION_RISK_ADJUSTED.md text eol=lf
