@@ -102,6 +102,15 @@ WEIGHT_HALF_LIVES = (1, 30, 90, 180, 365, 730, 36_500, 2_147_483_647)
 INT64_MAX = 9_223_372_036_854_775_807
 
 
+def _log_uniform(span: int, u: float) -> int:
+    """`floor(span ** u)` bằng Decimal (đúng cho mọi nền tảng): `span ** u` kiểu float dùng libm nên Windows và Linux lệch ulp, làm vector đổi theo máy."""
+    from decimal import Decimal, localcontext
+
+    with localcontext() as ctx:
+        ctx.prec = 60
+        return int((Decimal(span).ln() * Decimal(u)).exp())
+
+
 def weight_vectors(seed: int = WEIGHT_SEED, count: int = 1000) -> dict[str, Any]:
     """Vector trọng số `event_weight` ↔ C# `RiskEventWeight.Of` (so từng chữ số): biên (tuổi 0, 1 tick, quanh đúng 1 / 2 / 63 / 64 nửa đời,
     `long.MaxValue`) cho mọi nửa đời mẫu, rồi `count` cặp ngẫu nhiên có seed (tuổi phân bố theo log tới 200 nửa đời, nửa đời 1…5.000 ngày)."""
@@ -117,7 +126,7 @@ def weight_vectors(seed: int = WEIGHT_SEED, count: int = 1000) -> dict[str, Any]
     for _ in range(count):
         half_life = rng.choice(WEIGHT_HALF_LIVES) if rng.random() < 0.3 else rng.randint(1, 5000)
         span = min(200 * half_life * rt.TICKS_PER_DAY, INT64_MAX)
-        pairs.append((min(int(span ** rng.random()) + rng.randint(0, 9), INT64_MAX), half_life))
+        pairs.append((min(_log_uniform(span, rng.random()) + rng.randint(0, 9), INT64_MAX), half_life))
     return {
         "_comment": f"Sinh bằng tools/evidence/risk_vector_time.py (seed {seed}); trọng số 0,5^(tuổi/HalfLifeDays) làm tròn 12 chữ số. Không sửa tay.",
         "seed": seed,
