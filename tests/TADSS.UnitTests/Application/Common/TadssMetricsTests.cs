@@ -80,14 +80,15 @@ public class TadssMetricsTests
         using var metrics = new TadssMetrics();
         using var recorder = new MetricRecorder(metrics.Meter);
 
-        metrics.RecordDecision("APPROVED", "DefaultDecisionStrategy", "AUTOMATED");
+        metrics.RecordDecision("APPROVED", "DefaultDecisionStrategy", "AUTOMATED", "TIER_DEPOSIT");
         metrics.RecordFallback(TadssMetricNames.FallbackReasonCircuitOpen, "DefaultDecisionStrategy");
 
         recorder.Sum(
             "tadss.decisions",
             ("status", "APPROVED"),
             ("strategy", "DefaultDecisionStrategy"),
-            ("execution_type", "AUTOMATED")).Should().Be(1);
+            ("execution_type", "AUTOMATED"),
+            ("reason_code", "TIER_DEPOSIT")).Should().Be(1);
         recorder.Sum("tadss.fallbacks", ("reason", "circuit_open"), ("strategy", "DefaultDecisionStrategy")).Should().Be(1);
         recorder.Sum("tadss.decisions", ("status", "REJECTED")).Should().Be(0);
     }

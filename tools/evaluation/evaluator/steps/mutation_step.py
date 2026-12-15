@@ -12,7 +12,7 @@ THRESHOLD = 70.0
 # MT → các cấu hình con (mỗi cấu hình mutate một project; điểm MT = gộp theo số mutant)
 TARGETS: dict[str, tuple[str, ...]] = {
     "MT-01": ("mt01-sdk",),
-    "MT-02": ("mt02-strategies-default", "mt02-strategies-mockalternative"),
+    "MT-02": ("mt02-strategies-default", "mt02-strategies-mockalternative", "mt02-strategies-riskadjusted"),
     "MT-03": ("mt03-core-application", "mt03-core-infrastructure"),
 }
 SCORE_FORMULA = "điểm = (Killed + Timeout) / (Killed + Timeout + Survived + NoCoverage); không tính Ignored, CompileError, RuntimeError"

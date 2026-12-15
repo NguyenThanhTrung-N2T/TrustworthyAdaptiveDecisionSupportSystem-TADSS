@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Shared.DecisionContractSDK.DTOs.Decisions;
+using Shared.DecisionContractSDK.Enums;
 using TADSS.Application.Common;
 using TADSS.Application.Options;
 using TADSS.Application.Routing;
@@ -29,7 +30,8 @@ public class ShadowDispatcherTests
             DomainTestData.CreateReservation(),
             RequestHash: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
             NowUtc: new DateTimeOffset(2026, 11, 18, 2, 15, 0, TimeSpan.Zero),
-            CorrelationId: "corr-0001");
+            CorrelationId: "corr-0001",
+            Primary: new ShadowPrimarySnapshot(Default, DecisionStatus.APPROVED, DecisionStatus.APPROVED, 0.3m, FallbackUsed: false));
 
     private static ShadowDispatcher Create(ShadowOptions options, TadssMetrics? metrics = null, IStrategyRegistry? registry = null) =>
         new(

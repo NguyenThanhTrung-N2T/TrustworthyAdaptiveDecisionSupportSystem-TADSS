@@ -37,7 +37,25 @@ flowchart LR
 
 ## 2. CẤU TRÚC SOLUTION (`TADSS.slnx`)
 
-Clean Architecture nhiều project (ADR-013): `Shared.DecisionContractSDK` ← `TADSS.Application` ← `TADSS.Infrastructure` ← `TADSS.Runtime.Api`. Hai project strategy chỉ phụ thuộc SDK và được `TADSS.Runtime.Api` lắp vào lúc khởi động. Namespace bằng tên project cộng đường dẫn thư mục; mỗi file một kiểu public, tên file bằng tên kiểu.
+Clean Architecture nhiều project (ADR-013): `Shared.DecisionContractSDK` ← `TADSS.Application` ← `TADSS.Infrastructure` ← `TADSS.Runtime.Api`. Ba project strategy (`Default`, `MockAlternative`, `RiskAdjusted`, Mục 4.3) chỉ phụ thuộc SDK và được `TADSS.Runtime.Api` lắp vào lúc khởi động. Namespace bằng tên project cộng đường dẫn thư mục; mỗi file một kiểu public, tên file bằng tên kiểu.
+
+```mermaid
+flowchart RL
+    APP["TADSS.Application"] --> SDK["Shared.DecisionContractSDK<br/>(chỉ BCL)"]
+    INF["TADSS.Infrastructure"] --> APP
+    INF --> SDK
+    API["TADSS.Runtime.Api<br/>(composition root)"] --> INF
+    API --> APP
+    API --> SDK
+    SD["TADSS.Strategies.Default"] --> SDK
+    SM["TADSS.Strategies.MockAlternative"] --> SDK
+    SR["TADSS.Strategies.RiskAdjusted"] --> SDK
+    API --> SD
+    API --> SM
+    API --> SR
+```
+
+Mũi tên là `ProjectReference` (A → B: A phụ thuộc B). Ba project strategy không tham chiếu nhau: `RiskAdjusted` cần một strategy nền nhưng chỉ biết nó qua interface `IReservationDecisionStrategy` của SDK; bản `DefaultDecisionStrategy` dùng làm nền do composition root (`StrategyRegistrations.CreateRiskAdjusted`) dựng và truyền vào (Mục 4.3).
 
 ```text
 src/
@@ -52,6 +70,7 @@ src/
 │   ├── ApplicationServiceCollectionExtensions.cs   # AddApplication(IServiceCollection, IConfiguration)
 │   ├── Abstractions/
 │   │   ├── Caching/                   # IStrategyDecisionCache, StrategyDecisionCacheKey
+│   │   ├── Configuration/             # IRoutingRulesSource (Application nhận Tadss:Routing qua port, không giữ IConfiguration)
 │   │   ├── Persistence/               # IDecisionEvaluationStore, IDecisionQueryStore, IDecisionGovernanceStore, DecisionExecutionRecord, DecisionDetailRecord, DecisionOverrideRecord, DecisionOutcomeRecord, ExecutionRole, InsertExecutionResult, InsertOverrideResult, InsertOutcomeResult, PendingApprovalsPage
 │   │   └── Resilience/                # IStrategyPipeline, StrategyExecutionOutcome, FailureReasonPrefixes
 │   ├── Common/                        # ContractLimits (giới hạn của contract), AuditTimestamps (cắt về µs), TadssMetricNames + TadssMetrics (meter `TADSS.Runtime`, nơi duy nhất khai báo tên metric), TadssActivitySource (ActivitySource `TADSS.Runtime`), CircuitStateValue — chỉ BCL `System.Diagnostics`, không phụ thuộc OpenTelemetry SDK
@@ -59,11 +78,15 @@ src/
 │   ├── Governance/                    # IOverrideService/OverrideService, OverrideRequestValidator, OverridePayloadComparer, GovernanceResponseMapper
 │   ├── Outcomes/                      # IOutcomeService/OutcomeService
 │   ├── Exceptions/                    # DecisionNotFoundException, DecisionStateConflictException, IdempotencyConflictException, PersistenceUnavailableException, DecisionTimeoutException
-│   ├── Options/                       # ApprovalOptions, ValidationOptions, CalendarOptions, StrategyOptions + validator (mỗi kiểu một file)
+│   ├── Options/                       # ApprovalOptions, ValidationOptions, CalendarOptions (+ PeakWindowOptions), WarmupOptions, StrategyRoutingOptions (gồm AdverseHistoryCounters), RoutingRuleOptions, RoutingConditionOptions (gồm HasAdverseHistory), ShadowOptions + validator (mỗi kiểu một file)
+│   ├── Routing/                       # IStrategyRouter, StrategyRouter, RoutingTable (luật đã biên dịch + Signature), StrategyRoute
+│   ├── Shadow/                        # IShadowDispatcher, ShadowDispatcher, ShadowExecutor, ShadowWorkItem, ShadowPrimarySnapshot, ShadowComparison (so SHADOW với PRIMARY cho metric, P6-88)
 │   └── Strategies/                    # IStrategyRegistry, StrategyRegistry, RegisteredStrategy, OptionsFingerprintBuilder
 ├── TADSS.Infrastructure/              # Adapter của port; phụ thuộc Application + SDK + EF Core/Npgsql, Redis, Polly
 │   ├── InfrastructureServiceCollectionExtensions.cs   # AddInfrastructure(IServiceCollection, IConfiguration)
 │   ├── Caching/                       # StrategyDecisionCache (Redis + memory), CachedStrategyDecision, CachedRecommendation, RedisConnectionFactory, RedisHealthCheck, CacheHealthChecks
+│   ├── Configuration/                 # ConfigurationRoutingRulesSource (adapter của port IRoutingRulesSource: đọc và theo dõi Tadss:Routing để nạp lại nóng), RoutingConfigurationBinder
+│   ├── Shadow/                        # ShadowExecutionWorker (BackgroundService lấy việc từ hàng đợi shadow)
 │   ├── FaultInjection/                # FaultInjectionStrategyDecorator (chỉ môi trường Testing), FaultInjectionControl (đổi nóng Profile/DelayMs từ file JSON), FaultInjectionSnapshot
 │   ├── Telemetry/                     # PendingApprovalsMetricRefresher (BackgroundService làm mới gauge hàng chờ duyệt, chỉ khi bật telemetry)
 │   ├── HealthCheckTags.cs             # Tag `ready` của health check
@@ -84,7 +107,8 @@ src/
 │   ├── Security/                      # ApiKeyVerifier (SHA-256 + FixedTimeEquals), ApiClientIdentity, SecurityPaths
 │   └── Common/                        # HttpHeaderNames, RequestHeaders
 ├── TADSS.Strategies.Default/          # DefaultDecisionStrategy + DefaultStrategyOptions — chỉ phụ thuộc SDK
-└── TADSS.Strategies.MockAlternative/  # MockAlternativeDecisionStrategy + MockAlternativeStrategyOptions — chỉ phụ thuộc SDK
+├── TADSS.Strategies.MockAlternative/  # MockAlternativeDecisionStrategy + MockAlternativeStrategyOptions — chỉ phụ thuộc SDK
+└── TADSS.Strategies.RiskAdjusted/     # RiskAdjustedDecisionStrategy + RiskAdjustedStrategyOptions, RiskTableOptions, RiskCellOptions, RiskLeadTimeCellsOptions (cấu hình bảng), RiskTable (bảng đã kiểm + SHA-256), RiskScorer (công thức p̂, mức cọc, số lần đến chơi thêm), RiskEventWeight (trọng số suy giảm theo thời gian, số nguyên), RiskReasonWriter (`reasons`) — chỉ phụ thuộc SDK
 tests/
 ├── TADSS.UnitTests/                   # Cây mirror src: Architecture, Sdk/{Common,Contracts,Decisions,Domain}, Strategies, Application/{Abstractions,Decisions,Options,Strategies}, Infrastructure/{Caching,Persistence,Resilience}, Api/{Composition,Controllers,ErrorHandling,Middlewares,OpenApi,Security}, TestData, TestDoubles
 └── TADSS.IntegrationTests/            # API qua WebApplicationFactory trên Testcontainers (PostgreSQL 16, Redis 7, Toxiproxy): Migrations, Persistence (gồm store quản trị, hàng chờ), FaultInjection, Security (health, API key), endpoint (decisions, override, outcome, hàng chờ)/idempotency/cache, ComposeFixtureAlignment
@@ -151,6 +175,8 @@ public sealed record StrategyDecision(
 
 `DecisionContext` cung cấp thời điểm hiện tại theo giờ chi nhánh (`IClock` + `branchTimeZone`) để strategy không tự đọc đồng hồ hệ thống — giúp test tất định.
 
+Contract v3 (P6-86, P6-88) thêm hai thứ vào bề mặt mà strategy thấy: `CustomerHistory.Events` (tối đa 20 sự kiện có ngày, mới nhất trước) ở đầu vào và `RiskAssessment` tùy chọn của `StrategyDecision` (gắn bằng `WithRiskAssessment`) ở đầu ra; runtime chép `RiskAssessment` vào `riskAssessment` của response và `response_payload`. Hiện chỉ `RiskAdjustedDecisionStrategy` dùng cả hai (Mục 4.3); bề mặt public chính xác nằm ở `docs/contracts/baseline_public_api.txt`.
+
 ### 4.2. Thành phần runtime v2
 
 > **Tiến độ (sau gói 5.4):** runtime hiện hành là bản duy nhất; mỗi thành phần nằm ở project/thư mục ghi ở cột **Vị trí** (cây ở Mục 2). Mỗi tầng tự đăng ký phần của mình: `AddApplication`, `AddInfrastructure`, `AddStrategies`, `AddPresentation` (trong đó `AddTadssSecurity`) (Mục 2, `Program.cs`). Hiện thực và có test: `DecisionService`, `DecisionQueryService` (chi tiết và hàng chờ), `OverrideService`, `OutcomeService`, `StrategyEvaluator`, `EfDecisionAuditStore`, `EfDecisionGovernanceStore`, `StrategyPipeline`, `StrategyDecisionCache` (kèm breaker Redis), `StrategyRouter`, `ShadowDispatcher`/`ShadowExecutor`/`ShadowExecutionWorker`, `IsolatedStrategyInvoker`, `TadssMetrics`, `ExceptionClassifier` + `ProblemResponseWriter`, lớp bảo mật (API key, giới hạn kích thước, security headers, rate limiter), health live/ready, `DecisionsController`, `DecisionApprovalsController`, `DecisionOutcomesController` (năm endpoint, INTEGRATION_SPEC Mục 3). Chưa có: OpenTelemetry (5.5) — các hàng dưới đây đánh dấu rõ phần đã có. Runtime chỉ dùng kiểu SDK v2 và mọi thời gian lấy từ `TimeProvider` (không gọi đồng hồ hệ thống trực tiếp).
@@ -167,14 +193,14 @@ public sealed record StrategyDecision(
 | `IDecisionEvaluationStore`, `IDecisionQueryStore` | `TADSS.Application/Abstractions/Persistence` | Port lưu audit tách theo consumer (ISP). `IDecisionEvaluationStore` (cho `DecisionService`): `FindPrimaryByIdempotencyKeyAsync`, `InsertExecutionAsync` (append-only; tranh chấp `uq_decision_idempotency_key` trả bản đã thắng; lỗi tạm thời → `PersistenceUnavailableException` → 503). `IDecisionQueryStore` (cho `DecisionQueryService`): `GetDecisionDetailAsync`. `GetPendingApprovalsAsync` (hàng chờ). `IDecisionGovernanceStore` (cho `OverrideService`/`OutcomeService`, chỉ ghi): `InsertOverrideAsync`, `InsertOutcomeAsync` (`UNIQUE(decision_id)`; thua tranh chấp trả bản đã thắng với `IsExistingWinner`) |
 | `EfDecisionAuditStore`, `EfDecisionGovernanceStore` | `TADSS.Infrastructure/Persistence` | `EfDecisionAuditStore` hiện thực `IDecisionEvaluationStore` và `IDecisionQueryStore` bằng EF Core (scoped, một instance mỗi scope); hàng chờ chạy bằng SQL có tham số trong `PendingApprovalsQuery` (dạng dùng được partial index `idx_de_pending`, IT-09). `EfDecisionGovernanceStore` hiện thực `IDecisionGovernanceStore` (tách file để giữ trần 250 dòng). Dịch lỗi tạm thời của PostgreSQL thành `PersistenceUnavailableException` (hoặc `OperationCanceledException` khi caller đã hủy) tại ranh giới adapter qua `PersistenceFailureDetector`/`PersistenceFailureTranslator` (`internal`) |
 | `DecisionResponseComposer` | `TADSS.Application/Decisions` | Ghép `DecisionResultDto` và `DecisionExecutionRecord` từ cùng một nguồn (response ⇔ `response_payload`); áp approval window và quy đổi cọc; `CACHE_HIT` sinh `decisionId`/`created_at` mới; ghép theo `Role` (`PRIMARY` có khóa idempotency, `SHADOW` thì không) |
-| `IStrategyRouter` / `StrategyRouter` (`Tadss:Routing`) | `TADSS.Application/Routing` (+ port `IRoutingRulesSource`: `TADSS.Application/Abstractions/Configuration`; adapter `ConfigurationRoutingRulesSource`: `TADSS.Infrastructure/Configuration`) | Chọn strategy theo từng request: rule đầu tiên khớp (điều kiện `PeakHour`/`BranchIds`/`Channels`/`Tiers`/`IsGuest`, AND), không khớp thì `DefaultStrategy`; kết quả `StrategyRoute(RegisteredStrategy, RuleName)` (`RuleName` chỉ vào log). *Đã hiện thực*: biên dịch cấu hình thành bảng bất biến, thay nguyên khối khi nạp lại nóng; nạp lại sai (validator, tên strategy lạ, giá trị enum/Guid sai) thì giữ bảng cũ, log Error và tăng `tadss.config.reload_failures`; cấu hình sai lúc khởi động thì không khởi động |
-| `IShadowDispatcher` / `ShadowDispatcher`, `ShadowExecutor` (`Tadss:Shadow`), `ShadowExecutionWorker` | `TADSS.Application/Shadow`; worker: `TADSS.Infrastructure/Shadow` | Sau khi chính request vừa ghi bản `PRIMARY` mới, `DecisionService` gửi việc vào `Channel` có giới hạn (`TryWrite`, không chờ, không ném; đầy thì bỏ việc, `tadss.shadow.dropped`); worker nền đọc tuần tự, mỗi việc một DI scope, `ShadowExecutor` chạy strategy shadow qua pipeline của chính nó (không cache, cùng `nowUtc`) rồi ghi bản `SHADOW` (không khóa idempotency). Lỗi của shadow không ném (`tadss.shadow.executions`). *Đã hiện thực* |
+| `IStrategyRouter` / `StrategyRouter` (`Tadss:Routing`) | `TADSS.Application/Routing` (+ port `IRoutingRulesSource`: `TADSS.Application/Abstractions/Configuration`; adapter `ConfigurationRoutingRulesSource`: `TADSS.Infrastructure/Configuration`) | Chọn strategy theo từng request: rule đầu tiên khớp (điều kiện `PeakHour`/`BranchIds`/`Channels`/`Tiers`/`IsGuest`/`HasAdverseHistory`, AND; `HasAdverseHistory` cộng các bộ đếm của `Tadss:Routing:AdverseHistoryCounters`, P6-81), không khớp thì `DefaultStrategy`; kết quả `StrategyRoute(RegisteredStrategy, RuleName)` (`RuleName` chỉ vào log). *Đã hiện thực*: biên dịch cấu hình thành bảng bất biến, thay nguyên khối khi nạp lại nóng; nạp lại sai (validator, tên strategy lạ, giá trị enum/Guid sai) thì giữ bảng cũ, log Error và tăng `tadss.config.reload_failures`; cấu hình sai lúc khởi động thì không khởi động |
+| `IShadowDispatcher` / `ShadowDispatcher`, `ShadowExecutor` (`Tadss:Shadow`), `ShadowExecutionWorker` | `TADSS.Application/Shadow`; worker: `TADSS.Infrastructure/Shadow` | Sau khi chính request vừa ghi bản `PRIMARY` mới, `DecisionService` gửi việc vào `Channel` có giới hạn (`TryWrite`, không chờ, không ném; đầy thì bỏ việc, `tadss.shadow.dropped`); worker nền đọc tuần tự, mỗi việc một DI scope, `ShadowExecutor` chạy strategy shadow qua pipeline của chính nó (không cache, cùng `nowUtc`) rồi ghi bản `SHADOW` (không khóa idempotency). Lỗi của shadow không ném (`tadss.shadow.executions`). Việc shadow mang theo ảnh chụp bản `PRIMARY` (`ShadowPrimarySnapshot`: strategy, trạng thái, tỷ lệ cọc, có phải fallback) để `ShadowComparison` so hai bản của cùng request và ghi `tadss.shadow.comparisons` / `tadss.shadow.deposit_rate_delta` (Mục 4.5; một bên fallback hoặc shadow lỗi ⇒ `not_comparable`, P6-88). Request có strategy chính trùng strategy shadow thì bỏ qua (giai đoạn PRIMARY của `RiskAdjusted` chỉ có cặp cho nhóm được định tuyến). *Đã hiện thực* |
 | `IsolatedStrategyInvoker` | `TADSS.Infrastructure/Resilience` (`internal`) | Bước trong cùng của pipeline mọi strategy: chạy phần đồng bộ của strategy trên luồng riêng (`TaskCreationOptions.LongRunning`, không chiếm thread pool) rồi chờ bằng `WaitAsync(token)` nên timeout cắt được cả strategy bỏ qua token hoặc chặn đồng bộ; task bị bỏ rơi được quan sát exception (không `UnobservedTaskException`) và đếm bằng `tadss.strategy.abandoned`. Giới hạn: không dừng được strategy đó (Mục 3). *Đã hiện thực* |
 | `IStrategyPipeline` / `StrategyPipeline` | Port: `TADSS.Application/Abstractions/Resilience`; hiện thực: `TADSS.Infrastructure/Resilience` | Pipeline Polly v8 quanh lời gọi strategy (outer timeout → fallback → retry → circuit breaker → inner timeout). *Đã hiện thực* (`ResilienceOptions`; `ResilienceOptionsValidator` kiểm tra ngân sách `OuterTimeoutMs` ≥ tổng thời gian tối đa của inner timeout + retry và chặn khởi động nếu sai). Outer timeout được dịch thành `DecisionTimeoutException` (Application) ngay tại adapter. Mỗi strategy có pipeline (và circuit breaker) riêng trong `ResiliencePipelineRegistry<string>` của Polly (khóa = `StrategyName`, tạo lười), dựng bởi `StrategyResilienceBuilder`; tham số `Tadss:Resilience` dùng chung, mọi log mang `{StrategyName}` |
 | `ApprovalWindowPolicy` (`Tadss:Approval`) | `TADSS.Application/Decisions` | Tính `approvalExpiresAt`; đổi `NEED_APPROVAL` → `APPROVED` 100% khi không còn cửa sổ duyệt (`reasonCode` = `APPROVAL_WINDOW_UNAVAILABLE`, `reasons` là một câu giải thích, kết quả gốc của strategy giữ ở `strategy_status`). *Đã hiện thực* |
 | `DepositCalculator` | `TADSS.Application/Decisions` | Một nơi quy đổi cọc: `Calculate` (`amount = round(totalPrice × rate)` theo đơn vị tiền tệ) và `FromAmount` (`rate = round(amount / totalPrice, 4)` cho override gửi `amount`). *Đã hiện thực* |
 | `IStrategyDecisionCache` / `StrategyDecisionCache` | Port + `StrategyDecisionCacheKey`: `TADSS.Application/Abstractions/Caching`; hiện thực + `CachedStrategyDecision`: `TADSS.Infrastructure/Caching` | Chỉ cache khi strategy khai báo `Enabled`; key gồm hash request + tên/phiên bản strategy. *Đã hiện thực*: chỉ lưu `StrategyDecision` (không lưu response — mỗi lần cache hit nhận `decisionId` mới), chỉ ghi kết quả `AUTOMATED` (không ghi fallback), khóa đầy đủ `{InstanceName}v2:{tên}:{phiên bản}:{optionsFingerprint}:{request_hash}` (`InstanceName` mặc định `tadss:`) (fingerprint của mọi strategy gồm cả lịch cao điểm `Tadss:Calendar`), hai tầng Redis/memory (`Tadss:Cache:Provider`), lỗi cache chỉ là miss. Mọi lệnh Redis chạy trong pipeline riêng của `RedisDecisionCache` (breaker ngoài bọc timeout `RedisTimeoutMs`, tham số `RedisBreaker*`): breaker mở thì bỏ qua Redis ngay (dùng memory nếu `EnableFallbackToMemory`) và `tadss.cache.requests{result="bypass"}` tăng; lỗi cache không bao giờ kích hoạt fallback của strategy. Breaker theo từng instance |
-| `IStrategyRegistry` / `StrategyRegistry`, `StrategyRegistrations` | Registry: `TADSS.Application/Strategies`; dựng strategy cụ thể từ cấu hình: `TADSS.Runtime.Api/Composition` | Registry giữ strategy đã đăng ký cùng `optionsFingerprint`; việc chọn và dựng `DefaultDecisionStrategy`/`MockAlternativeDecisionStrategy` là việc lắp ráp nên nằm ở composition root (Application không tham chiếu Strategies) |
+| `IStrategyRegistry` / `StrategyRegistry`, `StrategyRegistrations` | Registry: `TADSS.Application/Strategies`; dựng strategy cụ thể từ cấu hình: `TADSS.Runtime.Api/Composition` | Registry giữ strategy đã đăng ký cùng `optionsFingerprint`; việc chọn và dựng `DefaultDecisionStrategy`/`MockAlternativeDecisionStrategy`/`RiskAdjustedDecisionStrategy` (kèm bản Default riêng làm nền) là việc lắp ráp nên nằm ở composition root (Application không tham chiếu Strategies) |
 | `ExceptionClassifier` + `GlobalExceptionHandler` | `TADSS.Runtime.Api/ErrorHandling`, `TADSS.Runtime.Api/Middlewares` | Bảng map exception → HTTP/`code` (INTEGRATION_SPEC §3.8). *Hàm thuần, nguồn duy nhất của `GlobalExceptionHandler`*; chỉ biết exception của SDK và `TADSS.Application.Exceptions` (không biết Polly/Npgsql): `PersistenceUnavailableException` → 503, `DecisionTimeoutException` → 504, cả hai kèm `Retry-After` lấy từ `Tadss:ErrorHandling:RetryAfterSeconds` (mặc định 5; hợp lệ 1..3600). Gồm `MISSING_HEADER`, `DECISION_NOT_FOUND` (404), `DecisionStateConflictException` → 409 theo mã (`NOT_PENDING_APPROVAL`, `ALREADY_OVERRIDDEN`, `APPROVAL_EXPIRED`, `OUTCOME_ALREADY_RECORDED`), `BadHttpRequestException` 413 → `PAYLOAD_TOO_LARGE` (body chunked vượt trần); duyệt cả `AggregateException`. 415 do MVC trả mặc định, không đi qua bảng này |
 | `IOverrideService` / `OverrideService`, `OverrideRequestValidator` | `TADSS.Application/Governance` | Override của Manager (INTEGRATION_SPEC §3.6): kiểm tra hình thức → tồn tại và `PRIMARY` → số tiền cọc so với đơn → replay/xung đột nếu đã có override → `NEED_APPROVAL` và chưa có outcome → chưa hết hạn → ghi qua `IDecisionGovernanceStore`; thua `UNIQUE(decision_id)` thì xử lý như đã có override. Quy đổi cọc bằng `DepositCalculator`. *Đã hiện thực* (sơ đồ ở 4.4.4) |
 | `IOutcomeService` / `OutcomeService` | `TADSS.Application/Outcomes` | Ghi nhãn kết quả (§3.7): áp cho mọi quyết định `PRIMARY`; chống trùng theo nội dung (cùng → 200, khác → 409 `OUTCOME_ALREADY_RECORDED`); `X-Idempotency-Key` chỉ kiểm tra, không lưu. *Đã hiện thực* |
@@ -212,7 +238,30 @@ Quy tắc `REJECTED` xét **đầu tiên** để khách hay giữ chỗ không b
 
 Giờ cao điểm (theo giờ chi nhánh, `Tadss:Calendar:PeakWindows`): thứ Hai–thứ Sáu 17:00–21:00; thứ Bảy–Chủ Nhật 08:00–21:00. Với booking nhiều sân, giờ cao điểm xét theo khung giờ bắt đầu sớm nhất.
 
-**Định tuyến mặc định** (`Tadss:Routing`): request có giờ cao điểm → `MockAlternativeDecisionStrategy`; còn lại → `DefaultDecisionStrategy`. Shadow mode tắt mặc định.
+`MockAlternativeDecisionStrategy` bỏ qua lịch sử khách nên không bao giờ ra `REJECTED` hay chờ duyệt vì lịch sử không đến; vì vậy nó chỉ dùng để thử định tuyến, shadow và đối chứng offline, **không bao giờ là strategy chính** của luật định tuyến trên bản deploy (plan 6D-C, cổng G-A).
+
+**`RiskAdjustedDecisionStrategy` 1.0.0 — nâng cọc theo rủi ro ước lượng cho khách có thiệt hại của chính mình** (`Tadss:Strategies:RiskAdjusted`, Epic 6D-C, P6-80…P6-86; tham số và bảng: [`CONFIGURATION_REFERENCE.md`](../guides/CONFIGURATION_REFERENCE.md#tadssstrategiesriskadjusted))
+
+Strategy nền cố định là một bản `DefaultDecisionStrategy` riêng do `StrategyRegistrations.CreateRiskAdjusted` dựng từ cùng section `Tadss:Strategies:Default` (không bọc decorator tiêm lỗi; decorator, khi bật ở môi trường `Testing`, bọc chính `RiskAdjusted`). Thứ tự xử lý:
+
+| Bước | Điều kiện | Kết quả | `reasonCode` |
+| :--- | :--- | :--- | :--- |
+| 1 | Nền trả `REJECTED` hoặc `NEED_APPROVAL` | Trả nguyên quyết định nền | của nền |
+| 2 | Khách vãng lai, không có lịch sử, hoặc tổng bộ đếm thiệt hại của bảng (`LossCounters`; bảng `smashcourt-v1`: không đến + hủy muộn) bằng 0 | Trả nguyên quyết định nền | của nền |
+| 3 | Tiền tệ của đơn khác tiền tệ của bảng | Giữ mức nền, `reasons` ghi lý do bỏ qua bảng | của nền |
+| 4 | Còn lại: tính p̂ của khách từ bảng rủi ro (ô đặt trước ⇒ prior; `k` thiệt hại, nhẹ dần theo tuổi với nửa đời `HalfLifeDays` khi request có `history.events`; `n` đơn đã kết thúc, không suy giảm), `r = max(r_nền, r_risk)` làm tròn 4 chữ số | Tỷ lệ tăng ⇒ `APPROVED` với tỷ lệ mới, tiền cọc tính lại, kèm `riskAssessment` (INTEGRATION_SPEC Mục 3.3); không tăng ⇒ giữ mức nền | `RISK_ADJUSTED_DEPOSIT` khi tăng, của nền khi không |
+
+Tính chất (khóa bằng UT-18…UT-20 và vector đối chiếu Python ↔ C#): không bao giờ thấp hơn nền, không đổi trạng thái của nền, đơn điệu tăng theo số thiệt hại và giảm theo số lần đến chơi đủ, xác định. `reasons` luôn ghi id và SHA-256 nội dung bảng, p̂, `n`, `k`, mức nền, mức mới và các dòng "còn bao nhiêu lần nữa" (tới ngưỡng chờ duyệt, tới ngưỡng từ chối của nền, số lần đến chơi đủ thêm để cọc về mức nền). Strategy **không cache** (TTL 0): quyết định phụ thuộc `requestedAt` qua ô đặt trước và qua nền, mà khóa cache bỏ trường này. Mã lý do `RISK_ADJUSTED_DEPOSIT` khai báo trong project strategy, không nằm trong `ReasonCodes` của SDK (thêm mã lý do được phép trong `3.x.y`, INTEGRATION_SPEC Mục 6). Công thức, chân dung khách và cổng lên PRIMARY: [plan 6D-C](../../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md) Mục 3–4, 6.1; quyết định kiến trúc: [ADR-015](adr/ADR-015-risk-adjusted-strategy.md).
+
+**Định tuyến** (`Tadss:Routing`, nạp lại nóng; `HasAdverseHistory` là điều kiện thêm ở P6-81): `appsettings.json` không có luật nào, mọi request đi `DefaultDecisionStrategy`, shadow tắt. Bản deploy đổi giai đoạn chỉ bằng biến môi trường trong compose deploy của BE (tạo lại container, không build image mới; cách đổi ở [RUNBOOK](../guides/RUNBOOK.md#27-đổi-giai-đoạn-chiến-lược-cọc-shadow--primary)):
+
+| Giai đoạn | Luật định tuyến | Shadow | Quyết định thật |
+| :--- | :--- | :--- | :--- |
+| Chỉ Default | không luật | tắt | Default |
+| Shadow | không luật | `RiskAdjustedDecisionStrategy`, `SampleRate` 1 | Default; bản `SHADOW` của `RiskAdjusted` chỉ ghi audit |
+| PRIMARY | một luật `HasAdverseHistory = true` ⇒ `RiskAdjustedDecisionStrategy`, còn lại Default | `DefaultDecisionStrategy` (shadow tự bỏ qua request có strategy chính trùng, nên chỉ nhóm bị nâng có cặp so sánh) | Khách có thiệt hại: `RiskAdjusted`; khách còn lại: Default |
+
+`Tadss:Routing:AdverseHistoryCounters` (mặc định `NoShow`, `LateCancelled`) phải đếm cùng bộ đếm với `LossCounters` của bảng đang dùng, nếu không khách được định tuyến và khách bị nâng lệch nhau (kiểm bằng test cấu hình, cổng G-A).
 
 **Fallback (`FallbackDecisionPolicy`)**: luôn `APPROVED` với cọc 100% (tỷ lệ 1, `deposit.amount = totalPrice`), không có khuyến nghị và không có hạn duyệt; `reasonCode` theo nguyên nhân (`FALLBACK_STRATEGY_TIMEOUT`, `FALLBACK_STRATEGY_EXCEPTION`, `FALLBACK_CIRCUIT_OPEN`). Mọi sự cố kỹ thuật dùng chung quy tắc cọc 100% (như khi SmashCourt tắt flag hoặc không gọi được TADSS); `NEED_APPROVAL` chỉ dành cho bất định nghiệp vụ do strategy quyết định, nên quyết định fallback không vào hàng chờ duyệt và không override được (D-13, 04/10/2026; trước đó fallback trả `NEED_APPROVAL`). Khi fallback thì `strategyName`/`strategyVersion` trong response và audit vẫn là của **strategy đã được chọn** (không đổi thành tên fallback); nhận biết fallback qua `executionType = FALLBACK`, `fallbackUsed = true` và `reasonCode` `FALLBACK_*`. Approval window không tác động lên fallback (chỉ áp cho `NEED_APPROVAL`), nên `strategy_status` trong audit cũng là `APPROVED`. Kết quả fallback không được ghi cache.
 
@@ -314,7 +363,7 @@ Quy ước của luồng:
 
 #### 4.4.2. Luồng v2 đầy đủ (định tuyến và shadow)
 
-Sơ đồ dưới thêm bước `StrategyRouter` và shadow (gói 5.4) vào luồng ở Mục 4.4.1. Xác thực `X-Api-Key` ở Mục 4.4.3.
+Sơ đồ dưới thêm bước `StrategyRouter` và shadow (gói 5.4) vào luồng ở Mục 4.4.1, với cấu hình giai đoạn PRIMARY của `RiskAdjusted` (Mục 4.3: luật `HasAdverseHistory` ⇒ `RiskAdjusted`, shadow Default). Xác thực `X-Api-Key` ở Mục 4.4.3.
 
 ```mermaid
 sequenceDiagram
@@ -324,7 +373,8 @@ sequenceDiagram
     participant R as StrategyRouter
     participant C as Cache (Redis)
     participant P as Polly pipeline
-    participant S as Strategy
+    participant S as Strategy chính
+    participant SH as Shadow worker
     participant DB as PostgreSQL (tadss)
 
     BE->>API: POST /api/v3/decisions (X-Api-Key, X-Idempotency-Key)
@@ -334,6 +384,11 @@ sequenceDiagram
         API-->>BE: 200 (kết quả cũ)
     else Mới
         API->>R: Chọn strategy theo request
+        alt Khách có thiệt hại (HasAdverseHistory)
+            R-->>API: RiskAdjustedDecisionStrategy (không cache)
+        else Khách còn lại
+            R-->>API: DefaultStrategy
+        end
         API->>C: Đọc cache (nếu strategy cho phép)
         alt Cache hit
             C-->>API: StrategyDecision
@@ -345,11 +400,18 @@ sequenceDiagram
             API->>C: Ghi cache (nếu cho phép)
         end
         API->>API: Approval window + tính số tiền cọc
-        API->>DB: INSERT decision_executions (fail-closed)
+        API->>DB: INSERT decision_executions PRIMARY (fail-closed)
         API-->>BE: 200 DecisionResult
-        API-)S: (shadow, nếu bật) chạy strategy ứng viên, INSERT bản ghi SHADOW
+        opt Shadow bật và strategy shadow khác strategy chính
+            API-)SH: Việc shadow (request + ảnh chụp bản PRIMARY)
+            SH->>SH: Chạy strategy shadow qua pipeline riêng (không cache)
+            SH->>DB: INSERT bản SHADOW
+            SH->>SH: So với PRIMARY ⇒ metric tadss.shadow.comparisons
+        end
     end
 ```
+
+Giai đoạn shadow (chính Default, shadow `RiskAdjusted`) đi cùng luồng, chỉ khác bước chọn strategy (không luật nào ⇒ Default cho mọi khách) và strategy shadow. Cảnh báo "strategy khác cọc thấp hơn Default" đọc `tadss.shadow.comparisons` theo vai của Default (Mục 4.5).
 
 #### 4.4.3. Lớp bảo mật trước controller (mọi request `/api/*`)
 
@@ -441,7 +503,7 @@ Meter `TADSS.Runtime` (`TadssMetrics`; tên, nhãn và biên histogram khai báo
 
 | Metric | Loại | Nhãn | Ghi khi nào |
 | :--- | :--- | :--- | :--- |
-| `tadss.decisions` | Counter | `status`, `strategy`, `execution_type` | Một lần cho mỗi bản `PRIMARY` **mới** (không ghi khi replay idempotency, thua tranh chấp, lỗi, `SHADOW`) — đối chiếu được với số bản ghi (SC3) |
+| `tadss.decisions` | Counter | `status`, `strategy`, `execution_type`, `reason_code` (mã của SDK và các strategy; mã lạ gom về `OTHER`) | Một lần cho mỗi bản `PRIMARY` **mới** (không ghi khi replay idempotency, thua tranh chấp, lỗi, `SHADOW`) — đối chiếu được với số bản ghi (SC3) |
 | `tadss.decision.duration` | Histogram (ms) | `endpoint` (`{METHOD} {route template}`, request bị từ chối trước routing là `{METHOD} unmatched`), `status_code` | Mọi request `/api/*` (không ghi `/health/*`, `/swagger/*`) |
 | `tadss.pipeline.duration` | Histogram (ms) | `strategy`, `outcome` (`automated`, `fallback`, `timeout`) | Mỗi lần chạy pipeline; caller hủy thì không ghi |
 | `tadss.fallbacks` | Counter | `reason` (`timeout`, `exception`, `circuit_open`), `strategy` | Mỗi quyết định fallback (breaker riêng cho từng strategy nên có nhãn `strategy`) |
@@ -453,8 +515,11 @@ Meter `TADSS.Runtime` (`TadssMetrics`; tên, nhãn và biên histogram khai báo
 | `tadss.strategy.abandoned` | Counter | `strategy` | Task strategy bị bỏ rơi sau khi hủy |
 | `tadss.shadow.dropped` / `tadss.shadow.executions` | Counter | `reason` / `outcome` (`recorded`, `failed`) | Hàng đợi shadow đầy / kết quả chạy shadow |
 | `tadss.config.reload_failures` | Counter | `section` | Nạp lại cấu hình nóng lỗi (định tuyến, tiêm lỗi) |
+| `tadss.decision.deposit_rate` | Histogram (0–1, không đơn vị) | `strategy`, `role` (`PRIMARY`, `SHADOW`), `execution_type` | Mỗi bản ghi `APPROVED` mới, cả `PRIMARY` lẫn `SHADOW` (P6-88) |
+| `tadss.shadow.comparisons` | Counter | `primary_strategy`, `shadow_strategy`, `result` (`higher`, `equal`, `lower`, `status_changed`, `not_comparable`) | Mỗi việc shadow: so bản `SHADOW` với bản `PRIMARY` của cùng request (`ShadowComparison`); một bên fallback hoặc shadow lỗi không có bản ghi ⇒ `not_comparable` (P6-88) |
+| `tadss.shadow.deposit_rate_delta` | Histogram (không đơn vị) | `primary_strategy`, `shadow_strategy` | Mức cọc `SHADOW` − `PRIMARY` khi cả hai `APPROVED` và so được (P6-88) |
 
-Biên histogram (ms): 5, 10, 25, 50, 75, 100, **150**, 200, 300, **500**, **700**, 1000, 2500, 5000 — 150/500/700 trùng ngưỡng KPI nên "p95 < 150", "pipeline ≤ 500", "p99 ≤ 700" là phép đếm tỉ lệ request ≤ biên, không phải nội suy.
+Biên histogram (ms): 5, 10, 25, 50, 75, 100, **150**, 200, 300, **500**, **700**, 1000, 2500, 5000 — 150/500/700 trùng ngưỡng KPI nên "p95 < 150", "pipeline ≤ 500", "p99 ≤ 700" là phép đếm tỉ lệ request ≤ biên, không phải nội suy. Mức cọc: 0,1 … 1,0 bước 0,1; chênh lệch mức cọc: −0,5, −0,3, −0,2, −0,1, −0,05, −0,01, 0, 0,01, 0,05, 0,1, 0,2, 0,3, 0,5 (View `HistogramBucketView` ở `Composition`).
 
 **Trace** (`TadssActivitySource`, lấy mẫu `ParentBased(TraceIdRatioBased(TraceSampleRatio))`): span server ASP.NET Core (bỏ `/health/*`, `/swagger/*`), `tadss.decision.evaluate` (thuộc tính `tadss.strategy`, `tadss.routing_rule`, `tadss.status`, `tadss.execution_type`, `tadss.cache_hit`, `tadss.correlation_id`), `tadss.strategy.execute`, `tadss.shadow.execute` (liên kết tới span request gốc), span Npgsql (chỉ văn bản SQL có tham số), span lệnh Redis (không ghi khóa). **Log:** Serilog giữ sink console; khi bật telemetry thêm sink OTLP (Loki) cùng resource, mỗi dòng mang `TraceId`/`SpanId`.
 

@@ -31,7 +31,7 @@ flowchart LR
     BE["SmashCourt-BE"] -- "POST /api/v3/decisions<br/>X-Api-Key" --> API["TADSS Runtime API"]
     API --> Router["Định tuyến strategy"]
     Router --> Pipeline["Pipeline chịu lỗi (Polly v8)"]
-    Pipeline --> Strategy["Strategy<br/>(Default 2.2.0, MockAlternative)"]
+    Pipeline --> Strategy["Strategy<br/>(Default 2.2.0, MockAlternative 2.0.0,<br/>RiskAdjusted 1.0.0)"]
     Pipeline -. "lỗi / quá thời gian" .-> Fallback["Fallback: cọc 100 %"]
     API --> Cache[("Redis<br/>cache quyết định")]
     API --> Audit[("PostgreSQL<br/>schema tadss, audit")]
@@ -69,7 +69,7 @@ Clean Architecture nhiều project; hướng phụ thuộc chỉ đi vào trong,
 | `src/TADSS.Application` | Use case (quyết định, truy vấn, duyệt, outcome), port, định tuyến, shadow | SDK |
 | `src/TADSS.Infrastructure` | EF Core + PostgreSQL, Redis, pipeline Polly, migration | Application |
 | `src/TADSS.Runtime.Api` | Controller, middleware, xử lý lỗi RFC 7807, composition root | Tất cả |
-| `src/TADSS.Strategies.*` | `DefaultDecisionStrategy`, `MockAlternativeDecisionStrategy` | SDK |
+| `src/TADSS.Strategies.*` | Ba strategy, mỗi project một: `DefaultDecisionStrategy` (cọc theo hạng, lịch sử, giá trị đơn), `MockAlternativeDecisionStrategy` (cọc theo khung giờ, chỉ để thử định tuyến / shadow), `RiskAdjustedDecisionStrategy` (nâng cọc theo rủi ro cho khách có thiệt hại, nền là Default) | SDK |
 
 **Công nghệ:** .NET 8, ASP.NET Core, EF Core 8 + Npgsql, PostgreSQL 16, Redis 7, Polly 8, Serilog, OpenTelemetry; kiểm thử bằng xUnit, FluentAssertions, Testcontainers, Toxiproxy, Stryker.NET, Schemathesis, k6.
 
@@ -113,7 +113,7 @@ Mọi nhóm cấu hình có validator chạy lúc khởi động: giá trị sai
 | `ConnectionStrings:DefaultConnection` | PostgreSQL (bắt buộc) |
 | `Tadss:Security` | API key, giới hạn tốc độ, kích thước body |
 | `Tadss:Routing` | Chọn strategy theo luật (nạp lại nóng) |
-| `Tadss:Strategies:*` | Tham số từng strategy (ngưỡng duyệt, tỉ lệ cọc, giảm cọc giờ thấp điểm) |
+| `Tadss:Strategies:*` | Tham số từng strategy (ngưỡng duyệt, tỉ lệ cọc, giảm cọc giờ thấp điểm, bảng rủi ro và tham số của `RiskAdjusted`) |
 | `Tadss:Resilience`, `Tadss:Cache`, `Tadss:Shadow` | Timeout và mạch ngắt, cache Redis, shadow mode |
 
 Bảng khóa đầy đủ, giá trị mặc định và ràng buộc: [CONFIGURATION_REFERENCE](docs/guides/CONFIGURATION_REFERENCE.md).
@@ -145,7 +145,7 @@ Mọi lệnh vận hành (bản deploy, CD, Grafana Cloud, lượt đánh giá, 
 
 ```text
 TADSS-Runtime/
-├── src/                  # 6 project: SDK, Application, Infrastructure, Runtime.Api, 2 strategy
+├── src/                  # 7 project: SDK, Application, Infrastructure, Runtime.Api, 3 strategy
 ├── tests/                # UnitTests, IntegrationTests, k6 (load/), danh mục test (catalog.yaml)
 ├── tools/                # evaluation, evidence, docs, ci, security, expose, observability, database, research
 ├── perf/                 # môi trường đo hiệu năng toàn hệ thống + báo cáo tổng kết chất lượng
@@ -176,7 +176,7 @@ Mỗi chủ đề có đúng một tài liệu sở hữu; khi hai tài liệu k
 | :--- | :--- |
 | Phase 1–4: contract v1 | Xong; v1 đã gỡ (tra lại qua tag `phase4-baseline`) |
 | Phase 5: contract v2, kiểm thử trên hạ tầng thật, chế độ đánh giá | Gate M5 đạt 18/10/2026; contract v2.0.0 đóng băng 11/10/2026, sau đó thay bằng v3.0.0 (xem dòng Epic 6D) |
-| Epic 6D: contract v3 (lịch sử khách có ngày, `riskAssessment`), strategy cọc theo rủi ro | Contract v3.0.0 thay hẳn v2 ngày 12/12/2026 (P6-89); plan [6D-C](spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md) |
+| Epic 6D: contract v3 (lịch sử khách có ngày, `riskAssessment`), strategy cọc theo rủi ro | Contract v3.0.0 thay hẳn v2 ngày 12/12/2026 (P6-89); `RiskAdjustedDecisionStrategy` 1.0.0 có trong mã từ 13/12, lên bản deploy theo hai giai đoạn shadow rồi PRIMARY qua cổng chốt trước ([ADR-015](docs/architecture/adr/ADR-015-risk-adjusted-strategy.md)); plan [6D-C](spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md) |
 | Phase 6: tích hợp cọc vào SmashCourt (BE, FE), DevOps, đo hiệu năng | Đang làm: [spec Phase 6](spec/PHASE6_DESIGN_SPEC.md), [plan 6C](spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md) |
 
 Lịch trình và gate: [MASTER_EXECUTION_PLAN](docs/planning/MASTER_EXECUTION_PLAN.md).

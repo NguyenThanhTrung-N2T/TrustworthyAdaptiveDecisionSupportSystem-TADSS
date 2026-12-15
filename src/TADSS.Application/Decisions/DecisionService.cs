@@ -164,12 +164,12 @@ public sealed class DecisionService : IDecisionService
         _logger.LogDecisionSummary(composed.Record, evaluation.Outcome, registered.Strategy, route.RuleName, idempotencyKey, correlationId);
 
         // Chỉ đếm bản PRIMARY mới của chính request (không replay, không thua tranh chấp, không SHADOW) nên số đếm khớp số bản ghi (SC3)
-        _metrics.RecordDecision(composed.Record.Status.ToString(), registered.Strategy.StrategyName, composed.Record.ExecutionType.ToString());
+        _metrics.RecordExecution(composed.Record);
 
         // Shadow chỉ chạy khi chính request này vừa ghi bản PRIMARY mới (không phải replay hay thua tranh chấp); không chờ và không ném (INV-8)
         _shadowDispatcher.Dispatch(
             registered.Strategy.StrategyName,
-            new ShadowWorkItem(request, reservation, requestHash, nowUtc, correlationId, activity?.Context));
+            new ShadowWorkItem(request, reservation, requestHash, nowUtc, correlationId, ShadowPrimarySnapshot.From(composed.Record), activity?.Context));
 
         return composed.Response;
     }

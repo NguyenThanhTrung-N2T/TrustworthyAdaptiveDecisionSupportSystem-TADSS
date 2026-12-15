@@ -38,7 +38,7 @@ K3…K6 (bảng rủi ro, job hiệu chỉnh, lease) thuộc đợt B và chưa 
 - **Việc vẫn ở C#**: định nghĩa danh mục trường (thêm trường = sửa khung, có test), bộ đọc / kiểm / đánh giá, snapshot, bộ nạp, hai strategy C# làm mốc. Chỉ nội dung chính sách và luật chọn là dữ liệu.
 - **Mã lý do**: chỉ dùng được `PolicyReasonCodes.BuiltIn` và mã khai báo trong manifest; thêm mã lý do được phép theo INTEGRATION_SPEC Mục 6 (consumer xử lý `reasonCode` như chuỗi). Contract v2.0.0 không đổi.
 - **Truy vết**: chỉ bản `PRIMARY` mang `policy_set_id`, `experiment_id`, `arm`; bản `SHADOW` để null.
-- **Giới hạn của nạp nóng ở đợt A**: một lần `Rejected` thoáng qua khi triển khai nhiều file không nguyên tử; nạp nóng không làm nóng pipeline Polly của strategy mới; sự kiện file có thể không phát khi thư mục được thay bằng hoán đổi symlink hoặc bind mount từ hệ điều hành khác (không có thăm dò dự phòng); bộ theo dõi chỉ thử trên Windows, chưa thử inotify của Linux. Hướng xử lý nằm ở RUNBOOK mục 2.7.
+- **Giới hạn của nạp nóng ở đợt A**: một lần `Rejected` thoáng qua khi triển khai nhiều file không nguyên tử; nạp nóng không làm nóng pipeline Polly của strategy mới; sự kiện file có thể không phát khi thư mục được thay bằng hoán đổi symlink hoặc bind mount từ hệ điều hành khác (không có thăm dò dự phòng); bộ theo dõi chỉ thử trên Windows, chưa thử inotify của Linux. Hướng xử lý nằm ở RUNBOOK mục 2.7 lúc đó (đã gỡ cùng bộ máy; mục 2.7 hiện nay là đổi giai đoạn chiến lược cọc của ADR-015).
 
 ## Phương án thay thế đã cân nhắc
 1. **Biểu thức dạng chuỗi (hướng 2):** linh hoạt hơn nhưng phải thêm thư viện, khó kiểm tĩnh và phải rào việc chạy mã tùy ý. Loại.

@@ -22,6 +22,10 @@
     <Compile Include="..\TADSS.UnitTests\TestDoubles\MetricRecorder.cs" Link="SharedTestData\MetricRecorder.cs" />
     <Compile Include="..\TADSS.UnitTests\TestDoubles\CapturingLogEventSink.cs" Link="SharedTestData\CapturingLogEventSink.cs" />
     <Compile Include="..\TADSS.UnitTests\TestData\CatalogIndex.cs" Link="SharedTestData\CatalogIndex.cs" />
+    <!-- IT-17 / FI-15: chân dung khách P0…P10 và file vector của RiskAdjusted (số kỳ vọng không viết tay) -->
+    <Compile Include="..\TADSS.UnitTests\TestData\DomainTestData.cs" Link="SharedTestData\DomainTestData.cs" />
+    <Compile Include="..\TADSS.UnitTests\TestData\CustomerPersonas.cs" Link="SharedTestData\CustomerPersonas.cs" />
+    <Compile Include="..\TADSS.UnitTests\TestData\RiskAdjustedVectors.cs" Link="SharedTestData\RiskAdjustedVectors.cs" />
   </ItemGroup>
 
   <ItemGroup>

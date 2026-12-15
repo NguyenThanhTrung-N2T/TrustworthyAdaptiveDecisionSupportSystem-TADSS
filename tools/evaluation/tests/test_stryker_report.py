@@ -63,7 +63,7 @@ def _fake_stryker(scores: dict[str, tuple[int, int]]):
 
 
 def test_run_mutation_passes_and_fails_per_threshold(tmp_path: Path) -> None:
-    scores = {"mt01-sdk": (80, 20), "mt02-strategies-default": (30, 20), "mt02-strategies-mockalternative": (10, 0), "mt03-core-application": (60, 40), "mt03-core-infrastructure": (95, 5)}
+    scores = {"mt01-sdk": (80, 20), "mt02-strategies-default": (30, 20), "mt02-strategies-mockalternative": (10, 0), "mt02-strategies-riskadjusted": (20, 10), "mt03-core-application": (60, 40), "mt03-core-infrastructure": (95, 5)}
 
     results, notes, artifacts = mt.run_mutation(tmp_path / "work", tmp_path / "out", {}, _fake_stryker(scores))
 

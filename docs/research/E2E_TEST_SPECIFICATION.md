@@ -1,11 +1,11 @@
-# ĐẶC TẢ TỪNG BƯỚC CÁC KỊCH BẢN KIỂM THỬ ĐẦU–CUỐI (E2E-01…E2E-25)
+# ĐẶC TẢ TỪNG BƯỚC CÁC KỊCH BẢN KIỂM THỬ ĐẦU–CUỐI (E2E-01…E2E-38)
 
 | | |
 | :--- | :--- |
 | **Trạng thái** | Bản đặc tả cho Phase 6–8, **chưa hiện thực**; **rà lại theo mã BE / FE thật và bản deploy ngày 03/12/2026 (P6-72)**; SV2 review. Bản đầu do SV1 viết ngày 12/10/2026 theo yêu cầu người dùng (task T5.27, gói 5.7), bàn lại với SV2 sau Phase 5 |
 | **Sở hữu** | Đặc tả **từng bước** của mỗi kịch bản E2E: điều kiện trước, thao tác, quan sát kỳ vọng ở giao diện, API, DB và TADSS, minh chứng, tiêu chí đạt |
 | **Không sở hữu** | Mã kịch bản, tiêu chí tóm tắt và KPI: [`EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md`](EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md) Mục 4.8 và Mục 5 (khi khác nhau, methodology đúng). Hợp đồng BE ↔ FE (route, DTO, mã lỗi, sự kiện SignalR, câu hỏi mở Q1–Q11): [`DEPOSIT_APPROVAL_API.md`](../../../SmashCourt-BE/docs/api/DEPOSIT_APPROVAL_API.md). Hợp đồng BE ↔ TADSS: [`INTEGRATION_SPEC.md`](../contracts/INTEGRATION_SPEC.md). Dựng và vận hành E-STAGING: [`MASTER_EXECUTION_PLAN.md`](../planning/MASTER_EXECUTION_PLAN.md#môi-trường-tích-hợp-e-staging) |
-| **Hiện thực** | **Từ 02/12/2026 (P6-69) bỏ bản chạy trên MSW**: Playwright chạy thẳng trên hệ thống thật (E-STAGING), E2E-15…E2E-25 (kịch bản nghiệp vụ, thêm 02/12) chạy cùng đợt. Kế hoạch cũ: Phase 6: bản chạy trên MSW (FE-02, T6.15, SV2). Phase 7: chuyển Playwright sang E-STAGING (T7.3) và smoke các luồng của Gate M7 (T7.1). Phase 8: chạy chính thức E2E-01…E2E-14 kèm video và trace (T8.4, SV2) |
+| **Hiện thực** | **Từ 02/12/2026 (P6-69) bỏ bản chạy trên MSW**: Playwright chạy thẳng trên hệ thống thật (E-STAGING), E2E-15…E2E-25 (kịch bản nghiệp vụ, thêm 02/12) chạy cùng đợt; nhóm R E2E-26…E2E-38 (chiến lược cọc theo rủi ro, Epic 6D-C, thêm 11/12) chạy trên giai đoạn PRIMARY (task T19). Kế hoạch cũ: Phase 6: bản chạy trên MSW (FE-02, T6.15, SV2). Phase 7: chuyển Playwright sang E-STAGING (T7.3) và smoke các luồng của Gate M7 (T7.1). Phase 8: chạy chính thức E2E-01…E2E-14 kèm video và trace (T8.4, SV2) |
 
 Tài liệu này không chọn selector, tên file test hay câu SQL cụ thể; các chi tiết đó chốt khi hiện thực (Mục 8). Mọi giá trị trong ví dụ là giá trị mẫu.
 
@@ -40,7 +40,7 @@ Tài liệu này không chọn selector, tên file test hay câu SQL cụ thể;
 - **Email:** SMTP thật của bản deploy. Địa chỉ thử `@smashcourt.test` không nhận thư (thư báo lỗi dội về hộp gửi là bình thường). Bước "Email gửi khách (chỉ ghi nhận)" kiểm bằng log BE (`docker logs smashcourt-be`): có dòng gửi thư cho đúng booking.
 - **Log và trace:** dashboard Vận hành trên Grafana Cloud, hoặc `docker logs smashcourt-be`, `docker logs tadss-runtime`. Không có Grafana local.
 - **Dừng / chạy TADSS:** `docker stop tadss-runtime`, `docker start tadss-runtime`. **Đổi cờ** `EnableTadssDecision`: `bash SmashCourt-BE/deploy/tadss-flag.sh off|on|status` (không khởi động lại BE).
-- **Cấu hình TADSS:** đúng cấu hình bản deploy, không đổi trong đợt: `DefaultDecisionStrategy` 2.2.0, không rule định tuyến; cache quyết định tắt (P6-58); giảm cọc giờ thấp điểm bật (Mục 3.3).
+- **Cấu hình TADSS:** đúng cấu hình bản deploy, không đổi trong đợt: `DefaultDecisionStrategy` 2.2.0, cache quyết định tắt (P6-58), giảm cọc giờ thấp điểm bật (Mục 3.3). Trước Epic 6D-C bản deploy không có rule định tuyến; từ giai đoạn PRIMARY (RUNBOOK mục 2.7) có một rule `HasAdverseHistory` ⇒ `RiskAdjustedDecisionStrategy` 1.0.0, nên khách dùng chung của E2E-01…25 phải giữ lịch sử sạch (Mục 4.6) để vẫn đi Default; nhóm R (E2E-26…38) cần đúng cấu hình này.
 - **Link thanh toán có hạn** (P6-27): link hết hạn trước hạn thanh toán 2 phút (`vnp_ExpireDate` trong `paymentUrl`). Trang kết quả đọc `bookingStatus` của `POST /api/payments/vnpay/confirm` (P6-28).
 - Các kịch bản chạy **tuần tự**: E2E-05 đổi cờ, E2E-06 và E2E-11 dừng TADSS, là trạng thái dùng chung của cả hệ thống, nên không chạy song song với kịch bản khác.
 - **Mạch ngắt của BE bật** (P6-57, `TadssConfig__CircuitEnabled=true` trong compose deploy): một lần gọi TADSS lỗi mà `/health/ready` cũng lỗi thì BE ngừng gọi TADSS, đơn online cọc 100 % cho tới khi một đơn thử thành công (BE kiểm `/health/ready` 10 giây một lần). **Điều kiện chung trước mỗi đợt chạy và sau mỗi lần khởi động lại TADSS** (E2E-06 bước 3, E2E-11 bước 4): `GET http://127.0.0.1:8081/health/ready` trả 200 rồi chờ thêm **15 giây** trước khi đặt đơn kế tiếp.
@@ -792,6 +792,292 @@ Người thua có thể bị chặn ở bước kiểm DB của BE, ở TADSS (`
 
 **Liên quan:** KPI SC6 · F10 (handoff FE) · BE-IT-20 · FE-08, FE-10 · câu hỏi mở: không.
 
+---
+
+### Nhóm R — chiến lược cọc theo rủi ro (E2E-26…E2E-38)
+
+Thêm 11/12/2026 cho Epic 6D-C (P6-84, P6-87; nội dung tóm tắt từng ca ở [plan 6D-C](../../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md) Mục 6.2 dòng "E2E nhóm R", R1…R13 ứng với E2E-26…E2E-38 theo thứ tự). **Chưa viết bằng Playwright** (task T19).
+
+- **Cấu hình TADSS:** giai đoạn **PRIMARY** của [RUNBOOK mục 2.7](../guides/RUNBOOK.md#27-đổi-giai-đoạn-chiến-lược-cọc-shadow--primary): khách có lần không đến hoặc hủy muộn (`HasAdverseHistory`) đi `RiskAdjustedDecisionStrategy` 1.0.0, khách còn lại đi `DefaultDecisionStrategy`, shadow là Default. Bảng `smashcourt-v1`, tham số của `appsettings.json` (bộ S01, P6-93). Kịch bản nhận biến giai đoạn (`shadow` / `primary`): chạy thử dưới giai đoạn shadow thì mọi kỳ vọng mức cọc là của Default (chỉ kiểm dữ liệu dựng, đường đi, thanh toán).
+- **Khách:** chân dung của plan 6D-C Mục 6.1 (Mục 3.1: `CUS-P*`, `CUS-R*`; `CUS-STD` là khách sạch P0; `CUS-REVIEW` có hai lần không đến như P8). Khách chỉ đọc dọn đơn bằng quyền nhân viên (Mục 4.6).
+- **Số kỳ vọng** tính độc lập bằng helper TypeScript `expectedRiskRate` (T16) từ bảng đóng băng, cho đúng thời gian đặt trước, hạng và giờ chơi của slot; helper đã đối chiếu với file vector `tests/TADSS.UnitTests/TestData/RiskAdjustedVectors.json` ở P0…P10. Số trong bảng dưới là của file vector (giờ cao điểm, hạng STANDARD nếu không ghi khác), chỉ để người đọc hình dung; Playwright không viết tay số.
+- **Ngày giờ chơi:** kịch bản kỳ vọng mức cao điểm đặt slot ngày thường 17:00–21:00 (thứ Bảy, Chủ nhật cả ngày là cao điểm nên không dùng được cho ca cần giờ thấp điểm).
+
+Hai kiểm tra đặt tên thêm cho nhóm R (bổ sung Mục 4.3):
+
+| Mã | Kiểm tra |
+| :--- | :--- |
+| **K-RISK(r)** | K-DEC với `strategy_name = RiskAdjustedDecisionStrategy`, `reason_code = RISK_ADJUSTED_DEPOSIT`, `deposit_rate = r`, `deposit_amount = round(F × r)`; `reasons` có id và SHA-256 bảng; có đúng một dòng `role = 'SHADOW'` của Default cùng `correlation_id` với mức cọc thấp hơn; booking có `deposit_explanation` khác `null`, khớp câu khách thấy |
+| **K-BASE(s)** | K-DEC với `strategy_name = s` và `reason_code` của Default (không phải `RISK_ADJUSTED_DEPOSIT`); booking có `deposit_explanation = null`; khi `s` là Default thì không có dòng `SHADOW` (shadow trùng strategy chính được bỏ qua) |
+
+**Câu giải thích** (P6-88, BE soạn từ `riskAssessment`) có dạng "Cọc 79,86 % (mức thường 50 %) vì bạn có 1 lần không đến hoặc hủy sát giờ, gần nhất ngày dd/MM/yyyy. Đến chơi đầy đủ thêm 4 lần nữa thì cọc về mức thường."; kịch bản kiểm phần trăm, mức thường, số lần thiệt hại, ngày (giờ Việt Nam) và số lần còn lại theo `riskAssessment` của quyết định ([DEPOSIT_APPROVAL_API](../../../SmashCourt-BE/docs/api/DEPOSIT_APPROVAL_API.md), trường `depositExplanation`).
+
+---
+
+### E2E-26 — Khách sạch đi Default (R1)
+
+**Mục tiêu:** khách không có thiệt hại không bị đổi gì: cọc như Default, giảm giờ thấp điểm vẫn còn, không có câu giải thích.
+
+**Điều kiện trước:** `CUS-STD` (P0, lịch sử sạch); hai slot ở `CN-A`: một giờ cao điểm, một giờ thấp điểm ngày thường.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-STD` đặt slot giờ cao điểm | `APPROVED` 50 %; K-BASE(`DefaultDecisionStrategy`); trang kết quả không có câu giải thích |
+| 2 | `CUS-STD` đặt slot giờ thấp điểm | `APPROVED` 30 %, `reason_code = OFF_PEAK_DEPOSIT`; K-BASE(`DefaultDecisionStrategy`) |
+| 3 | Dọn (Mục 4.6); kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** ảnh trang kết quả hai đơn; K-DEC.
+
+**Tiêu chí đạt:** hai đơn đúng mức của Default, không có câu giải thích, không có bản `SHADOW`; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-59, P6-80, P6-81 · UT-18 (P0), IT-17 · câu hỏi mở: không.
+
+---
+
+### E2E-27 — Một lần không đến bị nâng cọc (R2)
+
+**Mục tiêu:** khách có một lần không đến bị nâng đúng mức tính trước và thấy câu giải thích đúng số.
+
+**Điều kiện trước:** `CUS-P1` (P1: n 1, k 1, hạng STANDARD); slot giờ cao điểm ngày thường, F dưới `HighValueThreshold`.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-P1` đặt slot | `APPROVED`, tỷ lệ = `expectedRiskRate` (vector P1: 79,86 %); K-RISK(tỷ lệ đó) |
+| 2 | `CUS-P1` xem trang kết quả và chi tiết đơn | Tiền cọc `round(F × r)`; câu giải thích: "Cọc 79,86 % (mức thường 50 %)…", 1 lần thiệt hại, ngày của lần không đến, "thêm 4 lần" |
+| 3 | `GET /api/me/bookings/{id}` | `depositExplanation` trùng câu ở bước 2 |
+| 4 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** ảnh trang kết quả và chi tiết; K-RISK.
+
+**Tiêu chí đạt:** mức cọc, tiền cọc và câu giải thích khớp kỳ vọng tính trước ở cả UI, API, DB, TADSS; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-80, P6-85, P6-88 · UT-18 (P1), IT-17, BE (T27) · use case: UC-BOOKING-01 · câu hỏi mở: không.
+
+---
+
+### E2E-28 — Hay hủy muộn bị nâng cả giờ thấp điểm (R3)
+
+**Mục tiêu:** hủy muộn tính là thiệt hại như không đến; `RiskAdjusted` nâng cả khi Default đã giảm giờ thấp điểm.
+
+**Điều kiện trước:** `CUS-P3` (P3: bốn lần hủy muộn, sáu lần chơi đủ; n 10, k 4); một slot giờ cao điểm, một slot giờ thấp điểm ngày thường.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-P3` đặt slot giờ cao điểm | Tỷ lệ = `expectedRiskRate` (vector P3: 71,95 %); K-RISK; câu nêu 4 lần thiệt hại |
+| 2 | `CUS-P3` đặt slot giờ thấp điểm | Cùng 71,95 % (nền Default lúc này là 30 % vì Default không xét hủy muộn); K-RISK; câu ghi mức thường 30 % và số lần còn lại lớn hơn bước 1 (vector P3 thấp điểm: 21 lần, cao điểm: 7 lần) |
+| 3 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** ảnh câu giải thích hai đơn; K-RISK.
+
+**Tiêu chí đạt:** hai đơn cùng mức nâng, câu khác đúng ở mức thường và số lần còn lại; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-80, P6-85 · UT-18 (P3) · câu hỏi mở: không.
+
+---
+
+### E2E-29 — Chỉ hủy đúng hạn không bị nâng (R4)
+
+**Mục tiêu:** hủy sớm được hoàn đủ không phải thiệt hại: khách không vào `RiskAdjusted`.
+
+**Điều kiện trước:** `CUS-P6` (P6: ba lần hủy sớm hoàn 100 %, hai lần chơi đủ; n 5, k 0); slot giờ cao điểm.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-P6` đặt slot | `APPROVED` 50 %; K-BASE(`DefaultDecisionStrategy`); không có câu giải thích |
+| 2 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** K-DEC; ảnh trang kết quả.
+
+**Tiêu chí đạt:** quyết định của Default, không câu giải thích; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-80, P6-81 · UT-18 (P6), UT-20 (định tuyến) · câu hỏi mở: không.
+
+---
+
+### E2E-30 — Hai lần không đến vẫn chờ duyệt (R5)
+
+**Mục tiêu:** khi nền đã `NEED_APPROVAL`, `RiskAdjusted` giữ nguyên; Quản lý duyệt mức nào khách trả đúng mức đó.
+
+**Điều kiện trước:** `CUS-REVIEW` (hai lần không đến như P8; điều kiện N2); slot giờ cao điểm, giờ bắt đầu ≥ T0 + 150 phút; `MGR-A1` đăng nhập.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-REVIEW` đặt slot | `NEED_APPROVAL`, `reason_code = NO_SHOW_HISTORY_REVIEW`; K-DEC với `strategy_name = RiskAdjustedDecisionStrategy` (được định tuyến vì có thiệt hại) nhưng giữ quyết định nền; không có `riskAssessment`, không có câu giải thích |
+| 2 | `MGR-A1` duyệt 60 % | K-OVR(1) `deposit_rate = 0.6`; booking chờ thanh toán `round(F × 0.6)` |
+| 3 | Thanh toán giả thành công (Mục 4.6) | Số tiền trên VNPay = `round(F × 0.6)`; booking đã cọc |
+| 4 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** ảnh hộp duyệt và trang kết quả; K-DEC, K-OVR.
+
+**Tiêu chí đạt:** trạng thái chờ duyệt giữ nguyên, tiền khách trả bằng mức Quản lý duyệt; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-06 (duyệt kèm mức cọc), P6-80 · UT-18 (P8) · E2E-02 · use case: UC-BOOKING-03 · câu hỏi mở: không.
+
+---
+
+### E2E-31 — Bị nâng rồi trả tiền và hủy ở mốc 50 % (R6)
+
+**Mục tiêu:** tiền cọc đã nâng đi trọn luồng thanh toán và hoàn: hoàn đúng 50 % của cọc mới.
+
+**Điều kiện trước:** `CUS-R6` (hình dạng P1); slot giờ cao điểm cách T0 từ 2 tới 24 giờ (mốc hoàn 50 %, Mục 3.2), F đã biết.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-R6` đặt slot | Tỷ lệ = `expectedRiskRate` (P1: 79,86 %); K-RISK; tiền cọc D = `round(F × r)` |
+| 2 | Thanh toán giả thành công (Mục 4.6) | Số tiền trên VNPay = D; booking đã cọc |
+| 3 | `CUS-R6` hủy | "Bạn được hoàn" = `round(D × 50 %)` |
+| 4 | `STAFF-A1` mở "Chờ hoàn tiền", xác nhận hoàn | "Cần hoàn" = số ở bước 3; khoản hoàn `COMPLETED` |
+| 5 | Kiểm K-OUT(`CANCELLED_BY_CUSTOMER`), K-SC6 | Outcome đúng; 0 vi phạm (sổ thu / hoàn khớp, SC6-8…15) |
+
+**Minh chứng:** ảnh trang kết quả, hộp hủy, hàng chờ hoàn; K-RISK; K-SC6.
+
+**Tiêu chí đạt:** một số cọc và một số hoàn duy nhất ở mọi màn và DB; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-62, P6-68 · E2E-16 · BE-IT-22 · use case: UC-BOOKING-03, UC-PAYMENT-01 · câu hỏi mở: không.
+
+---
+
+### E2E-32 — Không đến từ lâu bị nâng ít hơn (R7)
+
+**Mục tiêu:** thiệt hại cũ nặng ít hơn thiệt hại mới (suy giảm theo `HalfLifeDays`, contract v3 có ngày của sự kiện).
+
+**Điều kiện trước:** `CUS-P9` (một lần không đến có ngày chơi cách đây 400 ngày); slot giờ cao điểm cùng loại với E2E-27.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-P9` đặt slot | Tỷ lệ = `expectedRiskRate` (vector P9: 53,67 %), thấp hơn E2E-27 (79,86 %); K-RISK |
+| 2 | Xem câu giải thích | Ngày gần nhất là ngày của lần không đến cách đây 400 ngày; số lần còn lại theo `riskAssessment` (vector P9: 1) |
+| 3 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** ảnh câu giải thích; K-RISK; request đã lưu ở `tadss.decision_executions.request_payload` có `customer.history.events` với sự kiện `NO_SHOW` đúng ngày.
+
+**Tiêu chí đạt:** mức nâng thấp hơn E2E-27 đúng số tính trước; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-86, P6-92 · UT-18 (phần thời gian), CT-05 · câu hỏi mở: không.
+
+---
+
+### E2E-33 — Khách sửa mình (R8)
+
+**Mục tiêu:** chơi đủ thêm một lần làm cọc giảm và số lần còn lại giảm đúng 1.
+
+**Điều kiện trước:** `CUS-P7` (một lần không đến, chưa có lần chơi đủ: P7 với c = 0); hai slot giờ cao điểm.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-P7` đặt slot thứ nhất | Tỷ lệ của P7 c = 0 (79,86 %), câu "thêm 4 lần"; K-RISK |
+| 2 | Dọn đơn bằng quyền nhân viên; dựng thêm một đơn chơi đủ đã kết thúc bằng `insertPastBooking` (check-in thật cần giờ chơi gần hiện tại) | Lịch sử khách thành n 2, k 1 |
+| 3 | `CUS-P7` đặt slot thứ hai | Tỷ lệ của P7 c = 1 (68,46 %), câu "thêm 3 lần"; K-RISK |
+| 4 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** ảnh câu giải thích hai đơn; K-RISK hai đơn.
+
+**Tiêu chí đạt:** cọc giảm đúng số tính trước, "thêm Z lần" giảm đúng 1; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-85 · UT-18 (chuỗi P7), UT-20 (đơn điệu giảm theo số lần chơi đủ) · câu hỏi mở: không.
+
+---
+
+### E2E-34 — Khách GOLD bị nâng (R9)
+
+**Mục tiêu:** nền là mức của hạng GOLD (30 %, không có giảm giờ thấp điểm), `RiskAdjusted` nâng từ nền đó.
+
+**Điều kiện trước:** `CUS-P5` (hạng thứ ba, một lần không đến, năm lần chơi đủ; n 6, k 1); slot giờ thấp điểm ngày thường.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-P5` đặt slot | Tỷ lệ = `expectedRiskRate` (vector P5: 43,56 %), câu ghi mức thường 30 %; K-RISK; không có `OFF_PEAK_DEPOSIT` ở nền |
+| 2 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** ảnh câu giải thích; K-RISK.
+
+**Tiêu chí đạt:** đúng mức nâng trên nền GOLD; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-59, P6-80 · UT-18 (P5) · câu hỏi mở: không.
+
+---
+
+### E2E-35 — Đặt tại quầy cho khách có thiệt hại (R10)
+
+**Mục tiêu:** đơn tại quầy không qua TADSS dù khách có lịch sử xấu; không có câu giải thích.
+
+**Điều kiện trước:** `CUS-P1`; `STAFF-A1` ở màn đặt tại quầy.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `STAFF-A1` đặt tại quầy cho `CUS-P1` | `POST /api/bookings/walk-in` thành công; K-NODEC; `deposit_explanation = null` |
+| 2 | `CUS-P1` mở Lịch sử | Thấy đơn, không có câu giải thích |
+| 3 | Dọn; kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** ảnh màn đặt tại quầy và chi tiết đơn của khách.
+
+**Tiêu chí đạt:** không có quyết định TADSS, không có câu giải thích; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · E2E-13 · BE-IT-16, BE (T27) · use case: UC-BOOKING-02 · câu hỏi mở: không.
+
+---
+
+### E2E-36 — Bị nâng rồi không trả tiền (R11)
+
+**Mục tiêu:** hết hạn thanh toán không phải thiệt hại: slot được nhả, đơn kế tiếp cùng mức.
+
+**Điều kiện trước:** `CUS-R11` (hình dạng P1); hai slot giờ cao điểm. Kịch bản chờ hết hạn thanh toán thật (10 phút, Mục 2.3) nên xếp cuối lượt.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-R11` đặt slot thứ nhất, không thanh toán | Tỷ lệ = `expectedRiskRate` (P1: 79,86 %); K-RISK |
+| 2 | Chờ hạn thanh toán + một chu kỳ job | Booking hủy lý do hết hạn thanh toán; slot trống lại trên lưới giờ |
+| 3 | `CUS-R11` đặt slot thứ hai | Cùng tỷ lệ như bước 1 (hết hạn thanh toán không tăng `n` hay `k`); K-RISK |
+| 4 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** K-RISK hai đơn; trạng thái đơn thứ nhất sau hạn.
+
+**Tiêu chí đạt:** đơn kế tiếp cùng mức; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-80 · E2E-17 · câu hỏi mở: không.
+
+---
+
+### E2E-37 — Bị nâng rồi hủy sớm (R12)
+
+**Mục tiêu:** hủy sớm được hoàn đủ không thành hủy muộn; vì `Cancelled` thuộc bộ đếm đơn đã kết thúc (tăng `n`, không tăng `k`), đơn kế tiếp giảm như khách có thêm một lượt.
+
+**Điều kiện trước:** `CUS-R12` (hình dạng P1); slot thứ nhất cách T0 hơn 24 giờ (mốc hoàn 100 %), slot thứ hai giờ cao điểm.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `CUS-R12` đặt slot thứ nhất | Tỷ lệ của P1 (79,86 %); K-RISK |
+| 2 | Thanh toán giả thành công; `CUS-R12` hủy; `STAFF-A1` xác nhận hoàn | Hoàn 100 % cọc đã trả |
+| 3 | `CUS-R12` đặt slot thứ hai | Tỷ lệ = `expectedRiskRate` với `n` + 1, `k` giữ nguyên, thấp hơn bước 1; K-RISK |
+| 4 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** K-RISK hai đơn; khoản hoàn.
+
+**Tiêu chí đạt:** đơn kế tiếp giảm đúng số tính trước (không tăng như hủy muộn); K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-80 · E2E-16 · câu hỏi mở: không.
+
+---
+
+### E2E-38 — Nhân viên và Quản lý xem đơn bị nâng (R13)
+
+**Mục tiêu:** nhân viên và Quản lý đúng chi nhánh thấy mức cọc và câu giải thích như khách; chi nhánh khác không thấy đơn.
+
+**Điều kiện trước:** một đơn bị nâng của `CUS-P1` ở `CN-A` (tạo mới hoặc đơn của E2E-27 trước khi dọn); `STAFF-A1`, `MGR-A1`, `MGR-B1` đăng nhập.
+
+| # | Tác nhân → thao tác | Kỳ vọng |
+| :---: | :--- | :--- |
+| 1 | `STAFF-A1` mở chi tiết đơn | Mức cọc, tiền cọc và câu giải thích giống màn của khách |
+| 2 | `MGR-A1` mở chi tiết đơn | Như bước 1 |
+| 3 | `MGR-B1` tìm đơn (danh sách, `GET /api/bookings/{id}`) | Không thấy; API từ chối theo phạm vi chi nhánh |
+| 4 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
+
+**Minh chứng:** ảnh chi tiết đơn ở ba màn (khách, nhân viên, Quản lý).
+
+**Tiêu chí đạt:** cùng một câu ở mọi màn được phép xem; chi nhánh khác bị chặn; K-SC6 đạt.
+
+**Liên quan:** KPI SC6 · P6-88 · E2E-08 · BE (T27) · câu hỏi mở: không.
+
 ## 6. Ma trận truy vết
 
 Endpoint TADSS là endpoint BE gọi (FE không bao giờ gọi TADSS). Use case theo `docs/use-cases/` của repo SmashCourt-BE.
@@ -823,6 +1109,19 @@ Endpoint TADSS là endpoint BE gọi (FE không bao giờ gọi TADSS). Use case
 | E2E-23 | `POST /api/bookings/{bookingId}/approve` (0.0715); VNPay; `POST /api/me/bookings/{id}/cancel`; `/confirm-refund` | `BookingApprovalResolved`, `PaymentSuccess` | `.../override` | BE-UT-10, BE-IT-06, BE-IT-07 | FE-05, FE-09 | UC-BOOKING-03 |
 | E2E-24 | `POST /api/prices/calculate`; `POST /api/bookings/online` (giờ biên, mốc lẻ, quá 12 giờ) | — | `POST /api/v3/decisions` | BE-UT-12, BE-IT-02, BE-IT-12 | FE-12 | UC-BOOKING-01 |
 | E2E-25 | `GET /api/bookings/dashboard-summary`; `GET /api/bookings`; `GET /api/bookings/pending-approval` | mọi sự kiện booking của chi nhánh | — | BE-IT-20 | FE-08, FE-10 | — |
+| E2E-26 | `POST /api/bookings/online` (giờ cao điểm, giờ thấp điểm) | `BookingCreated` | `POST /api/v3/decisions` (Default, không shadow) | BE (T27) | FE-04 | UC-BOOKING-01 |
+| E2E-27 | `POST /api/bookings/online`; `GET /api/me/bookings/{id}` (`depositExplanation`) | `BookingCreated` | `POST /api/v3/decisions` (`RiskAdjusted`, `riskAssessment`; shadow Default) | BE (T25), BE (T27) | FE-04, FE-09 | UC-BOOKING-01 |
+| E2E-28 | `POST /api/bookings/online` (hai giờ) | `BookingCreated` | `POST /api/v3/decisions` (`RiskAdjusted`) | BE (T25), BE (T27) | FE-04 | UC-BOOKING-01 |
+| E2E-29 | `POST /api/bookings/online` | `BookingCreated` | `POST /api/v3/decisions` (Default) | BE (T25) | FE-04 | UC-BOOKING-01 |
+| E2E-30 | `POST /api/bookings/online`; `POST /api/bookings/{bookingId}/approve`; VNPay | `BookingPendingApproval`, `BookingApprovalResolved`, `PaymentSuccess` | `POST /api/v3/decisions` (`NEED_APPROVAL` của nền); `.../override` | BE-IT-06, BE-IT-07 | FE-05, FE-06 | UC-BOOKING-01, UC-BOOKING-03 |
+| E2E-31 | `POST /api/bookings/online`; VNPay; `POST /api/me/bookings/{id}/cancel`; `/confirm-refund` | `PaymentSuccess`, `BookingCancelled` | `POST /api/v3/decisions` (`RiskAdjusted`); `.../outcome` | BE-UT-10, BE-UT-15, BE-IT-22 | FE-09 | UC-BOOKING-03, UC-PAYMENT-01 |
+| E2E-32 | `POST /api/bookings/online` | `BookingCreated` | `POST /api/v3/decisions` (`customer.history.events` có ngày) | BE (T25), BE (T27) | FE-04 | UC-BOOKING-01 |
+| E2E-33 | `POST /api/bookings/online` (hai lần); hủy bằng quyền nhân viên | `BookingCreated`, `BookingCancelled` | `POST /api/v3/decisions` (hai lần, `RiskAdjusted`) | BE (T25), BE (T27) | FE-04 | UC-BOOKING-01 |
+| E2E-34 | `POST /api/bookings/online` | `BookingCreated` | `POST /api/v3/decisions` (`RiskAdjusted`, nền GOLD) | BE (T27) | FE-04 | UC-BOOKING-01 |
+| E2E-35 | `POST /api/bookings/walk-in`; `GET /api/me/bookings/{id}` | `BookingCreated` | không gọi | BE-IT-16, BE (T27) | FE-09 | UC-BOOKING-02 |
+| E2E-36 | `POST /api/bookings/online` (hai lần); job hết hạn thanh toán; `GET /api/branches/{branchId}/courts/{courtId}/time-grid` | `BookingCreated`, `BookingExpired` | `POST /api/v3/decisions` (hai lần); `.../outcome` | BE-UT-08, BE (T25) | FE-09 | UC-BOOKING-01 |
+| E2E-37 | `POST /api/bookings/online` (hai lần); VNPay; `POST /api/me/bookings/{id}/cancel`; `/confirm-refund` | `PaymentSuccess`, `BookingCancelled` | `POST /api/v3/decisions` (hai lần); `.../outcome` | BE (T25), BE-IT-10 | FE-09 | UC-BOOKING-01, UC-BOOKING-03 |
+| E2E-38 | `GET /api/bookings/{bookingId}`; `GET /api/bookings` (hai chi nhánh) | — | — | BE (T27), BE-IT-11 | FE-09 | — |
 
 KPI: mọi dòng liên quan SC6; E2E-05 thêm SC5 (minh họa, số đo ở FI-13). Bảng truy vết E2E ↔ endpoint ↔ sự kiện ở phía hợp đồng BE ↔ FE: DEPOSIT_APPROVAL_API Mục 8.
 
