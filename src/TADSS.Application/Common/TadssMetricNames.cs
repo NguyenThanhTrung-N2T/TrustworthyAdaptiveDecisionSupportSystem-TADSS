@@ -1,3 +1,5 @@
+using Shared.DecisionContractSDK.Common;
+
 namespace TADSS.Application.Common;
 
 /// <summary>
@@ -30,8 +32,29 @@ public static class TadssMetricNames
     /// <summary>Counter: số lần chạy shadow, nhãn <see cref="LabelOutcome"/> (<see cref="ShadowOutcomeRecorded"/>, <see cref="ShadowOutcomeFailed"/>).</summary>
     public const string ShadowExecutions = "tadss.shadow.executions";
 
-    /// <summary>Counter: mỗi bản <c>PRIMARY</c> mới của chính request, nhãn <see cref="LabelStatus"/>, <see cref="LabelStrategy"/>, <see cref="LabelExecutionType"/>.</summary>
+    /// <summary>
+    /// Counter: mỗi bản <c>PRIMARY</c> mới của chính request, nhãn <see cref="LabelStatus"/>, <see cref="LabelStrategy"/>, <see cref="LabelExecutionType"/>,
+    /// <see cref="LabelReasonCode"/> (gom về <see cref="KnownReasonCodes"/> hoặc <see cref="ReasonCodeOther"/>).
+    /// </summary>
     public const string Decisions = "tadss.decisions";
+
+    /// <summary>
+    /// Histogram (0–1, không đơn vị): mức cọc của mỗi bản ghi <c>APPROVED</c> mới, nhãn <see cref="LabelStrategy"/>, <see cref="LabelRole"/>
+    /// (<c>PRIMARY</c> / <c>SHADOW</c>), <see cref="LabelExecutionType"/>; biên ở <see cref="DepositRateBucketBoundaries"/> (P6-88).
+    /// </summary>
+    public const string DecisionDepositRate = "tadss.decision.deposit_rate";
+
+    /// <summary>
+    /// Counter: mỗi lần so bản <c>SHADOW</c> với bản <c>PRIMARY</c> của cùng request, nhãn <see cref="LabelPrimaryStrategy"/>, <see cref="LabelShadowStrategy"/>,
+    /// <see cref="LabelResult"/> (<c>ComparisonResult*</c>); shadow lỗi không có bản ghi cũng đếm <see cref="ComparisonResultNotComparable"/> (P6-88).
+    /// </summary>
+    public const string ShadowComparisons = "tadss.shadow.comparisons";
+
+    /// <summary>
+    /// Histogram (không đơn vị): mức cọc SHADOW − PRIMARY khi cả hai là <c>APPROVED</c> và so được, nhãn <see cref="LabelPrimaryStrategy"/>,
+    /// <see cref="LabelShadowStrategy"/>; biên ở <see cref="DepositRateDeltaBucketBoundaries"/> (P6-88).
+    /// </summary>
+    public const string ShadowDepositRateDelta = "tadss.shadow.deposit_rate_delta";
 
     /// <summary>Histogram (ms): thời gian xử lý mỗi request <c>/api/*</c>, nhãn <see cref="LabelEndpoint"/>, <see cref="LabelStatusCode"/>.</summary>
     public const string DecisionDuration = "tadss.decision.duration";
@@ -89,6 +112,18 @@ public static class TadssMetricNames
     /// <summary>Nhãn <c>action</c>.</summary>
     public const string LabelAction = "action";
 
+    /// <summary>Nhãn <c>reason_code</c>.</summary>
+    public const string LabelReasonCode = "reason_code";
+
+    /// <summary>Nhãn <c>role</c> (vai bản ghi: <c>PRIMARY</c> / <c>SHADOW</c>).</summary>
+    public const string LabelRole = "role";
+
+    /// <summary>Nhãn <c>primary_strategy</c>.</summary>
+    public const string LabelPrimaryStrategy = "primary_strategy";
+
+    /// <summary>Nhãn <c>shadow_strategy</c>.</summary>
+    public const string LabelShadowStrategy = "shadow_strategy";
+
     // ── Giá trị nhãn ─────────────────────────────────────────────────────────────
 
     /// <summary>Cache có kết quả.</summary>
@@ -127,6 +162,43 @@ public static class TadssMetricNames
     /// <summary>Fallback vì circuit breaker của strategy đang mở.</summary>
     public const string FallbackReasonCircuitOpen = "circuit_open";
 
+    /// <summary>Shadow cùng trạng thái, cọc cao hơn bản chính.</summary>
+    public const string ComparisonResultHigher = "higher";
+
+    /// <summary>Shadow cùng trạng thái và cùng mức cọc (hoặc cùng trạng thái không có cọc).</summary>
+    public const string ComparisonResultEqual = "equal";
+
+    /// <summary>Shadow cùng trạng thái, cọc thấp hơn bản chính.</summary>
+    public const string ComparisonResultLower = "lower";
+
+    /// <summary>Shadow ra trạng thái khác bản chính (VD chính <c>APPROVED</c>, shadow <c>NEED_APPROVAL</c>).</summary>
+    public const string ComparisonResultStatusChanged = "status_changed";
+
+    /// <summary>Không so được: một trong hai bản là fallback (cọc 100 % do sự cố) hoặc shadow lỗi không có bản ghi.</summary>
+    public const string ComparisonResultNotComparable = "not_comparable";
+
+    /// <summary>Giá trị nhãn <see cref="LabelReasonCode"/> cho mọi mã lý do ngoài <see cref="KnownReasonCodes"/> (giữ số chuỗi nhãn hữu hạn).</summary>
+    public const string ReasonCodeOther = "OTHER";
+
+    /// <summary>
+    /// Tập mã lý do hữu hạn được giữ nguyên trên nhãn <see cref="LabelReasonCode"/>: mã của SDK và mã riêng của các strategy đăng ký
+    /// (Application không tham chiếu project strategy nên mã riêng viết literal; unit test đối chiếu với hằng của strategy).
+    /// </summary>
+    public static IReadOnlySet<string> KnownReasonCodes { get; } = new HashSet<string>(StringComparer.Ordinal)
+    {
+        ReasonCodes.TierDeposit,
+        ReasonCodes.HighValueReview,
+        ReasonCodes.NoShowHistoryReview,
+        ReasonCodes.PeakHourDeposit,
+        ReasonCodes.OffPeakDeposit,
+        ReasonCodes.ApprovalWindowUnavailable,
+        ReasonCodes.FallbackStrategyTimeout,
+        ReasonCodes.FallbackStrategyException,
+        ReasonCodes.FallbackCircuitOpen,
+        "REPEATED_PAYMENT_EXPIRY",
+        "RISK_ADJUSTED_DEPOSIT",
+    };
+
     /// <summary>Đuôi nhãn <c>endpoint</c> khi request bị từ chối trước routing (401/413/429): <c>"{METHOD} unmatched"</c>.</summary>
     public const string EndpointUnmatched = "unmatched";
 
@@ -148,6 +220,9 @@ public static class TadssMetricNames
         CacheCircuitState,
         PendingApprovals,
         Overrides,
+        DecisionDepositRate,
+        ShadowComparisons,
+        ShadowDepositRateDelta,
     ];
 
     /// <summary>
@@ -156,4 +231,12 @@ public static class TadssMetricNames
     /// </summary>
     public static IReadOnlyList<double> DurationBucketBoundariesMs { get; } =
         [5, 10, 25, 50, 75, 100, 150, 200, 300, 500, 700, 1000, 2500, 5000];
+
+    /// <summary>Biên bucket của <see cref="DecisionDepositRate"/>: bước 0,1 trên 0–1 (bucket cuối 1,0 là cọc 100 %).</summary>
+    public static IReadOnlyList<double> DepositRateBucketBoundaries { get; } =
+        [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
+
+    /// <summary>Biên bucket của <see cref="ShadowDepositRateDelta"/>: đối xứng quanh 0, mịn gần 0 để thấy lệch nhỏ.</summary>
+    public static IReadOnlyList<double> DepositRateDeltaBucketBoundaries { get; } =
+        [-0.5, -0.3, -0.2, -0.1, -0.05, -0.01, 0, 0.01, 0.05, 0.1, 0.2, 0.3, 0.5];
 }

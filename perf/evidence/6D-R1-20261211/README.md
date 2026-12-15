@@ -24,3 +24,16 @@ Chạy lại: `python replay.py <thư mục kết quả>` trên máy deploy (c�
 
 Quay về sau bước này: script Down đã thử hoặc `pg_restore` từ bản dump; không dùng `cd.sh` quay về image đợt A.
 Compose BE vẫn để `ApplyMigrationsOnStartup: "false"`; trả về `"true"` cùng lần push BE ở T17 (bớt một lần deploy lại BE).
+
+## Bước 3 — 12/12/2026 (T17, phần đổi contract): BE và TADSS cùng lên v3
+
+| Bước | Kết quả |
+| :--- | :--- |
+| BE `a871e96` (gọi `api/v3`) lên deploy trước TADSS | Trong lúc TADSS còn v2, BE gọi `/api/v3` sẽ nhận 404 ⇒ cọc 100 %; `tadss-flag.sh off` lúc 22:03:17 để đơn online mới không hỏi TADSS |
+| BE `0733229`: compose trả `ApplyMigrationsOnStartup` về `"true"` | CI + deploy BE xanh (`sha-0733229`) |
+| PR #19 vào `develop` (`7a92f12`): CI 7 job xanh ⇒ CD tạo lại `tadss-runtime` bằng `sha-7a92f12` | Container healthy; không có migration chờ nên không tự migrate gì |
+| Phát lại 255 quyết định cũ qua **`/api/v3`** (`step3/`, `replay.py` đổi đường dẫn sang v3) | **255 / 255 khớp**, 0 lỗi |
+| `GET /api/v2/decisions/{id}` và `GET /api/v3/decisions/{id}` cho cùng một quyết định thật | v2 `404`, v3 `200` |
+| `tadss-flag.sh on` lúc 22:17:27 (cờ tắt khoảng 14 phút) | BE `/health/dependencies`: `tadss` up |
+
+Quay về cần quay **cả hai** (BE v3 gọi `/api/v3`, TADSS cũ trả 404 ⇒ cọc 100 %): `bash deploy/cd.sh tadss sha-8e14c41` và `bash deploy/cd.sh be sha-0981660`; hoặc `tadss-flag.sh off` để cọc 100 % trong lúc sửa.

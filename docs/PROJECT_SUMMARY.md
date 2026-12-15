@@ -20,6 +20,7 @@ Khi tài liệu này khác tài liệu sở hữu, tài liệu sở hữu đúng
 | **6A** BE (6A-1…6A-6) | ✅ 31/10 | Trạng thái `PENDING_APPROVAL`, đặt online hai transaction (TADSS ngoài transaction), duyệt / từ chối (override), thanh toán thất bại không hủy đơn, hoàn tiền mặt tại chi nhánh, job hết hạn thanh toán / hết hạn duyệt / báo outcome, bộ kiểm bất biến SC6 sau mỗi test HTTP; sau đó P6-31 (ai hủy), N-38…N-42 (đọc lại sau khóa), SC6-7; 6A-7 (P6-68, 30/11): bốn lỗi đua làm lệch sổ tiền (thanh toán lại giữa hai transaction, hủy / xác nhận hoàn đúng lúc IPN của link cũ, ghi đè Payment), cột `bookings.cancel_refund_percent`, luật sổ cái SC6-8…15 | Plan và kết quả từng gói: `spec/archive/phase6/PHASE6_PLAN_6A-*.md`; API BE ↔ FE: `SmashCourt-BE/docs/api/DEPOSIT_APPROVAL_API.md` |
 | **6B** FE | ⏳ đang làm (người làm FE; `develop` `345e89e`, 23/11 còn 14 việc) | Type, API, sự kiện SignalR mới; màn khách, hàng chờ duyệt, nhân viên; lỗi giờ T-7, T-8 đã sửa kèm unit test `node:test` trong CI; còn MSW, Playwright E2E-01…14, nhãn và tiền ở màn nhân viên, hoàn tiền, mã lỗi | [`PHASE6_FE_HANDOFF.md`](../spec/PHASE6_FE_HANDOFF.md) (việc còn lại V1…V14 Mục 4, đã xong Mục 5, hợp đồng chính xác Mục 7) |
 | **6C** DevOps, quan sát, hiệu năng | Phần lớn ✅ (runbook 1.42 xong 17/11; 19/11 báo cáo tổng kết chất lượng cho người đọc không chuyên); 20/11 diễn tập CD 1.41 (OPS-08…10, cả 3 service) và FI-13 dưới tải (cờ có hiệu lực 0,39 s) xong | Image không bí mật trên GHCR, CI ba repo, CD tự triển khai + quay về (`deploy/cd.sh`, runner trong Docker), một bản deploy trên máy nhóm (PostgreSQL cục bộ, ngrok), Grafana Cloud "Vận hành" + cảnh báo email, báo cáo tổng kết `perf/results/BAO_CAO_MOI_NHAT.html` + dashboard "Kiểm thử" local, môi trường đo `perf`, SP-01…SP-10 | [plan 6C](../spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md), [báo cáo hiệu năng](report/PERFORMANCE_REPORT.md), [runbook](guides/RUNBOOK.md) |
+| **6D-C** strategy rủi ro | ⏳ đang làm (mã strategy xong 13/12, chưa chạy shadow / PRIMARY trên deploy) | Thu hồi bộ máy chính sách đợt A (P6-79); `RiskAdjustedDecisionStrategy` 1.0.0 (bảng rủi ro học offline, chỉ nâng cọc so với Default, mã lý do `RISK_ADJUSTED_DEPOSIT`); contract v3.0.0 thay hẳn v2 (P6-89, lịch sử khách có ngày, `riskAssessment`); định tuyến `HasAdverseHistory` ⇒ RiskAdjusted PRIMARY bắt buộc cho khách có thiệt hại (P6-82), triển khai qua giai đoạn shadow; khách thấy giải thích mức cọc, Grafana nhóm "Chiến lược cọc" (P6-88) | [plan 6D-C](../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md), [ADR-015](architecture/adr/ADR-015-risk-adjusted-strategy.md), [runbook mục 2.7](guides/RUNBOOK.md#27-đổi-giai-đoạn-chiến-lược-cọc-shadow--primary) |
 
 **Kết quả hiệu năng chính** ([báo cáo](report/PERFORMANCE_REPORT.md)): ở tải danh nghĩa (khoảng 51 request/s) hệ thống đạt mọi SLO p95, 0 % lỗi khi máy ở trạng thái bình thường; gãy ở 2,5 lần tải danh nghĩa (nút cổ chai CPU BE); hồi phục sau spike ×5 trong 30 s; TADSS thêm 15–30 ms vào Đặt sân p95, ra quyết định p95 khoảng 15 ms; khi TADSS dừng / chậm / mất kết nối khách vẫn đặt được (cọc 100 %), dữ liệu đúng (SC6). Năng lực tăng khoảng 2,4 lần so với đầu Phase 6 (P6-53 bỏ index trùng, nút cổ chai chuyển từ khóa PostgreSQL sang CPU BE); P6-55 hạ bcrypt 12 ⇒ 11.
 
@@ -174,7 +175,8 @@ Chi tiết: [SOFTWARE_ARCHITECTURE_SPECIFICATION](architecture/SOFTWARE_ARCHITEC
 
 ```text
    TADSS.Strategies.Default ─┐
-   TADSS.Strategies.MockAlternative ─┐     (plugin, chỉ phụ thuộc SDK)
+   TADSS.Strategies.MockAlternative ─┤     (plugin, chỉ phụ thuộc SDK)
+   TADSS.Strategies.RiskAdjusted ────┤     (Phase 6D-C, dùng Default làm cọc nền)
                                      ▼
               Shared.DecisionContractSDK      (Domain + contract, chỉ BCL, 0 NuGet)
                                      ▲
@@ -219,7 +221,7 @@ Sơ đồ tuần tự đầy đủ (gồm nhánh lỗi, shadow, override): SAS M
 ### 3.5. Cache, định tuyến và shadow
 
 - Cache chỉ lưu `StrategyDecision` (không lưu response). Khi có Redis, đọc Redis trước; `IMemoryCache` chỉ là đường dự phòng, được đọc khi Redis miss hoặc bị bỏ qua và `EnableFallbackToMemory` bật (không có Redis thì chỉ dùng bộ nhớ) (`StrategyDecisionCache.GetAsync`). Khóa có `optionsFingerprint` để đổi tham số strategy không đọc nhầm kết quả cũ; breaker Redis mở thì bỏ qua Redis ngay.
-- Định tuyến `Tadss:Routing`: rule đầu tiên khớp theo `PeakHour`, `BranchIds`, `Channels`, `Tiers`, `IsGuest`; nạp lại nóng, bản sai thì giữ bảng cũ.
+- Định tuyến `Tadss:Routing`: rule đầu tiên khớp theo `PeakHour`, `BranchIds`, `Channels`, `Tiers`, `IsGuest`, `HasAdverseHistory` (Phase 6D-C); nạp lại nóng, bản sai thì giữ bảng cũ.
 - Shadow `Tadss:Shadow`: sau khi bản `PRIMARY` đã lưu, worker nền chạy strategy ứng viên và ghi bản `SHADOW`; không đổi response, không vào hàng chờ (INV-8). Bản `SHADOW` có `decision_id` riêng, ghép với `PRIMARY` qua `correlation_id`; trong lượt đánh giá, shadow chỉ bật ở instance PT (PT-04, gói 5.7b).
 - Giới hạn khi scale ngang (SCALE-3): breaker, rate limit, cache dự phòng trong bộ nhớ, hàng đợi shadow là trạng thái theo từng instance; PostgreSQL và Redis dùng chung (SAS Mục 3).
 
@@ -263,7 +265,7 @@ Một file compose duy nhất, project `tadss`, không profile; mọi cổng hos
 | Vận hành | `grafana`                                       | `127.0.0.1:3001`, OTLP `4317`/`4318`  | `smashcourt-network`            | `grafana/otel-lgtm` (Prometheus, Tempo, Loki), dashboard nạp sẵn                                                        |
 | Đánh giá | `eval-postgres`, `eval-redis`, `eval-toxiproxy` | không                                 | mạng mặc định riêng             | Hạ tầng dùng một lần; Toxiproxy đứng trước PostgreSQL/Redis                                                             |
 | Đánh giá | `eval-tadss-1`, `eval-tadss-2`, `eval-proxy`    | không                                 | mạng mặc định riêng             | Hai TADSS `Testing` sau nginx (SCALE-2); instance 1 có tiêm lỗi                                                         |
-| Đánh giá | `eval-tadss-portability`                        | không                                 | mạng mặc định riêng             | Instance riêng cho PT (database `tadss_portability`; compose đặt `MaxItemMinutes=100800`, `HighValueThreshold=750` EUR) |
+| Đánh giá | `eval-tadss-portability`                        | không                                 | mạng mặc định riêng             | Instance riêng cho PT (database `tadss_portability`; compose đặt `MaxItemMinutes=100800`, `HighValueThreshold=750` EUR, `RiskAdjusted:ActiveTable=hotel-v1`) |
 | Đánh giá | `eval-grafana`                                  | `127.0.0.1:3002`                      | mạng mặc định riêng             | Grafana của stack đánh giá, xem lại sau lượt chạy                                                                       |
 | Đánh giá | `evaluator`                                     | không                                 | mạng mặc định riêng             | `restart: "no"`, chạy một lượt a…f rồi dừng                                                                             |
 

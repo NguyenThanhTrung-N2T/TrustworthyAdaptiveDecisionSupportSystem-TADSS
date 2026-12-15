@@ -13,6 +13,7 @@ namespace TADSS.Application.Shadow;
 /// <param name="RequestHash">Hash của request đã chuẩn hóa.</param>
 /// <param name="NowUtc">Mốc <c>nowUtc</c> của bản <c>PRIMARY</c>, dùng lại để hai bản so sánh được trên cùng ngữ cảnh.</param>
 /// <param name="CorrelationId">Mã tương quan; <c>null</c> khi không có.</param>
+/// <param name="Primary">Dữ kiện của bản <c>PRIMARY</c> để so với bản <c>SHADOW</c> (metric <c>tadss.shadow.comparisons</c>, P6-88).</param>
 /// <param name="RequestActivityContext">Ngữ cảnh trace của request gốc (span <c>tadss.decision.evaluate</c>) để span shadow liên kết tới; <c>null</c> khi không có trace.</param>
 public sealed record ShadowWorkItem(
     DecisionRequestDto Request,
@@ -20,4 +21,5 @@ public sealed record ShadowWorkItem(
     string RequestHash,
     DateTimeOffset NowUtc,
     string? CorrelationId,
+    ShadowPrimarySnapshot Primary,
     ActivityContext? RequestActivityContext = null);

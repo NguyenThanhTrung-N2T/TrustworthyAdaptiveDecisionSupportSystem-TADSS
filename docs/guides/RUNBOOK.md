@@ -161,6 +161,54 @@ Muốn sửa FE trên máy mà không dựng BE, TADSS, AI: dùng luôn bản de
 | Muốn VNPay quay về FE local | Thêm `FRONTEND_BASE_URL=http://localhost:3000` vào `smashcourt-deploy.env` rồi `bash deploy/deploy.sh be`. **Trong lúc đó mọi người dùng FE trên Vercel** thanh toán xong cũng bị đưa về `localhost:3000` (mỗi lúc chỉ trỏ được một FE) và link email trỏ về localhost: báo trước cho cả nhóm, thử xong thì xóa dòng đó rồi `bash deploy/deploy.sh be` lần nữa. Không đặt biến thì bản deploy giữ nguyên như cũ (compose `FrontendBaseUrl: ${FRONTEND_BASE_URL:-https://smashcourt-ai.vercel.app}`) |
 | CD ghi đè? | Không: CD dùng cùng `smashcourt-deploy.env`, nên giá trị đang đặt vẫn giữ sau mỗi lần push |
 
+### 2.7. Đổi giai đoạn chiến lược cọc (shadow ⇄ PRIMARY)
+
+TADSS có ba strategy (Default, MockAlternative, RiskAdjusted; [ADR-015](../architecture/adr/ADR-015-risk-adjusted-strategy.md)); strategy nào ra quyết định thật cho đơn nào chỉ do `Tadss:Routing` quyết định, strategy nào chạy thêm ở nền để so do `Tadss:Shadow`. Bản deploy đi qua ba giai đoạn theo [plan 6D-C](../../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md) Mục 3.5 (shadow là T17, PRIMARY là T20; lên PRIMARY chỉ sau khi cổng an toàn G-A, G-E, G-F của plan Mục 4.1 đạt):
+
+| Giai đoạn | Biến môi trường của `tadss-runtime` trong `SmashCourt-BE/deploy/docker-compose.yml` | Quyết định khách thấy |
+| :--- | :--- | :--- |
+| Chỉ Default | Không có biến `Tadss__Routing__*`, `Tadss__Shadow__*` (mặc định của `appsettings.json`: không luật, shadow tắt) | Default cho mọi đơn |
+| Shadow | `Tadss__Shadow__Enabled: "true"`, `Tadss__Shadow__Strategy: RiskAdjustedDecisionStrategy`, `Tadss__Shadow__SampleRate: "1"` | Default cho mọi đơn; RiskAdjusted chỉ ghi bản `SHADOW` để so |
+| PRIMARY | `Tadss__Routing__Rules__0__Name: adverse-history`, `Tadss__Routing__Rules__0__Strategy: RiskAdjustedDecisionStrategy`, `Tadss__Routing__Rules__0__When__HasAdverseHistory: "true"`; shadow như trên nhưng `Tadss__Shadow__Strategy: DefaultDecisionStrategy` | Khách có lần không đến hoặc hủy muộn (`HasAdverseHistory`) đi RiskAdjusted (có thể bị nâng cọc, thấy câu giải thích); khách còn lại đi Default. Shadow Default chỉ chạy cho nhóm đi RiskAdjusted (đơn có strategy chính trùng strategy shadow thì bỏ qua) |
+
+MockAlternative không bao giờ là đích của luật trên deploy (nó bỏ qua lịch sử khách). Ý nghĩa từng khóa: [CONFIGURATION_REFERENCE](CONFIGURATION_REFERENCE.md#tadssrouting) (`Tadss:Routing`, `Tadss:Shadow`, `Tadss:Strategies:RiskAdjusted`).
+
+**Đổi giai đoạn** (OPS-13; biến môi trường chỉ đọc lúc khởi động nên phải tạo lại container; dùng lại đúng image đang chạy, không build mới):
+
+1. Báo bạn nhóm (ở PRIMARY khách thử có lịch sử xấu sẽ bị nâng cọc).
+2. Sửa biến môi trường của service `tadss-runtime` trong `deploy/docker-compose.yml` theo bảng trên, commit và push BE (người dùng cho phép).
+3. Trên máy deploy, trong `SmashCourt-BE/`: `bash deploy/tadss-flag.sh off` (đơn online trong lúc đổi cọc 100 %, không gọi TADSS).
+4. `bash deploy/cd.sh tadss <sha đầy đủ của image TADSS đang chạy>` (lấy sha bằng lệnh "Đang chạy commit nào" ở mục 2.1 với `tadss-runtime`): tạo lại container với cấu hình mới, có kiểm health và tự quay về nếu hỏng (Mục 3).
+5. Kiểm: `docker logs tadss-runtime --tail 100` không có lỗi cấu hình (tên strategy sai hay khóa lạ thì TADSS không khởi động và `cd.sh` quay về); `docker exec tadss-runtime printenv | grep -E 'Tadss__(Routing|Shadow)'` đúng bảng; đặt thử một đơn với khách sạch (phải ra Default) và, ở PRIMARY, một khách có lịch sử xấu (bản ghi `tadss.decision_executions` có `strategy_name = RiskAdjustedDecisionStrategy`).
+6. `bash deploy/tadss-flag.sh on`.
+
+**Quay về** (từ PRIMARY về shadow): làm lại các bước trên với biến của giai đoạn shadow. **Khẩn** (chưa kịp đổi cấu hình): `bash deploy/tadss-flag.sh off`, mọi đơn online cọc 100 % (mục 2.4). Điều kiện phải quay về ngay theo plan 6D-C (T20): cảnh báo "Strategy khác cọc thấp hơn Default" bắn; lỗi strategy hoặc tỷ lệ đường lùi tăng; đơn của khách sạch đi RiskAdjusted; số đơn bị nâng lệch dự báo offline; câu giải thích cọc sai số trên E2E.
+
+**Theo dõi:** dashboard Vận hành, tab TADSS, nhóm **"Chiến lược cọc"** (nguồn `deploy/grafana/dashboards.py`, P6-88):
+
+| Panel | Đọc thế nào |
+| :--- | :--- |
+| Mức cọc trung bình theo strategy | Mức cọc của quyết định `APPROVED` theo strategy và vai (`PRIMARY` = khách trả, `SHADOW` = chỉ ghi để so), không tính đường lùi; RiskAdjusted không được nằm dưới Default của cùng nhóm khách |
+| So song song với Default | Số cặp `PRIMARY` / `SHADOW` theo vai "strategy khác so với Default": `higher` (cao hơn Default), `equal`, `lower` (thấp hơn), `status_changed` (khác trạng thái), `not_comparable` (một bên dùng đường lùi). Ở cả hai giai đoạn chỉ nên thấy `higher` và `equal` |
+| Vi phạm so song song (1 giờ) | `lower` cộng `status_changed` trong 1 giờ; khác 0 là cần xem ngay |
+| Chênh lệch cọc shadow − chính | Phân bố `tadss.shadow.deposit_rate_delta`: giai đoạn shadow dương (RiskAdjusted nâng), giai đoạn PRIMARY âm (Default thấp hơn mức đã nâng) |
+| Quyết định theo mã lý do | `RISK_ADJUSTED_DEPOSIT` là đơn bị nâng; số này phải gần dự báo offline |
+| Shadow: ghi, lỗi, bị bỏ | Bản `SHADOW` đã ghi, lỗi, bị bỏ do hàng đợi đầy (`dropped`, hàng đợi 256 việc trong bộ nhớ); lỗi hoặc bị bỏ khác 0 là không đạt G-F |
+
+**Khi có email "Strategy khác cọc thấp hơn Default"** (luật `smashcourt-tadss-shadow-lower`, xét 15 phút): có đơn mà strategy khác Default cho cọc thấp hơn Default hoặc đổi trạng thái. Biểu thức xét theo vai của Default nên đúng ở cả hai giai đoạn: ở shadow là cặp chính Default, shadow `lower`; ở PRIMARY là cặp shadow Default mà Default `higher` (lúc đó `lower` là bình thường); cặp có đường lùi là `not_comparable`, không tính.
+
+1. Mở panel "So song song với Default" xem strategy nào, giờ nào.
+2. Nếu RiskAdjusted đang là chính: quay về giai đoạn shadow ngay (mục trên; khẩn thì `tadss-flag.sh off`).
+3. Tìm đơn: trong database `tadss` (mục 2.3), ghép bản `PRIMARY` và `SHADOW` cùng `correlation_id` trong khoảng giờ cảnh báo, so `status` và `deposit_rate`; lấy request đã lưu (`request_payload`) để tái hiện bằng unit test trước khi sửa mã.
+
+**Chạy lại bằng chứng của strategy** (khi đổi mã hoặc cấu hình của RiskAdjusted):
+
+| Bằng chứng | Lệnh | Ghi chú |
+| :--- | :--- | :--- |
+| Phát lại 255 quyết định thật (RP-03 / RP-04) | Trên máy deploy, trong `TADSS-Runtime/`: `python perf/evidence/6D-R1-20261211/replay.py <thư mục kết quả>` | Gửi từ bên trong `smashcourt-be` (khóa API không ra ngoài), lời gọi mang `correlation_id` `6d-r1-…` nên lần sau vẫn lọc đúng 255. Script R1 so với quyết định Default đã lưu và đòi `strategyName = DefaultDecisionStrategy`: đúng ở giai đoạn chỉ Default và shadow; ở PRIMARY các khách có thiệt hại đi RiskAdjusted nên lệch là đúng thiết kế, phần đó đối chiếu với tính lại offline (G-F, T17) |
+| IT-17 (sáu hành trình shadow / PRIMARY trên PostgreSQL + Redis thật) | `dotnet test TADSS.slnx -c Release --no-build --filter "CatalogId=IT-17"` | Cần Docker (Testcontainers); build Release trước. Test gắn mã bằng `[Trait("CatalogId", "IT-17")]` trong `tests/TADSS.IntegrationTests/RiskAdjusted/` |
+| MT-02 (mutation của ba project strategy) | Trong `TADSS-Runtime/`: `dotnet tool restore`; rồi trong `tests/TADSS.UnitTests/`: `dotnet tool run dotnet-stryker --config-file ../../stryker/mt02-strategies-riskadjusted.json` | Ngưỡng 70 %; trong lượt đánh giá, bước mutation chạy cả ba cấu hình `mt02-*` (`tools/evaluation/evaluator/steps/mutation_step.py`); không chạy cùng lúc với đo hiệu năng hay E2E |
+
 ---
 
 ## 3. CD tự động (push ⇒ deploy)
@@ -193,7 +241,7 @@ smashcourt-ai ─┘                 │ + CPU/RAM, image đang chạy của t�
 
 Alloy dừng hoặc máy tắt thì app vẫn chạy, chỉ mất số liệu (và cảnh báo "không sẵn sàng" gửi email).
 
-**Cài một lần** (dán giá trị vào `smashcourt-deploy.env`, không dán vào chat): (1) đăng ký <https://grafana.com> gói Free, tạo stack (vd `smashcourt`, Singapore); (2) My Account › stack › **OpenTelemetry › Configure**: chép *OTLP Endpoint* vào `GRAFANA_CLOUD_OTLP_ENDPOINT`, *Instance ID* vào `GRAFANA_CLOUD_INSTANCE_ID`, **Generate now** token ghi metric / log / trace vào `GRAFANA_CLOUD_API_TOKEN`; (3) Grafana của stack › Administration › Users and access › **Service accounts**: vai trò Admin › Add token vào `GRAFANA_SA_TOKEN`, `GRAFANA_URL=https://<stack>.grafana.net`; (4) `ALERT_EMAIL_TO=` (nhiều địa chỉ phân cách `;`); (5) trong `SmashCourt-BE/`: `bash deploy/deploy.sh obs` rồi `python deploy/grafana/grafana_cloud.py push` (thư mục "SmashCourt - Vận hành", 3 dashboard, điểm nhận email, 5 luật).
+**Cài một lần** (dán giá trị vào `smashcourt-deploy.env`, không dán vào chat): (1) đăng ký <https://grafana.com> gói Free, tạo stack (vd `smashcourt`, Singapore); (2) My Account › stack › **OpenTelemetry › Configure**: chép *OTLP Endpoint* vào `GRAFANA_CLOUD_OTLP_ENDPOINT`, *Instance ID* vào `GRAFANA_CLOUD_INSTANCE_ID`, **Generate now** token ghi metric / log / trace vào `GRAFANA_CLOUD_API_TOKEN`; (3) Grafana của stack › Administration › Users and access › **Service accounts**: vai trò Admin › Add token vào `GRAFANA_SA_TOKEN`, `GRAFANA_URL=https://<stack>.grafana.net`; (4) `ALERT_EMAIL_TO=` (nhiều địa chỉ phân cách `;`); (5) trong `SmashCourt-BE/`: `bash deploy/deploy.sh obs` rồi `python deploy/grafana/grafana_cloud.py push` (thư mục "SmashCourt - Vận hành", 3 dashboard, điểm nhận email, 10 luật cảnh báo ở bảng dưới).
 
 | Việc | Lệnh / nơi xem |
 | :--- | :--- |
@@ -209,7 +257,9 @@ Alloy dừng hoặc máy tắt thì app vẫn chạy, chỉ mất số liệu (v
 | :--- | :--- |
 | Service không sẵn sàng | Health của BE, TADSS hoặc AI không 2xx trong 2 phút; **hoặc mất số liệu** (máy tắt, mất mạng, Alloy dừng) |
 | BE / AI lỗi 5xx > 5 % | 5 phút |
+| TADSS lỗi 5xx > 5 % | 5 phút |
 | TADSS đường lùi > 20 % | 10 phút (chỉ có khi bật `TadssConfig:EnableTadssDecision`) |
+| Strategy khác cọc thấp hơn Default | Ngay khi trong 15 phút có cặp so song song vi phạm (strategy khác Default cho cọc thấp hơn hoặc đổi trạng thái); chỉ có khi bật shadow (mục 2.7) |
 | Gemini 429 liên tục | 10 phút |
 | Mạch gọi TADSS của BE không đóng | 2 phút (mọi đơn online đang cọc 100 %, mục 2.5) |
 | Dữ liệu đặt sân sai | Ngay khi lượt kiểm tính đúng (10 phút một lần) thấy vi phạm; mã đơn xem ở panel "Đơn đang vi phạm" |

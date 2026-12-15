@@ -131,6 +131,14 @@ def test_phase6_status_partial_when_only_duplicate_index_remains():
     assert snap.phase6_status(rows) == "áp dở"
 
 
+def test_phase6_requires_the_deposit_explanation_column():
+    # Áp đủ trừ phase6_6d_deposit_explanation.sql ⇒ chưa "đã áp đủ" và báo đúng cột còn thiếu
+    assert "deposit_explanation" in snap.PHASE6_COLUMNS["bookings"]
+    rows = snap.phase6_rows(snap.parse_objects(_after().replace("    deposit_explanation text,\n", "")))
+    assert snap.phase6_status(rows) == "áp dở"
+    assert any("deposit_explanation" in label and not ok for label, ok in rows)
+
+
 def test_phase6_requires_the_covering_index_to_stay():
     # Index giữ lại (có INCLUDE) là điều kiện có sẵn: lỡ bỏ nhầm thì báo ngay
     text = _after().replace("idx_booking_status_date", "idx_other")

@@ -37,7 +37,7 @@ public class StrategyRegistryStartupTests
 
     [Fact]
     [Trait("CatalogId", "UT-04")]
-    public void AddRuntimeCore_DefaultAppsettings_ResolvesRegistryWithBothStrategies()
+    public void AddRuntimeCore_DefaultAppsettings_ResolvesRegistryWithAllStrategies()
     {
         var configuration = new ConfigurationBuilder()
             .AddJsonFile(RepositoryPaths.Resolve("src", "TADSS.Runtime.Api", "appsettings.json"), optional: false)
@@ -47,7 +47,8 @@ public class StrategyRegistryStartupTests
         var registry = provider.GetRequiredService<IStrategyRegistry>();
 
         registry.All.Select(registered => registered.Strategy.StrategyName)
-            .Should().BeEquivalentTo("DefaultDecisionStrategy", "MockAlternativeDecisionStrategy");
+            .Should().BeEquivalentTo("DefaultDecisionStrategy", "MockAlternativeDecisionStrategy", "RiskAdjustedDecisionStrategy");
+        // Chỉ đăng ký, chưa nhận request: appsettings.json không có rule nào chọn RiskAdjusted
         var route = provider.GetRequiredService<IStrategyRouter>().Route(DomainTestData.CreateReservation());
         route.Strategy.Strategy.StrategyName.Should().Be("DefaultDecisionStrategy");
         route.RuleName.Should().BeNull();

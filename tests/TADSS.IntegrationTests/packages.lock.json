@@ -1697,7 +1697,8 @@
           "TADSS.Infrastructure": "[1.0.0, )",
           "TADSS.Shared.DecisionContractSDK": "[3.0.0, )",
           "TADSS.Strategies.Default": "[1.0.0, )",
-          "TADSS.Strategies.MockAlternative": "[1.0.0, )"
+          "TADSS.Strategies.MockAlternative": "[1.0.0, )",
+          "TADSS.Strategies.RiskAdjusted": "[1.0.0, )"
         }
       },
       "TADSS.Shared.DecisionContractSDK": {
@@ -1710,6 +1711,12 @@
         }
       },
       "tadss.strategies.mockalternative": {
+        "type": "Project",
+        "dependencies": {
+          "TADSS.Shared.DecisionContractSDK": "[3.0.0, )"
+        }
+      },
+      "tadss.strategies.riskadjusted": {
         "type": "Project",
         "dependencies": {
           "TADSS.Shared.DecisionContractSDK": "[3.0.0, )"

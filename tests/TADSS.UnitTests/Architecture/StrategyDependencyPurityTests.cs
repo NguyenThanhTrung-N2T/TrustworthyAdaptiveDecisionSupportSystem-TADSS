@@ -2,6 +2,7 @@ using System.Reflection;
 using FluentAssertions;
 using TADSS.Strategies.Default;
 using TADSS.Strategies.MockAlternative;
+using TADSS.Strategies.RiskAdjusted;
 using Xunit;
 
 namespace TADSS.UnitTests.Architecture;
@@ -10,7 +11,7 @@ namespace TADSS.UnitTests.Architecture;
 /// Kiến trúc & Ranh giới Chiến lược Thẩm định (Strategy Dependency Purity & Isolation Tests).
 /// <para>
 /// Khẳng định:
-/// 1. Các project Strategy (Default, MockAlternative) chỉ phụ thuộc vào Contract SDK và BCL (.NET 8).
+/// 1. Các project Strategy (Default, MockAlternative, RiskAdjusted) chỉ phụ thuộc vào Contract SDK và BCL (.NET 8).
 /// 2. Các project Strategy tuyệt đối KHÔNG phụ thuộc vào Runtime.Api, Web, Persistence (EF/Npgsql), Cache (Redis), hoặc Resilience (Polly).
 /// 3. Toàn bộ Strategy implementations là Stateless và Thread-safe.
 /// </para>
@@ -32,6 +33,7 @@ public class StrategyDependencyPurityTests
     [Trait("CatalogId", "UT-09")]
     [InlineData(typeof(DefaultDecisionStrategy))]
     [InlineData(typeof(MockAlternativeDecisionStrategy))]
+    [InlineData(typeof(RiskAdjustedDecisionStrategy))]
     public void StrategyAssembly_DoesNotReference_ForbiddenInfrastructureOrRuntimeAssemblies(Type strategyType)
     {
         var strategyAssembly = strategyType.Assembly;
@@ -63,6 +65,7 @@ public class StrategyDependencyPurityTests
     [Trait("CatalogId", "UT-09")]
     [InlineData(typeof(DefaultDecisionStrategy))]
     [InlineData(typeof(MockAlternativeDecisionStrategy))]
+    [InlineData(typeof(RiskAdjustedDecisionStrategy))]
     public void StrategyImplementations_AreStateless_HaveNoMutableFields(Type strategyType)
     {
         var fields = strategyType.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static)

@@ -6,6 +6,7 @@
     <Project Path="src/TADSS.Runtime.Api/TADSS.Runtime.Api.csproj" />
     <Project Path="src/TADSS.Strategies.Default/TADSS.Strategies.Default.csproj" />
     <Project Path="src/TADSS.Strategies.MockAlternative/TADSS.Strategies.MockAlternative.csproj" />
+    <Project Path="src/TADSS.Strategies.RiskAdjusted/TADSS.Strategies.RiskAdjusted.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/TADSS.IntegrationTests/TADSS.IntegrationTests.csproj" />

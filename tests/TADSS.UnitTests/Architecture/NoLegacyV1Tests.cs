@@ -5,6 +5,7 @@ using TADSS.Infrastructure;
 using TADSS.Runtime.Api.Composition;
 using TADSS.Strategies.Default;
 using TADSS.Strategies.MockAlternative;
+using TADSS.Strategies.RiskAdjusted;
 using TADSS.UnitTests.TestData;
 using Xunit;
 
@@ -38,6 +39,7 @@ public class NoLegacyV1Tests
     [InlineData(typeof(PresentationServiceCollectionExtensions))]
     [InlineData(typeof(DefaultDecisionStrategy))]
     [InlineData(typeof(MockAlternativeDecisionStrategy))]
+    [InlineData(typeof(RiskAdjustedDecisionStrategy))]
     public void Assemblies_NoNamespaceContainsV2Segment_Theory(Type anchorType)
     {
         var assembly = anchorType.Assembly;

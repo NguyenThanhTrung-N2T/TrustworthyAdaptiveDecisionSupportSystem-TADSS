@@ -36,13 +36,14 @@ Cột *File* ghi đường dẫn tính từ gốc repo. Bảng này do `tools/do
 | `docs/architecture/SOFTWARE_ARCHITECTURE_SPECIFICATION.md` | hiện hành | Cấu trúc solution, các project và quy tắc phụ thuộc |
 | `docs/architecture/DECISION_PERSISTENCE_INVARIANTS.md` | hiện hành | Schema `tadss` và bất biến lưu trữ quyết định |
 | `docs/architecture/RESILIENCE_AND_FAULT_TAXONOMY.md` | hiện hành | Pipeline chịu lỗi và phân loại lỗi (FI-xx) |
-| `docs/architecture/ARCHITECTURE_DECISION_RECORDS.md` | hiện hành | Bảng tổng hợp ADR-001…014 |
+| `docs/architecture/ARCHITECTURE_DECISION_RECORDS.md` | hiện hành | Bảng tổng hợp ADR-001…015 |
 | `docs/architecture/adr/ADR-001-why-strategy-pattern.md` | hiện hành | ADR-001, Strategy Pattern (Accepted) |
 | `docs/architecture/adr/ADR-002-why-sdk-first-approach.md` | hiện hành | ADR-002, SDK-first (Accepted) |
 | `docs/architecture/adr/ADR-003-why-polly-resilience.md` | hiện hành | ADR-003, Polly v8 (Accepted) |
 | `docs/architecture/adr/ADR-004-why-rich-domain-model.md` | hiện hành | ADR-004, Rich Domain Model (Accepted) |
 | `docs/architecture/adr/ADR-005-why-catboost-ml.md` | hiện hành | ADR-005, định hướng Khóa luận (ngoài phạm vi Đồ án 2) |
 | `docs/architecture/adr/ADR-014-policy-as-data.md` | lịch sử | ADR-014, chính sách quyết định là dữ liệu (Epic 6D đợt A; thu hồi 10/12/2026, P6-79) |
+| `docs/architecture/adr/ADR-015-risk-adjusted-strategy.md` | hiện hành | ADR-015, strategy C# `RiskAdjusted` chọn theo định tuyến, PRIMARY bắt buộc cho khách có thiệt hại, contract v3 (Epic 6D-C) |
 | `docs/contracts/INTEGRATION_SPEC.md` | hiện hành | Contract v3 (duy nhất), luồng tích hợp BE ↔ TADSS và bộ JSON schema v3 theo endpoint |
 | `docs/contracts/openapi-v3.yaml` | hiện hành | OpenAPI v3 sinh từ mã (thay `openapi-v2.yaml`), khóa bởi `OpenApiDriftTests` |
 | `docs/contracts/baseline_public_api.txt` | hiện hành | Baseline bề mặt public của SDK v3.0.0, khóa bởi `PublicApiSurfaceTests` |
@@ -70,8 +71,9 @@ Cột *File* ghi đường dẫn tính từ gốc repo. Bảng này do `tools/do
 | `docs/report/ACTIVITY_AND_STATE_DIAGRAMS.md` | hiện hành | Sơ đồ hoạt động (quy trình đặt cọc, duyệt cọc, pipeline quyết định) và sơ đồ trạng thái (booking, quyết định) cho báo cáo |
 | `docs/report/PERFORMANCE_REPORT.md` | hiện hành | Chương đánh giá hiệu năng SmashCourt + TADSS (Epic 6C, task 2.29): SLO, môi trường, mô hình tải, kết quả SP-01…10, nút cổ chai, trước / sau, đánh đổi, hạn chế; bằng chứng ở `perf/evidence/` |
 | `docs/research/EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md` | hiện hành | Danh mục kiểm thử, KPI SC1–SC8, quy tắc DOC-1…DOC-4 |
-| `docs/research/E2E_TEST_SPECIFICATION.md` | hiện hành | Đặc tả từng bước các kịch bản E2E-01…E2E-14 (T5.27): dữ liệu thử, bước, quan sát kỳ vọng, minh chứng, truy vết |
+| `docs/research/E2E_TEST_SPECIFICATION.md` | hiện hành | Đặc tả từng bước các kịch bản E2E-01…E2E-38 (T5.27; nhóm R E2E-26…38 của Epic 6D-C): dữ liệu thử, bước, quan sát kỳ vọng, minh chứng, truy vết |
 | `docs/research/DATASET_SCHEMA_SPECIFICATION.md` | hiện hành | Cấu trúc dataset và Evidence Pack |
+| `docs/research/PREREGISTRATION_RISK_ADJUSTED.md` | hiện hành | Đăng ký trước đánh giá hiệu quả `RiskAdjusted` trên tập kiểm tra khách sạn (Epic 6D-C, T11, P6-93): dữ liệu và SHA-256, nhóm so sánh, chỉ số G-B/C/D, luật kết luận viết thành điều kiện, lưới 12 bộ tham số và luật chọn với kết quả hai dải, script mở tập kiểm tra một lần và mã băm, bảng độ nhạy `HalfLifeDays`; không sửa sau khi mở tập kiểm tra (T12) |
 | `docs/research/RESEARCH_THESIS_DEFENSE.md` | lịch sử | Định hướng Khóa luận ban đầu (khung ATDA), ảnh chụp 13/11/2026. Thay thế: `docs/planning/PROPOSAL_KHOA_LUAN.md` |
 | `docs/research/RESEARCH_PROBLEM_BACKLOG.md` | lịch sử | Khảo sát tiền đề trước khi khóa phạm vi, ảnh chụp 27/09/2026. Thay thế: `docs/planning/PROPOSAL_DO_AN_2.md` |
 | `src/Shared.DecisionContractSDK/README.md` | hiện hành | Giới thiệu SDK `Shared.DecisionContractSDK` (đóng gói vào NuGet) |

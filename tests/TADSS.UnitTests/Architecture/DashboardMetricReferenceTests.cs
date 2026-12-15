@@ -83,7 +83,7 @@ public class DashboardMetricReferenceTests
 
     /// <summary>
     /// Dashboard có panel cho mọi instrument khai báo (<see cref="TadssMetricNames.AllInstrumentNames"/>), cho k6, ba tỉ lệ ngưỡng đọc thẳng từ bucket <c>le</c> (SC1, SC2, ngân sách pipeline),
-    /// đủ bảy hàng; mọi panel có tiêu đề + mô tả, datasource thuộc UID có sẵn của otel-lgtm; có biến <c>instance</c>, annotation <c>chaos</c>, làm mới 5 giây, khoảng mặc định 30 phút.
+    /// đủ tám hàng (gồm "Chiến lược cọc", P6-88); mọi panel có tiêu đề + mô tả, datasource thuộc UID có sẵn của otel-lgtm; có biến <c>instance</c>, annotation <c>chaos</c>, làm mới 5 giây, khoảng mặc định 30 phút.
     /// </summary>
     [Fact]
     [Trait("CatalogId", "OB-1")]
@@ -102,7 +102,7 @@ public class DashboardMetricReferenceTests
         expressions.Should().Contain(expression => expression.Contains("le=\"500\""), "tỉ lệ pipeline ≤ 500 ms đọc thẳng từ bucket");
         expressions.Should().Contain(expression => expression.Contains("histogram_quantile"));
 
-        root.GetProperty("panels").EnumerateArray().Where(panel => panel.GetProperty("type").GetString() == "row").Should().HaveCount(7);
+        root.GetProperty("panels").EnumerateArray().Where(panel => panel.GetProperty("type").GetString() == "row").Should().HaveCount(8);
         foreach (var panel in Panels(root))
         {
             var title = panel.GetProperty("title").GetString();

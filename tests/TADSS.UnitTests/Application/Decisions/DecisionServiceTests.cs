@@ -17,6 +17,7 @@ using TADSS.Application.Common;
 using TADSS.Application.Decisions;
 using TADSS.Application.Exceptions;
 using TADSS.Application.Options;
+using TADSS.Application.Shadow;
 using TADSS.Application.Strategies;
 using TADSS.Infrastructure.Resilience;
 using TADSS.Runtime.Api.Composition;
@@ -479,6 +480,7 @@ public class DecisionServiceTests
         call.Item.RequestHash.Should().Be(RequestHasher.ComputeHash(request));
         call.Item.CorrelationId.Should().Be(CorrelationId);
         call.Item.Request.Should().BeSameAs(request);
+        call.Item.Primary.Should().Be(ShadowPrimarySnapshot.From(fixture.Store.Records.Should().ContainSingle().Subject), "P6-88: so shadow với đúng bản PRIMARY vừa ghi");
     }
 
     /// <summary>Replay idempotency, thua tranh chấp hoặc ghi audit lỗi thì không gửi việc shadow (chỉ bản PRIMARY mới của chính request mới được shadow).</summary>
@@ -524,7 +526,10 @@ public class DecisionServiceTests
         fixture.ShadowDispatcher.Calls.Should().HaveCount(dispatchedBefore, "lần gọi sau không gửi thêm việc shadow nào");
     }
 
-    /// <summary>Request mới ghi được bản PRIMARY thì <c>tadss.decisions</c> tăng đúng một lần với trạng thái, strategy và loại thực thi của response.</summary>
+    /// <summary>
+    /// Request mới ghi được bản PRIMARY thì <c>tadss.decisions</c> tăng đúng một lần với trạng thái, strategy, loại thực thi và mã lý do của response;
+    /// bản APPROVED ghi thêm mức cọc với vai <c>PRIMARY</c> (P6-88).
+    /// </summary>
     [Fact]
     [Trait("CatalogId", "OB-5")]
     [Trait("CatalogId", "UT-11")]
@@ -540,8 +545,14 @@ public class DecisionServiceTests
             TadssMetricNames.Decisions,
             (TadssMetricNames.LabelStatus, response.Status.ToString()),
             (TadssMetricNames.LabelStrategy, fixture.Strategy.Strategy.StrategyName),
-            (TadssMetricNames.LabelExecutionType, response.ExecutionType.ToString())).Should().Be(1);
+            (TadssMetricNames.LabelExecutionType, response.ExecutionType.ToString()),
+            (TadssMetricNames.LabelReasonCode, ExpectedReasonLabel(response.ReasonCode))).Should().Be(1);
+        double[] expectedRates = fixture.Store.Records.Single().DepositRate is { } rate ? [(double)rate] : [];
+        fixture.Recorder.Values(TadssMetricNames.DecisionDepositRate, (TadssMetricNames.LabelRole, "PRIMARY")).Should().Equal(expectedRates);
     }
+
+    private static string ExpectedReasonLabel(string reasonCode) =>
+        TadssMetricNames.KnownReasonCodes.Contains(reasonCode) ? reasonCode : TadssMetricNames.ReasonCodeOther;
 
     /// <summary>Replay idempotency, thua tranh chấp hoặc ghi audit lỗi thì không đếm thêm quyết định nào (số đếm khớp số bản ghi PRIMARY mới).</summary>
     [Theory]

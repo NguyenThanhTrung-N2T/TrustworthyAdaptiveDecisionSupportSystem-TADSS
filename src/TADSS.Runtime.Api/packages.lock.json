@@ -636,6 +636,12 @@
           "TADSS.Shared.DecisionContractSDK": "[3.0.0, )"
         }
       },
+      "tadss.strategies.riskadjusted": {
+        "type": "Project",
+        "dependencies": {
+          "TADSS.Shared.DecisionContractSDK": "[3.0.0, )"
+        }
+      },
       "AspNetCore.HealthChecks.NpgSql": {
         "type": "CentralTransitive",
         "requested": "[8.0.2, )",

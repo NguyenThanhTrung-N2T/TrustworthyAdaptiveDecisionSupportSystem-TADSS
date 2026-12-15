@@ -18,7 +18,8 @@ namespace TADSS.Application.Shadow;
 /// <para>
 /// Mọi lỗi của shadow (outer timeout, lỗi lưu trữ, lỗi bất ngờ) chỉ ghi log Warning và đếm <c>tadss.shadow.executions{outcome=failed}</c>, không ném;
 /// chỉ hủy của chính worker (tắt ứng dụng) được lan ra. Strategy shadow lỗi hoặc treo vẫn tạo bản <c>SHADOW</c> là <c>FALLBACK</c> như mọi strategy.
-/// Scoped vì phụ thuộc kho audit scoped.
+/// Bản <c>SHADOW</c> đã ghi được so với bản <c>PRIMARY</c> của cùng request (<see cref="ShadowComparison"/>, metric <c>tadss.shadow.comparisons</c>, P6-88);
+/// shadow thất bại không có bản ghi thì đếm <c>not_comparable</c>. Scoped vì phụ thuộc kho audit scoped.
 /// </para>
 /// </summary>
 public sealed class ShadowExecutor
@@ -72,9 +73,11 @@ public sealed class ShadowExecutor
 
         // Việc shadow chạy trên worker nền nên là gốc của một trace mới, liên kết (không làm con) tới request đã sinh ra nó
         using var activity = StartActivity(item);
+        var shadowStrategyName = _options.Strategy;
         try
         {
             var registered = _registry.ResolveByName(_options.Strategy);
+            shadowStrategyName = registered.Strategy.StrategyName;
             activity?.SetTag(TadssActivitySource.TagStrategy, registered.Strategy.StrategyName);
             var context = new DecisionContext(item.NowUtc, _calendar);
             var outcome = await _pipeline
@@ -96,6 +99,9 @@ public sealed class ShadowExecutor
 
             await _store.InsertExecutionAsync(composed.Record, cancellationToken).ConfigureAwait(false);
             _metrics.RecordShadowExecution(TadssMetricNames.ShadowOutcomeRecorded);
+            _metrics.RecordExecution(composed.Record);
+            var (result, delta) = ShadowComparison.Compare(item.Primary, composed.Record);
+            _metrics.RecordShadowComparison(item.Primary.StrategyName, shadowStrategyName, result, delta);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -111,6 +117,8 @@ public sealed class ShadowExecutor
                 item.Reservation.ReservationId,
                 item.CorrelationId);
             _metrics.RecordShadowExecution(TadssMetricNames.ShadowOutcomeFailed);
+            _metrics.RecordShadowComparison(
+                item.Primary.StrategyName, shadowStrategyName, TadssMetricNames.ComparisonResultNotComparable, depositRateDelta: null);
         }
     }
 

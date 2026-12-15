@@ -4,6 +4,7 @@ using Shared.DecisionContractSDK.Common;
 using Shared.DecisionContractSDK.Decisions;
 using Shared.DecisionContractSDK.Enums;
 using TADSS.Application.Abstractions.Persistence;
+using TADSS.Application.Abstractions.Resilience;
 using TADSS.Application.Common;
 using TADSS.Application.Decisions;
 using TADSS.Application.Exceptions;
@@ -25,13 +26,21 @@ public class ShadowExecutorTests
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 18, 2, 15, 0, TimeSpan.Zero);
 
-    private static ShadowWorkItem Item() =>
+    private static ShadowWorkItem Item(ShadowPrimarySnapshot? primary = null) =>
         new(
             ContractSamples.DeserializeRequest(ContractSamples.RequestJson),
             DomainTestData.CreateReservation(),
             RequestHash: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
             NowUtc: Now,
-            CorrelationId: "corr-0001");
+            CorrelationId: "corr-0001",
+            Primary: primary ?? Primary(DecisionStatus.APPROVED, 0.3m));
+
+    private static ShadowPrimarySnapshot Primary(DecisionStatus status, decimal? rate, bool fallbackUsed = false) =>
+        new(StrategyRouterTests.Default, status, status, rate, fallbackUsed);
+
+    private static FakeStrategyPipeline Returning(StrategyDecision decision) =>
+        new((_, _, _, _) => Task.FromResult(
+            new StrategyExecutionOutcome(decision, ExecutionType.AUTOMATED, FallbackUsed: false, FailureReason: null, ExecutionTimeMs: 1)));
 
     private sealed class Fixture : IDisposable
     {
@@ -146,6 +155,56 @@ public class ShadowExecutorTests
         await act.Should().NotThrowAsync();
         fixture.Store.Records.Should().BeEmpty();
         fixture.Recorder.Sum(TadssMetricNames.ShadowExecutions, ("outcome", TadssMetricNames.ShadowOutcomeFailed)).Should().Be(1);
+    }
+
+    /// <summary>
+    /// P6-88: bản SHADOW đã ghi được so với bản PRIMARY của cùng request: cọc thấp hơn ⇒ <c>lower</c> kèm chênh lệch âm, ghi mức cọc với vai SHADOW;
+    /// nhãn mang tên strategy chính và strategy shadow.
+    /// </summary>
+    [Fact]
+    [Trait("CatalogId", "OB-5")]
+    public async Task ExecuteAsync_ShadowLowerThanPrimary_RecordsLowerComparison()
+    {
+        using var fixture = new Fixture(Returning(StrategyDecision.Approve(0.2m, ReasonCodes.OffPeakDeposit, ["Giờ thấp điểm."])));
+
+        await fixture.Executor.ExecuteAsync(Item(Primary(DecisionStatus.APPROVED, 0.3m)), CancellationToken.None);
+
+        var pair = new[] { ("primary_strategy", StrategyRouterTests.Default), ("shadow_strategy", StrategyRouterTests.Mock) };
+        fixture.Recorder.Sum(TadssMetricNames.ShadowComparisons, [.. pair, ("result", "lower")]).Should().Be(1);
+        fixture.Recorder.Sum(TadssMetricNames.ShadowComparisons).Should().Be(1);
+        fixture.Recorder.Values(TadssMetricNames.ShadowDepositRateDelta, pair).Should().ContainSingle().Which.Should().BeApproximately(-0.1, 1e-12);
+        fixture.Recorder.Values(TadssMetricNames.DecisionDepositRate, ("role", "SHADOW"), ("strategy", StrategyRouterTests.Mock)).Should().Equal(0.2);
+        fixture.Recorder.Sum(TadssMetricNames.Decisions).Should().Be(0, "bản SHADOW không đếm vào tadss.decisions");
+    }
+
+    /// <summary>Bản chính là fallback (cọc 100 % do sự cố) ⇒ <c>not_comparable</c>, không ghi chênh lệch (tránh <c>lower</c> giả khi TADSS chậm).</summary>
+    [Fact]
+    [Trait("CatalogId", "OB-5")]
+    public async Task ExecuteAsync_PrimaryFallback_RecordsNotComparable()
+    {
+        using var fixture = new Fixture(Returning(StrategyDecision.Approve(0.3m, ReasonCodes.TierDeposit, ["Cọc theo hạng."])));
+
+        await fixture.Executor.ExecuteAsync(Item(Primary(DecisionStatus.APPROVED, 1m, fallbackUsed: true)), CancellationToken.None);
+
+        fixture.Recorder.Sum(TadssMetricNames.ShadowComparisons, ("result", "not_comparable")).Should().Be(1);
+        fixture.Recorder.Values(TadssMetricNames.ShadowDepositRateDelta).Should().BeEmpty();
+    }
+
+    /// <summary>Shadow thất bại không có bản ghi (lỗi lưu trữ, outer timeout) ⇒ vẫn đếm một lần so <c>not_comparable</c>.</summary>
+    [Fact]
+    [Trait("CatalogId", "OB-5")]
+    public async Task ExecuteAsync_ShadowFailsWithoutRecord_RecordsNotComparable()
+    {
+        var pipeline = new FakeStrategyPipeline((_, _, _, _) => throw new DecisionTimeoutException("Vượt Outer timeout.", null));
+        using var fixture = new Fixture(pipeline);
+
+        await fixture.Executor.ExecuteAsync(Item(), CancellationToken.None);
+
+        fixture.Recorder.Sum(
+            TadssMetricNames.ShadowComparisons,
+            ("primary_strategy", StrategyRouterTests.Default),
+            ("shadow_strategy", StrategyRouterTests.Mock),
+            ("result", "not_comparable")).Should().Be(1);
     }
 
     /// <summary>Worker bị hủy (tắt ứng dụng) thì <see cref="OperationCanceledException"/> lan ra và không đếm là lỗi.</summary>

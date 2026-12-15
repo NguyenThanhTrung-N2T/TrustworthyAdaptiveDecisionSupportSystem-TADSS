@@ -1,7 +1,7 @@
 {
   "uid": "tadss-runtime",
   "title": "TADSS Runtime",
-  "description": "Số liệu vận hành của TADSS Decision Runtime: request, quyết định, chịu lỗi, cache, quản trị, tải k6, log và trace.",
+  "description": "Số liệu vận hành của TADSS Decision Runtime: request, quyết định, chịu lỗi, cache, quản trị, chiến lược cọc, tải k6, log và trace.",
   "tags": [
     "tadss"
   ],
@@ -1471,15 +1471,349 @@
       ]
     },
     {
-      "id": 30,
+      "id": 37,
       "type": "row",
-      "title": "6. Tải (k6)",
+      "title": "6. Chiến lược cọc",
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
         "y": 73
+      },
+      "panels": []
+    },
+    {
+      "id": 38,
+      "type": "timeseries",
+      "title": "Mức cọc trung bình theo strategy và vai",
+      "description": "Mức cọc trung bình (0–1) của bản ghi APPROVED trong 5 phút theo strategy và vai (PRIMARY trả cho khách, SHADOW chỉ ghi để so); không tính fallback (cọc 100 % do sự cố).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 74
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (strategy, role) (rate(tadss_decision_deposit_rate_sum{instance=~\"$instance\",execution_type!=\"FALLBACK\"}[5m])) / sum by (strategy, role) (rate(tadss_decision_deposit_rate_count{instance=~\"$instance\",execution_type!=\"FALLBACK\"}[5m]))",
+          "legendFormat": "{{strategy}} {{role}}",
+          "refId": "A",
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "type": "timeseries",
+      "title": "So song song: strategy khác so với Default",
+      "description": "Số cặp PRIMARY / SHADOW trong 5 phút, đọc theo vai \"strategy khác so với Default\" để không phải nhớ giai đoạn: giai đoạn shadow (chính Default) lấy nguyên kết quả; giai đoạn PRIMARY (shadow Default) đảo higher ↔ lower. lower và status_changed là vi phạm; not_comparable là cặp có fallback, không tính.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 74
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (shadow_strategy, result) (increase(tadss_shadow_comparisons_total{instance=~\"$instance\",primary_strategy=\"DefaultDecisionStrategy\"}[5m]))",
+          "legendFormat": "{{shadow_strategy}} (shadow) {{result}}",
+          "refId": "A",
+          "editorMode": "code",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (primary_strategy) (increase(tadss_shadow_comparisons_total{instance=~\"$instance\",shadow_strategy=\"DefaultDecisionStrategy\",result=\"higher\"}[5m]))",
+          "legendFormat": "{{primary_strategy}} (chính) lower",
+          "refId": "B",
+          "editorMode": "code",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (primary_strategy) (increase(tadss_shadow_comparisons_total{instance=~\"$instance\",shadow_strategy=\"DefaultDecisionStrategy\",result=\"lower\"}[5m]))",
+          "legendFormat": "{{primary_strategy}} (chính) higher",
+          "refId": "C",
+          "editorMode": "code",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (primary_strategy, result) (increase(tadss_shadow_comparisons_total{instance=~\"$instance\",shadow_strategy=\"DefaultDecisionStrategy\",result=~\"equal|status_changed|not_comparable\"}[5m]))",
+          "legendFormat": "{{primary_strategy}} (chính) {{result}}",
+          "refId": "D",
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "type": "stat",
+      "title": "Vi phạm so song song (1 giờ)",
+      "description": "Cùng biểu thức với cảnh báo \"strategy khác cọc thấp hơn Default\" trên Grafana Cloud: số cặp strategy khác cọc thấp hơn Default (chính Default ⇒ lower; shadow Default ⇒ higher) cộng số cặp đổi trạng thái trong 1 giờ; not_comparable không tính. Khác 0 là cần xem ngay.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 82
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum(increase(tadss_shadow_comparisons_total{instance=~\"$instance\",primary_strategy=\"DefaultDecisionStrategy\",result=\"lower\"}[1h])) or vector(0)) + (sum(increase(tadss_shadow_comparisons_total{instance=~\"$instance\",shadow_strategy=\"DefaultDecisionStrategy\",result=\"higher\"}[1h])) or vector(0)) + (sum(increase(tadss_shadow_comparisons_total{instance=~\"$instance\",result=\"status_changed\"}[1h])) or vector(0))",
+          "legendFormat": "",
+          "refId": "A",
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "type": "timeseries",
+      "title": "Chênh lệch mức cọc shadow − chính (p05, p50, p95)",
+      "description": "Phân vị của mức cọc SHADOW trừ PRIMARY trong 5 phút, chỉ cặp cả hai APPROVED và không fallback; dương là shadow cọc cao hơn bản chính.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 82
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.05, sum by (le, primary_strategy, shadow_strategy) (rate(tadss_shadow_deposit_rate_delta_bucket{instance=~\"$instance\"}[5m])))",
+          "legendFormat": "p05 {{primary_strategy}} → {{shadow_strategy}}",
+          "refId": "A",
+          "editorMode": "code",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le, primary_strategy, shadow_strategy) (rate(tadss_shadow_deposit_rate_delta_bucket{instance=~\"$instance\"}[5m])))",
+          "legendFormat": "p50 {{primary_strategy}} → {{shadow_strategy}}",
+          "refId": "B",
+          "editorMode": "code",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, primary_strategy, shadow_strategy) (rate(tadss_shadow_deposit_rate_delta_bucket{instance=~\"$instance\"}[5m])))",
+          "legendFormat": "p95 {{primary_strategy}} → {{shadow_strategy}}",
+          "refId": "C",
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "type": "timeseries",
+      "title": "Quyết định theo mã lý do",
+      "description": "Bản PRIMARY mới mỗi giây theo reason_code (tập mã hữu hạn của strategy và runtime; mã lạ gom về OTHER).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 82
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (reason_code) (rate(tadss_decisions_total{instance=~\"$instance\"}[1m]))",
+          "legendFormat": "{{reason_code}}",
+          "refId": "A",
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "row",
+      "title": "7. Tải (k6)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 90
       },
       "panels": []
     },
@@ -1496,7 +1830,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 74
+        "y": 91
       },
       "fieldConfig": {
         "defaults": {
@@ -1547,7 +1881,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 74
+        "y": 91
       },
       "fieldConfig": {
         "defaults": {
@@ -1620,7 +1954,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 74
+        "y": 91
       },
       "fieldConfig": {
         "defaults": {
@@ -1662,13 +1996,13 @@
     {
       "id": 34,
       "type": "row",
-      "title": "7. Log và trace",
+      "title": "8. Log và trace",
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 82
+        "y": 99
       },
       "panels": []
     },
@@ -1685,7 +2019,7 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 83
+        "y": 100
       },
       "options": {
         "showTime": true,
@@ -1718,7 +2052,7 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 83
+        "y": 100
       },
       "targets": [
         {

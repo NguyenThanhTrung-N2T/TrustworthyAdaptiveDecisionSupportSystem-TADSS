@@ -134,22 +134,26 @@ Cấu hình dưới đây đều qua validator + `ValidateOnStart`: sai thì app
 
 Khóa, mặc định và ràng buộc (`DefaultStrategy`, `Rules`, `Rules[].When`): [bảng tham chiếu](CONFIGURATION_REFERENCE.md#tadssrouting).
 
-Ví dụ: giờ cao điểm dùng `MockAlternativeDecisionStrategy`, còn lại dùng mặc định:
+Registry có ba strategy (`DefaultDecisionStrategy`, `MockAlternativeDecisionStrategy`, `RiskAdjustedDecisionStrategy`; mô tả ở [SAS Mục 4.3](../architecture/SOFTWARE_ARCHITECTURE_SPECIFICATION.md#43-strategy-v2-tham-số-mặc-định-chỉnh-qua-cấu-hình)). `appsettings.json` không có luật nào: mọi request đi Default. Ví dụ cấu hình giai đoạn PRIMARY của Epic 6D-C (khách có lần không đến hoặc hủy muộn đi `RiskAdjusted`, khách còn lại đi Default):
 
 ```json
 "Tadss": { "Routing": { "DefaultStrategy": "DefaultDecisionStrategy",
-  "Rules": [ { "Name": "peak-hour", "Strategy": "MockAlternativeDecisionStrategy", "When": { "PeakHour": true } } ] } }
+  "Rules": [ { "Name": "adverse-history", "Strategy": "RiskAdjustedDecisionStrategy", "When": { "HasAdverseHistory": true } } ] } }
 ```
+
+Cùng cấu hình bằng biến môi trường (cách compose deploy đặt): `Tadss__Routing__Rules__0__Name=adverse-history`, `Tadss__Routing__Rules__0__Strategy=RiskAdjustedDecisionStrategy`, `Tadss__Routing__Rules__0__When__HasAdverseHistory=true`. Thử định tuyến theo giờ thì đổi `When` thành `{ "PeakHour": true }` và strategy thành `MockAlternativeDecisionStrategy` (chỉ để thử: MockAlternative bỏ qua lịch sử khách nên không dùng làm strategy chính trên deploy). Bảng rủi ro của `RiskAdjusted` chọn bằng `Tadss__Strategies__RiskAdjusted__ActiveTable` (`smashcourt-v1` mặc định, `hotel-v1` cho dữ liệu khách sạn của PT, khi đó đặt thêm `Tadss__Routing__AdverseHistoryCounters__0=Cancelled` nếu định tuyến theo `HasAdverseHistory`): [bảng tham chiếu](CONFIGURATION_REFERENCE.md#tadssstrategiesriskadjusted).
 
 Tên strategy phải có trong registry (sai thì không khởi động). Đổi `Tadss:Routing` trong file cấu hình đang chạy (`appsettings*.json` có `reloadOnChange`; biến môi trường không nạp lại khi chạy) có hiệu lực ngay; bản mới sai thì **giữ bảng cũ**, ghi log Error và tăng `tadss.config.reload_failures{section="Tadss:Routing"}`. Mỗi strategy có pipeline chịu lỗi và circuit breaker riêng nên strategy này lỗi không làm strategy khác fast-fail.
 
 ### `Tadss:Shadow` — chạy thêm một strategy ứng viên ở nền
 
-Khóa, mặc định và ràng buộc: [bảng tham chiếu](CONFIGURATION_REFERENCE.md#tadssshadow). Ví dụ bật shadow với `MockAlternativeDecisionStrategy` cho mọi request (cần khởi động lại):
+Khóa, mặc định và ràng buộc: [bảng tham chiếu](CONFIGURATION_REFERENCE.md#tadssshadow). Ví dụ giai đoạn shadow của Epic 6D-C: quyết định thật vẫn là Default, `RiskAdjusted` chạy ở nền cho mọi request (cần khởi động lại):
 
 ```json
-"Tadss": { "Shadow": { "Enabled": true, "Strategy": "MockAlternativeDecisionStrategy" } }
+"Tadss": { "Shadow": { "Enabled": true, "Strategy": "RiskAdjustedDecisionStrategy", "SampleRate": 1 } }
 ```
+
+Ở giai đoạn PRIMARY đảo vai: shadow là `DefaultDecisionStrategy`; request mà strategy chính trùng strategy shadow thì bỏ qua, nên chỉ nhóm khách được định tuyến sang `RiskAdjusted` có cặp so sánh. Mỗi việc shadow ghi thêm metric so sánh với bản `PRIMARY` (`tadss.shadow.comparisons`, `tadss.shadow.deposit_rate_delta`, P6-88); cách đọc và cảnh báo đi kèm ở [RUNBOOK](RUNBOOK.md#27-đổi-giai-đoạn-chiến-lược-cọc-shadow--primary).
 
 Sau khi bản `PRIMARY` của chính request đã lưu, một worker nền chạy strategy shadow (pipeline riêng, không cache, cùng mốc thời gian) và ghi bản `role = SHADOW` (không khóa idempotency; ghép cặp với `PRIMARY` qua `reservation_id`, `request_hash`, `created_at`, `correlation_id`). Shadow không đổi response, không vào hàng chờ duyệt, không override/outcome được (404). Shadow lỗi/treo thì có bản `SHADOW` là `FALLBACK` hoặc chỉ ghi log + `tadss.shadow.executions{outcome="failed"}`.
 

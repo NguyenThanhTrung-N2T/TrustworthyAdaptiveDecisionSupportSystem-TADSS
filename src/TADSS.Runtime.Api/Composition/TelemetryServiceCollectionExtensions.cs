@@ -59,7 +59,7 @@ public static class TelemetryServiceCollectionExtensions
                 .AddOtlpExporter(exporter => ConfigureExporter(exporter, options, TelemetrySettings.TracesEndpoint(options))))
             .WithMetrics(metrics => metrics
                 .AddMeter(TadssMetricNames.MeterName)
-                .AddView(DurationBucketView)
+                .AddView(HistogramBucketView)
                 .AddOtlpExporter((exporter, reader) =>
                 {
                     ConfigureExporter(exporter, options, TelemetrySettings.MetricsEndpoint(options));
@@ -69,11 +69,20 @@ public static class TelemetryServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>View áp biên bucket của O-05 cho mọi histogram có đơn vị <c>ms</c>; instrument khác giữ cấu hình mặc định (trả <c>null</c>).</summary>
-    internal static MetricStreamConfiguration? DurationBucketView(Instrument instrument) =>
-        instrument.Unit == MillisecondsUnit
-            ? new ExplicitBucketHistogramConfiguration { Boundaries = [.. TadssMetricNames.DurationBucketBoundariesMs] }
-            : null;
+    /// <summary>
+    /// View áp biên bucket khai báo ở <see cref="TadssMetricNames"/>: biên O-05 cho mọi histogram có đơn vị <c>ms</c>, biên 0–1 cho mức cọc và biên đối xứng
+    /// quanh 0 cho chênh lệch mức cọc SHADOW − PRIMARY (P6-88); instrument khác giữ cấu hình mặc định (trả <c>null</c>).
+    /// </summary>
+    internal static MetricStreamConfiguration? HistogramBucketView(Instrument instrument) =>
+        instrument.Name switch
+        {
+            TadssMetricNames.DecisionDepositRate => Buckets(TadssMetricNames.DepositRateBucketBoundaries),
+            TadssMetricNames.ShadowDepositRateDelta => Buckets(TadssMetricNames.DepositRateDeltaBucketBoundaries),
+            _ when instrument.Unit == MillisecondsUnit => Buckets(TadssMetricNames.DurationBucketBoundariesMs),
+            _ => null,
+        };
+
+    private static ExplicitBucketHistogramConfiguration Buckets(IReadOnlyList<double> boundaries) => new() { Boundaries = [.. boundaries] };
 
     private static bool IsExcludedFromTracing(PathString path) => SecurityPaths.IsHealth(path) || SecurityPaths.IsSwagger(path);
 

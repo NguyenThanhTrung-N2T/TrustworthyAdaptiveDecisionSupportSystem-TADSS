@@ -50,7 +50,7 @@ public class FaultInjectionRegistrationTests
             ("Tadss:Testing:FaultInjection:Profile", "Throw"));
 
         DecoratedNames(provider).Should().BeEmpty();
-        provider.GetRequiredService<IStrategyRegistry>().All.Should().HaveCount(2);
+        provider.GetRequiredService<IStrategyRegistry>().All.Should().HaveCount(3);
     }
 
     /// <summary>Môi trường <c>Testing</c> nhưng <c>Enabled = false</c> (mặc định): không bọc.</summary>
@@ -70,7 +70,7 @@ public class FaultInjectionRegistrationTests
     {
         using var provider = BuildProvider("Testing", ("Tadss:Testing:FaultInjection:Enabled", "true"), ("Tadss:Testing:FaultInjection:Profile", "Throw"));
 
-        DecoratedNames(provider).Should().BeEquivalentTo("DefaultDecisionStrategy", "MockAlternativeDecisionStrategy");
+        DecoratedNames(provider).Should().BeEquivalentTo("DefaultDecisionStrategy", "MockAlternativeDecisionStrategy", "RiskAdjustedDecisionStrategy");
     }
 
     /// <summary>Môi trường <c>Testing</c>, <c>Enabled = true</c>, <c>TargetStrategy</c> (không phân biệt hoa thường): chỉ strategy đó được bọc, fingerprint giữ nguyên.</summary>
@@ -89,6 +89,44 @@ public class FaultInjectionRegistrationTests
         var plainFingerprints = plain.GetRequiredService<IStrategyRegistry>().All.ToDictionary(r => r.Strategy.StrategyName, r => r.OptionsFingerprint);
         provider.GetRequiredService<IStrategyRegistry>().All
             .Should().OnlyContain(registered => registered.OptionsFingerprint == plainFingerprints[registered.Strategy.StrategyName]);
+    }
+
+    /// <summary>
+    /// Tiêm lỗi nhắm Default: chỉ bản Default trong registry bị bọc; RiskAdjusted dùng bản Default riêng (không bọc) làm nền nên vẫn quyết định bình thường.
+    /// Nhắm RiskAdjusted: decorator bọc chính RiskAdjusted, Default trong registry không bị bọc.
+    /// </summary>
+    [Fact]
+    [Trait("CatalogId", "UT-09")]
+    public async Task Host_TestingTargetDefault_RiskAdjustedBaseIsNotDecorated()
+    {
+        using var targetDefault = BuildProvider(
+            "Testing",
+            ("Tadss:Testing:FaultInjection:Enabled", "true"),
+            ("Tadss:Testing:FaultInjection:Profile", "Throw"),
+            ("Tadss:Testing:FaultInjection:TargetStrategy", "DefaultDecisionStrategy"));
+        using var targetRisk = BuildProvider(
+            "Testing",
+            ("Tadss:Testing:FaultInjection:Enabled", "true"),
+            ("Tadss:Testing:FaultInjection:Profile", "Throw"),
+            ("Tadss:Testing:FaultInjection:TargetStrategy", "RiskAdjustedDecisionStrategy"));
+        var reservation = DomainTestData.CreateReservation(customer: DomainTestData.CreateMember());
+
+        DecoratedNames(targetDefault).Should().Equal("DefaultDecisionStrategy");
+        DecoratedNames(targetRisk).Should().Equal("RiskAdjustedDecisionStrategy");
+        var registry = targetDefault.GetRequiredService<IStrategyRegistry>().All;
+        var decoratedDefault = registry.Single(registered => registered.Strategy.StrategyName == "DefaultDecisionStrategy").Strategy;
+        var riskAdjusted = registry.Single(registered => registered.Strategy.StrategyName == "RiskAdjustedDecisionStrategy").Strategy;
+
+        // Đối chứng dương: decorator Throw thật sự ném ở bản Default trong registry
+        var defaultAct = () => decoratedDefault.EvaluateAsync(reservation, DomainTestData.CreateContext(), CancellationToken.None);
+        await defaultAct.Should().ThrowAsync<InvalidOperationException>().WithMessage(FaultInjectionStrategyDecorator.ThrowMessage);
+
+        var decision = await riskAdjusted.EvaluateAsync(reservation, DomainTestData.CreateContext(), CancellationToken.None);
+        decision.Status.Should().Be(Shared.DecisionContractSDK.Enums.DecisionStatus.APPROVED);
+        var riskAct = () => targetRisk.GetRequiredService<IStrategyRegistry>().All
+            .Single(registered => registered.Strategy.StrategyName == "RiskAdjustedDecisionStrategy").Strategy
+            .EvaluateAsync(reservation, DomainTestData.CreateContext(), CancellationToken.None);
+        await riskAct.Should().ThrowAsync<InvalidOperationException>().WithMessage(FaultInjectionStrategyDecorator.ThrowMessage);
     }
 
     /// <summary>Options + validator luôn đăng ký: <c>DelayMs</c> sai làm host không khởi động ở mọi môi trường (kể cả khi <c>Enabled = false</c>).</summary>

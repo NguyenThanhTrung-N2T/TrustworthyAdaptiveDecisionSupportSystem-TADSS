@@ -21,6 +21,7 @@ public class ProjectReferenceRulesTests
     private const string RuntimeApi = "TADSS.Runtime.Api";
     private const string DefaultStrategy = "TADSS.Strategies.Default";
     private const string MockAlternativeStrategy = "TADSS.Strategies.MockAlternative";
+    private const string RiskAdjustedStrategy = "TADSS.Strategies.RiskAdjusted";
 
     /// <summary>Allowlist <c>ProjectReference</c> của từng project src (khóa là tên project).</summary>
     private static readonly Dictionary<string, string[]> ProjectReferenceAllowList = new()
@@ -28,9 +29,10 @@ public class ProjectReferenceRulesTests
         [Sdk] = [],
         [DefaultStrategy] = [Sdk],
         [MockAlternativeStrategy] = [Sdk],
+        [RiskAdjustedStrategy] = [Sdk],
         [Application] = [Sdk],
         [Infrastructure] = [Application, Sdk],
-        [RuntimeApi] = [Application, Infrastructure, Sdk, DefaultStrategy, MockAlternativeStrategy]
+        [RuntimeApi] = [Application, Infrastructure, Sdk, DefaultStrategy, MockAlternativeStrategy, RiskAdjustedStrategy]
     };
 
     /// <summary>
@@ -66,7 +68,8 @@ public class ProjectReferenceRulesTests
         Infrastructure,
         RuntimeApi,
         DefaultStrategy,
-        MockAlternativeStrategy
+        MockAlternativeStrategy,
+        RiskAdjustedStrategy
     };
 
     public static TheoryData<string> ApplicationAndInfrastructure => new()
@@ -133,7 +136,7 @@ public class ProjectReferenceRulesTests
         var references = ReadProjectReferences(Application);
 
         references.Should().NotContain(
-            [Infrastructure, RuntimeApi, DefaultStrategy, MockAlternativeStrategy],
+            [Infrastructure, RuntimeApi, DefaultStrategy, MockAlternativeStrategy, RiskAdjustedStrategy],
             "Application là lõi use case, chỉ được phụ thuộc SDK");
     }
 

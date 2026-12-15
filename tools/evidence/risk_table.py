@@ -19,7 +19,8 @@ Ba phần, mỗi phần là hàm thuần (nhận dữ liệu làm đối số) �
    r_risk = RLo + (RHi − RLo)·clamp((p̂_khách − PLo)/(PHi − PLo), 0, 1); mức cuối = max(nền, r_risk) làm tròn 4 chữ số **nửa lên** (`ROUND_HALF_UP`,
    tương đương `MidpointRounding.AwayFromZero` với số dương); Z = số lần đến chơi đủ thêm nhỏ nhất để mức sau làm tròn ≤ nền (chạy lại đúng công thức,
    0 nếu đang không bị nâng, None nếu hơn 50). Số học `Decimal` (28 chữ số, gần `decimal` của C#); `k` có thể là số thực (tổng trọng số suy giảm
-   `decay_weight`, chỉ áp cho sự kiện thiệt hại, `n` không suy giảm — Mục 3.2 ý 4), float đổi sang `Decimal` qua `repr`.
+   `weighted_adverse` / `event_weight`, chỉ áp cho sự kiện thiệt hại, `n` không suy giảm — Mục 3.2 ý 4; `event_weight` chỉ dùng số nguyên nên trùng
+   từng chữ số với C# `RiskEventWeight`), float đổi sang `Decimal` qua `repr`.
    Ngày đặt trước: số ngày nguyên (sàn); âm (đặt sau giờ chơi) vào ô 0–7; > 180 vào ô 91–180 (ô cuối mở) — T07 phải làm giống.
 
 **Dạng bảng xuất** (`export_document`, file `risk_tables.json`), khớp `Tadss:Strategies:RiskAdjusted:Tables:{Id}` (T07 phản chiếu):
@@ -233,11 +234,62 @@ def score(table: RiskTable, params: MappingParams, base_rate: int | float | Deci
     return Score(cell_p, customer_p, r, rate, rate > base, completions_to_base(cell_p, params, base, n, k))
 
 
-def decay_weight(age_days: float, half_life_days: float) -> float:
-    """Trọng số của một sự kiện THIỆT HẠI `0,5^(tuổi / HalfLifeDays)` (contract v3, P6-86); `n` không suy giảm."""
-    if age_days < 0 or half_life_days <= 0:
+# --- Suy giảm theo thời gian (T26): thuật toán số nguyên dùng chung với C# `RiskEventWeight`, từng bước giống hệt ---
+TICKS_PER_DAY = 864_000_000_000  # tick 100 ns của .NET
+WEIGHT_DECIMALS = 12
+_FIXED = 10**40  # dấu chấm cố định bên trong
+_LN2_FIXED = 6931471805599453094172321214581765680755  # sàn(ln 2 · 10^40)
+_MAX_HALVINGS = 64  # từ 64 lần nửa đời trở lên trọng số < 2^-64, làm tròn 12 chữ số ra 0
+
+
+def event_weight(age_ticks: int, half_life_days: int) -> Decimal:
+    """Trọng số `0,5^(tuổi / HalfLifeDays)` của một sự kiện thiệt hại, tuổi tính bằng tick (.NET, 100 ns), làm tròn nửa lên 12 chữ số.
+
+    Chỉ dùng số nguyên không âm (chia sàn = chia cắt của C# `BigInteger`), nên C# `RiskEventWeight.Of` cho cùng giá trị tới từng chữ số:
+    `q, r = divmod(tuổi, HalfLifeDays·TICKS_PER_DAY)`; `y = r·ln2 / mẫu` ở dấu chấm cố định 10^40; `e^y` theo chuỗi Taylor (số hạng
+    `t·y / (10^40·i)` tới khi bằng 0); `2^-(r/mẫu) = 10^80 / e^y`; chia sàn cho `2^q`; làm tròn nửa lên về 12 chữ số. Tuổi 0 ⇒ 1; đúng một nửa
+    đời ⇒ 0,5; từ 64 nửa đời ⇒ 0."""
+    if isinstance(age_ticks, bool) or isinstance(half_life_days, bool) or age_ticks < 0 or half_life_days <= 0:
         raise ValueError("tuổi phải ≥ 0 và HalfLifeDays phải > 0")
-    return 0.5 ** (age_days / half_life_days)
+    halvings, rest = divmod(age_ticks, half_life_days * TICKS_PER_DAY)
+    if halvings >= _MAX_HALVINGS:
+        return Decimal(0).scaleb(-WEIGHT_DECIMALS)
+    y = rest * _LN2_FIXED // (half_life_days * TICKS_PER_DAY)
+    total, term, index = _FIXED, _FIXED, 1
+    while True:
+        term = term * y // (_FIXED * index)
+        if term == 0:
+            break
+        total += term
+        index += 1
+    value = (_FIXED * _FIXED // total) >> halvings
+    return Decimal((value * 10**WEIGHT_DECIMALS + _FIXED // 2) // _FIXED).scaleb(-WEIGHT_DECIMALS)
+
+
+def decay_weight(age_days: float, half_life_days: float) -> float:
+    """`event_weight` theo số ngày (float, cho phân tích offline); `HalfLifeDays` phải là số nguyên ngày như cấu hình C#."""
+    if age_days < 0 or half_life_days <= 0 or half_life_days != int(half_life_days):
+        raise ValueError("tuổi phải ≥ 0 và HalfLifeDays phải là số nguyên > 0")
+    return float(event_weight(int((_dec(age_days) * TICKS_PER_DAY).to_integral_value(rounding=ROUND_HALF_UP)), int(half_life_days)))
+
+
+# Loại sự kiện của contract v3 ↔ tên bộ đếm của bảng
+EVENT_COUNTERS = {"COMPLETED": "Completed", "NO_SHOW": "NoShow", "CANCELLED": "Cancelled", "LATE_CANCELLED": "LateCancelled",
+                  "PAYMENT_EXPIRED": "PaymentExpired"}
+
+
+def weighted_adverse(table: RiskTable, history: Mapping[str, int], events: Sequence[tuple[str, int]], half_life_days: int) -> Decimal:
+    """`k` có trọng số (Mục 3.2 ý 4): `events` = (loại, tuổi tính bằng tick), mới nhất trước. Không có sự kiện ⇒ `k` = tổng bộ đếm (như trước T26).
+    Mỗi sự kiện thiệt hại trong danh sách mang trọng số theo tuổi của nó; thiệt hại ngoài danh sách (bộ đếm − số sự kiện cùng loại) lấy trọng số
+    của sự kiện cũ nhất trong danh sách. `n` không suy giảm (không qua hàm này)."""
+    _, count = customer_counts(table, history)
+    if not events:
+        return count
+    loss = [age for kind, age in events if EVENT_COUNTERS[kind] in table.loss_counters]
+    outside = int(count) - len(loss)
+    if outside < 0:
+        raise ValueError("số sự kiện thiệt hại vượt bộ đếm")
+    return sum((event_weight(age, half_life_days) for age in loss), Decimal(0)) + outside * event_weight(events[-1][1], half_life_days)
 
 
 def customer_counts(table: RiskTable, history: Mapping[str, int | float | Decimal]) -> tuple[Decimal, Decimal]:
@@ -266,6 +318,8 @@ class Booking:
     prev_c: int
     prev_ok: int
     segment: str
+    price: Decimal = Decimal(0)  # T11: adr × số đêm (EUR, 2 chữ số) như `hotel_adapter`, cho ngưỡng đơn lớn của Default
+    member: bool = False  # T11: `is_repeated_guest = 1` (hotel_adapter: còn lại là khách vãng lai, không vào RiskAdjusted)
 
     @property
     def loss(self) -> int:
@@ -310,6 +364,7 @@ def population(rows: Iterable[hotel_adapter.HotelRow], open_test_set: bool = Fal
         kept.append(Booking(
             requested=requested, arrival=row.arrival, end=row.arrival + timedelta(days=max(row.nights, 0)), lead=row.lead_time, status=row.reservation_status,
             known=row.reservation_status_date + timedelta(days=1), prev_c=row.previous_cancellations, prev_ok=row.previous_bookings_not_canceled, segment=row.market_segment,
+            price=(row.adr * max(row.nights, 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP), member=row.is_repeated_guest == 1,
         ))
     return kept, dict(stats)
 

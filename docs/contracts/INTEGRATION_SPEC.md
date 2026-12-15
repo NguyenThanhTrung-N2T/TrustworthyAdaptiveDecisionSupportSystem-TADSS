@@ -18,7 +18,7 @@
 | Strategy lỗi / timeout / circuit breaker mở (fallback của runtime) | TADSS | `APPROVED` với cọc **100%**, `executionType = FALLBACK`, `fallbackUsed = true`, `reasonCode` ∈ `FALLBACK_STRATEGY_TIMEOUT`, `FALLBACK_STRATEGY_EXCEPTION`, `FALLBACK_CIRCUIT_OPEN`. Không vào hàng chờ duyệt, không override được |
 | Cần duyệt nhưng không còn đủ thời gian duyệt trước giờ chơi (quy tắc *approval window*, Mục 1.1) | TADSS | `APPROVED` với cọc 100%, `reasonCode = APPROVAL_WINDOW_UNAVAILABLE` |
 | Strategy từ chối theo chính sách (strategy mặc định: khách lặp lại việc giữ chỗ rồi để hết hạn thanh toán, `reasonCode = REPEATED_PAYMENT_EXPIRY`) | TADSS | `REJECTED` → SmashCourt hủy booking; quyết định cuối cùng, không override |
-| Strategy tính cọc theo rủi ro của khách (dự kiến: strategy `RiskAdjusted`, Epic 6D, plan 6D-C; chưa có trong mã tại thời điểm viết, hiện chưa strategy nào cung cấp `riskAssessment`) | TADSS | `APPROVED` với cọc dự kiến cao hơn mức nền (chỉ nâng, không giảm dưới mức nền) và `riskAssessment` giải thích (Mục 3.3) |
+| Khách có thiệt hại của chính mình (không đến, hủy muộn) được định tuyến sang strategy rủi ro `RiskAdjustedDecisionStrategy` (Epic 6D-C; strategy nào nhận request do cấu hình định tuyến của TADSS quyết định, [SAS Mục 4.3](../architecture/SOFTWARE_ARCHITECTURE_SPECIFICATION.md#43-strategy-v2-tham-số-mặc-định-chỉnh-qua-cấu-hình)) | TADSS | Nền (`DefaultDecisionStrategy`) `REJECTED` / `NEED_APPROVAL` thì giữ nguyên. Nền `APPROVED` mà rủi ro ước lượng cao hơn mức nền: `APPROVED` với cọc **cao hơn** mức nền (chỉ nâng, không bao giờ giảm), `reasonCode = RISK_ADJUSTED_DEPOSIT` và `riskAssessment` để BE giải thích cho khách (Mục 3.3). Không nâng thì giữ mức và mã lý do của nền, `riskAssessment = null` |
 | Feature flag tắt, hoặc TADSS không phản hồi / timeout / lỗi 5xx / lỗi xác thực, hoặc mạch ngắt lệnh đánh giá của BE đang mở (P6-57) | SmashCourt | Cọc **100%** (hành vi Đồ án 1), không chặn khách |
 | Hết hạn duyệt mà Manager chưa xử lý | SmashCourt (job) | Hủy booking, giải phóng sân. **Không bao giờ tự động duyệt** |
 
@@ -233,7 +233,30 @@ Khi booking kết thúc, job SmashCourt gửi `POST /api/v3/decisions/{decisionI
 | `executionType` | `AUTOMATED` \| `FALLBACK` \| `CACHE_HIT` |
 | `approvalExpiresAt` | Bắt buộc khi `NEED_APPROVAL` |
 | `recommendations[]` | `{ "type": ..., "description": "..." }`; `type` ∈ `REQUIRE_APPROVAL`, `ALTERNATIVE_SLOT`, `ALTERNATIVE_RESOURCE`, `PRIORITY_ESCALATION` |
-| `riskAssessment` | **Mới ở v3.** Luôn có mặt trong response, là object hoặc `null`. Khác `null` chỉ khi `status = APPROVED` **và** strategy cung cấp số liệu (`DefaultDecisionStrategy` và `MockAlternativeDecisionStrategy` không cung cấp; hiện chưa strategy nào cung cấp số liệu nên `riskAssessment` luôn `null`; `RiskAdjusted` (Epic 6D, plan 6D-C) sẽ là strategy đầu tiên điền); `NEED_APPROVAL` và `REJECTED` luôn `null` (schema ràng buộc). Là số liệu để BE giải thích mức cọc cho khách, không ảnh hưởng `deposit`. Các trường (đều có mặt khi object): `baseDepositRate` ∈ [0, 1] (tỷ lệ cọc nền khi không nâng), `riskScore` ∈ [0, 1] (điểm rủi ro), `adverseCount` ≥ 0 (số lần thiệt hại được tính), `settledCount` ≥ 0 (số đơn đã kết thúc được tính), `lastAdverseAt` (thời điểm thiệt hại gần nhất, có offset; `null` khi request không có sự kiện có ngày), `completionsToBaseRate` (số lần hoàn tất thêm để cọc về mức nền, 0..50; `null` khi cần nhiều hơn 50). Được lưu cùng quyết định (trong `response_payload`) nên trả lại đúng số liệu đã lưu khi replay idempotent, khi cache hit và ở `GET /api/v3/decisions/{decisionId}` |
+| `riskAssessment` | **Mới ở v3.** Luôn có mặt trong response, là object hoặc `null`. Khác `null` chỉ khi `status = APPROVED` **và** strategy cung cấp số liệu: hiện chỉ `RiskAdjustedDecisionStrategy` 1.0.0 điền, và chỉ khi nó **nâng** cọc so với mức nền (`reasonCode = RISK_ADJUSTED_DEPOSIT`); `DefaultDecisionStrategy`, `MockAlternativeDecisionStrategy`, quyết định fallback và quyết định không bị nâng đều `null`; `NEED_APPROVAL` và `REJECTED` luôn `null` (schema ràng buộc). Là số liệu để BE giải thích mức cọc cho khách, không ảnh hưởng `deposit`. Các trường (đều có mặt khi object): `baseDepositRate` ∈ [0, 1] (tỷ lệ cọc nền khi không nâng), `riskScore` ∈ [0, 1] (điểm rủi ro), `adverseCount` ≥ 0 (số lần thiệt hại được tính), `settledCount` ≥ 0 (số đơn đã kết thúc được tính), `lastAdverseAt` (thời điểm thiệt hại gần nhất, có offset; `null` khi request không có sự kiện có ngày), `completionsToBaseRate` (số lần hoàn tất thêm để cọc về mức nền, 0..50; `null` khi cần nhiều hơn 50). Được lưu cùng quyết định (trong `response_payload`) nên trả lại đúng số liệu đã lưu khi replay idempotent, khi cache hit và ở `GET /api/v3/decisions/{decisionId}` |
+
+Ví dụ quyết định bị nâng (khách `STANDARD` có một lần không đến, chưa đến chơi đủ lần nào, đơn 228.000 VND, request không gửi `events` nên `lastAdverseAt = null`; số lấy từ chân dung P1 của file vector `tests/TADSS.UnitTests/TestData/RiskAdjustedVectors.json`, bảng `smashcourt-v1`; `reasons` rút gọn):
+
+```json
+{
+  "status": "APPROVED",
+  "deposit": { "rate": 0.7986, "amount": 182081, "currency": "VND" },
+  "strategyName": "RiskAdjustedDecisionStrategy",
+  "strategyVersion": "1.0.0",
+  "executionType": "AUTOMATED",
+  "fallbackUsed": false,
+  "reasonCode": "RISK_ADJUSTED_DEPOSIT",
+  "reasons": ["…lý do của mức nền…", "Hồ sơ rủi ro theo bảng smashcourt-v1 (SHA-256 …): 1 lần thiệt hại (NoShow + LateCancelled) trên 1 đơn đã kết thúc, ô đặt trước Days0To7, p̂ = 0.3993.", "Nâng cọc theo rủi ro: mức nền 50% -> mức mới 79.86%.", "Đến chơi đầy đủ thêm 4 lần nữa thì cọc về mức nền 50%.", "…"],
+  "riskAssessment": {
+    "baseDepositRate": 0.5,
+    "riskScore": 0.3993,
+    "adverseCount": 1,
+    "settledCount": 1,
+    "lastAdverseAt": null,
+    "completionsToBaseRate": 4
+  }
+}
+```
 
 ### 3.4. `GET /api/v3/decisions/{decisionId}`
 
@@ -369,6 +392,7 @@ Hai request đồng thời cùng key: ràng buộc unique của PostgreSQL bảo
 - Response 2xx nhưng không dùng được (body hỏng, thiếu trường bắt buộc, vi phạm INV-7, `deposit` ngoài phạm vi, `reservationId` khác booking đã gửi) cũng áp dụng 100 %, không thử lại và **không lưu** `decisionId`; ghi log Error kèm correlation id.
 - `NEED_APPROVAL` có hạn duyệt không dùng được lúc BE áp quyết định (chốt 27/10, Phase 6 P6-24, áp dụng từ gói 6A-5): `approvalExpiresAt` ≤ thời điểm BE ghi đơn (đồng hồ BE), hoặc sau giờ bắt đầu chơi sớm nhất (vi phạm công thức ở 1.1). Xử lý như response không dùng được ở trên: cọc 100 %, **không lưu** `decisionId` (nên không báo outcome cho quyết định này); log Warning với ca hạn đã qua (độ trễ mạng, lệch đồng hồ), Error với ca sau giờ chơi. Hạn còn hiệu lực, dù ngắn, BE vẫn đưa đơn vào hàng chờ duyệt; ngưỡng thời gian duyệt tối thiểu (nếu cần) thuộc quy tắc approval window của runtime (1.1), không đặt ở BE.
 - **Mạch ngắt lệnh đánh giá (P6-57, `TadssConfig:CircuitEnabled`, bật ở bản deploy):** khi một lần gọi lỗi (timeout, lỗi mạng, 5xx) và `GET /health/ready` của TADSS cũng lỗi (300 ms), hoặc 3 lần gọi lỗi liên tiếp, BE ngừng gọi `POST /api/v3/decisions`: đơn online áp dụng 100 % ngay, không chờ timeout; đơn đang chờ bỏ lần thử lại. BE cho một đơn đi thử (một lần gọi) khi kiểm `/health/ready` chuyển từ lỗi sang tốt hoặc tới mốc 60 → 120 → 240 → 300 s; đơn thử thành công thì gọi bình thường trở lại. Chỉ lệnh đánh giá đi qua mạch; override, đọc chi tiết, outcome gọi như trên. Không đổi wire hay mã lỗi của contract.
+- **Giải thích mức cọc (P6-88):** quyết định `APPROVED` có `riskAssessment` khác `null` (đơn bị nâng cọc) ⇒ BE tự soạn một câu tiếng Việt từ số liệu (mức cọc, mức thường `baseDepositRate`, số lần không đến hoặc hủy sát giờ `adverseCount`, ngày của `lastAdverseAt` theo giờ Việt Nam, `completionsToBaseRate`), không chép chuỗi `reasons`; lưu cột `bookings.deposit_explanation` cùng transaction ghi quyết định và trả trong `BookingDto.depositExplanation` (đặc tả BE ↔ FE: `SmashCourt-BE/docs/api/DEPOSIT_APPROVAL_API.md`). `riskAssessment = null`, fallback, cờ tắt, đơn tại quầy ⇒ không có câu.
 - Không bao giờ để lỗi của TADSS làm hỏng booking hoặc trả lỗi 500 cho khách.
 - **Tranh chấp override ↔ outcome:** runtime kiểm tra "chưa có outcome" rồi mới ghi override, hai bước này không được khóa nguyên tử với việc ghi outcome (tranh chấp override ↔ override thì do `UNIQUE(decision_id)` bảo đảm). Cửa sổ tranh chấp chỉ có ở đúng thời điểm hết hạn duyệt, khi job báo outcome `APPROVAL_EXPIRED` chạy trùng lúc Manager bấm duyệt; khi đó có thể cả hai cùng thành công và `GET /api/v3/decisions/{decisionId}` hiện cả `override` lẫn `outcome`. BE coi trạng thái booking của mình là nguồn sự thật: không dùng một override 200 để hồi sinh booking đã hết hạn hoặc đã hủy, và đối soát theo chi tiết quyết định.
 
@@ -409,3 +433,4 @@ TADSS dùng schema `tadss` trên cùng máy chủ PostgreSQL với SmashCourt. C
   - v2.0.0 đóng băng 11/10/2026 tại Gate M5, thay bởi v3.0.0 ngày 12/12/2026 (P6-89); tra lại qua git commit `8e14c41`. v3 thêm `customer.history.events` và `riskAssessment` (hai thay đổi này buộc phải lên phiên bản lớn theo quy tắc trên); mọi thứ khác giữ nguyên v2.
   - Vì v3 không bắt buộc `events`, request đúng dạng v2 cũ gửi tới `/api/v3` được nhận, cho cùng quyết định và cùng `request_hash` (3.9): các quyết định đã lưu dưới v2 phát lại qua v3 cho cùng quyết định, response chỉ thêm `"riskAssessment": null` (công cụ đánh giá `replay.py`, PT, k6 chỉ đổi base path).
   - Test `NoLegacyV2Tests` (UT-09) chặn v2 quay lại mã nguồn và các tạo tác contract, như `NoLegacyV1Tests` đã làm với v1.
+  - Mã lý do thêm trong `3.x.y` (không đổi wire, đúng quy tắc trên): `RISK_ADJUSTED_DEPOSIT` của `RiskAdjustedDecisionStrategy` 1.0.0 (Epic 6D-C), khai báo trong project strategy, không nằm trong `ReasonCodes` của SDK (baseline public API không đổi). BE không rẽ nhánh theo mã này: câu giải thích cho khách dựng từ `riskAssessment` (Mục 4.3).

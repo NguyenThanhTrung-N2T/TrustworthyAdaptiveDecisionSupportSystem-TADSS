@@ -19,11 +19,12 @@ environment:
   Tadss__Cache__InstanceName: "tadss-pt:"
   Tadss__Validation__MaxItemMinutes: "100800"
   Tadss__Strategies__Default__HighValueThreshold: "750"
+  Tadss__Strategies__RiskAdjusted__ActiveTable: hotel-v1
 ```
 
 Quy ước chung:
 
-- Mọi section có validator và `ValidateOnStart()`: giá trị sai làm ứng dụng không khởi động, thông báo nêu tên khóa (không in giá trị bí mật). Options của hai strategy tự kiểm bằng `Validate()` khi dựng registry, cùng hậu quả.
+- Mọi section có validator và `ValidateOnStart()`: giá trị sai làm ứng dụng không khởi động, thông báo nêu tên khóa (không in giá trị bí mật). Options của ba strategy tự kiểm bằng `Validate()` khi dựng registry, cùng hậu quả.
 - Chỉ `Tadss:Routing` được nạp lại nóng khi file cấu hình đang chạy đổi (`appsettings*.json`); biến môi trường không nạp lại. Mọi khóa khác cần khởi động lại.
 - Cột *Mặc định* là giá trị khởi tạo trong mã; khi `appsettings.json` đặt giá trị khác thì ghi rõ cả hai.
 - Cột *Kiểu* của danh sách hoặc đối tượng lồng là **một dòng**; các khóa con được mô tả ở cột *Ý nghĩa / ràng buộc* (không thêm dòng riêng).
@@ -180,7 +181,7 @@ Lớp `FaultInjectionOptions`, project `TADSS.Infrastructure`. Tiêm lỗi vào 
 
 ## Section của strategy
 
-Hai strategy không có hằng `SectionName` trên lớp options: runtime bind từ `Tadss:Strategies:{Default|MockAlternative}` (hằng ở `StrategyRegistrations`), kiểm bằng `Validate()` của options và đưa tham số vào `optionsFingerprint`. Thiếu section thì dùng giá trị mặc định của lớp. Tham số sai **hoặc khóa lạ** (ví dụ gõ `OffPeakDiscountEnable` thay vì `OffPeakDiscountEnabled`; binder bind với `ErrorOnUnknownConfiguration`) làm ứng dụng không khởi động; tham số đổi phải khởi động lại. Giá trị trong `appsettings.json` của hai section bằng đúng mặc định của mã.
+Ba strategy không có hằng `SectionName` trên lớp options: runtime bind từ `Tadss:Strategies:{Default|MockAlternative|RiskAdjusted}` (hằng ở `StrategyRegistrations`), kiểm bằng `Validate()` của options và đưa tham số vào `optionsFingerprint`. Thiếu section của Default hoặc MockAlternative thì dùng giá trị mặc định của lớp; thiếu section `RiskAdjusted` thì **không khởi động** (không có bảng rủi ro mặc định trong mã). Tham số sai **hoặc khóa lạ** (ví dụ gõ `OffPeakDiscountEnable` thay vì `OffPeakDiscountEnabled`; binder bind với `ErrorOnUnknownConfiguration`) làm ứng dụng không khởi động; tham số đổi phải khởi động lại. Giá trị trong `appsettings.json` của section Default và MockAlternative bằng đúng mặc định của mã; tham số ánh xạ của RiskAdjusted cũng vậy, còn bảng rủi ro chỉ có trong `appsettings.json`. Cả ba strategy luôn được đăng ký vào registry; strategy nào nhận request do `Tadss:Routing` và `Tadss:Shadow` chọn.
 
 ### Tadss:Strategies:Default
 
@@ -214,3 +215,23 @@ Lớp `MockAlternativeStrategyOptions`, project `TADSS.Strategies.MockAlternativ
 | `Tadss:Strategies:MockAlternative:PeakDepositRate` | `decimal` | `0.5` | Tỷ lệ cọc giờ cao điểm; trong [0, 1], tối đa 4 chữ số thập phân. |
 | `Tadss:Strategies:MockAlternative:OffPeakDepositRate` | `decimal` | `0.3` | Tỷ lệ cọc ngoài giờ cao điểm; trong [0, 1], tối đa 4 chữ số thập phân. |
 | `Tadss:Strategies:MockAlternative:CacheTtlMinutes` | `int` | `60` | Thời gian sống của cache (phút); không âm, 0 là không cache. |
+
+### Tadss:Strategies:RiskAdjusted
+
+Lớp `RiskAdjustedStrategyOptions`, project `TADSS.Strategies.RiskAdjusted` (tất cả setter là `init`). Strategy nâng cọc cho khách có thiệt hại của chính mình theo rủi ro ước lượng từ bảng học offline; strategy nền là một bản `DefaultDecisionStrategy` riêng dựng từ `Tadss:Strategies:Default` (cùng ngưỡng `NoShowReviewThreshold`, `PaymentExpiryRejectThreshold`), không bao giờ hạ cọc dưới mức nền, không đổi `REJECTED` / `NEED_APPROVAL`, không cache (không có khóa `CacheTtlMinutes`; gõ khóa này là khóa lạ). Đơn bị nâng có mã `RISK_ADJUSTED_DEPOSIT` và `riskAssessment`. Mọi bảng đóng băng trong `appsettings.json` của image; deploy chỉ chọn bảng bằng `ActiveTable` (biến môi trường `Tadss__Strategies__RiskAdjusted__ActiveTable`). `optionsFingerprint` gồm sáu tham số ánh xạ, `HalfLifeDays`, id và SHA-256 nội dung của **bảng đang dùng** (bảng khác không ảnh hưởng quyết định nên không vào), fingerprint của strategy nền và lịch cao điểm.
+
+Sáu tham số ánh xạ (`PLo`, `PHi`, `RLo`, `RHi`, `M`, `MCustomer`) là bộ **S01** của lưới chọn tham số (T11, P6-93 trong `spec/PHASE6_DESIGN_SPEC.md`): lưới 12 bộ chạy trên dải 01–04/2016 của dữ liệu khách sạn không có bộ nào đủ điều kiện "tốt hơn", nên theo luật chọn đã chốt trước, bộ được chọn là S01, tức đúng giá trị khởi điểm của mã và `appsettings.json` (bảng lưới, luật chọn và kết quả hai dải: [`PREREGISTRATION_RISK_ADJUSTED.md`](../research/PREREGISTRATION_RISK_ADJUSTED.md) Mục 6). `HalfLifeDays` không chọn được trên dữ liệu khách sạn (không có ngày của lần hủy trước) nên giữ 180; ảnh hưởng của giá trị này ở bảng độ nhạy Mục 8 của cùng tài liệu.
+
+| Khóa | Kiểu | Mặc định | Ý nghĩa / ràng buộc |
+| :--- | :--- | :--- | :--- |
+| `Tadss:Strategies:RiskAdjusted:ActiveTable` | `string` | rỗng (`appsettings.json`: `smashcourt-v1`) | Id bảng đang dùng, phải là một khóa của `Tables` (không phân biệt hoa thường); rỗng hoặc không có thì không khởi động. |
+| `Tadss:Strategies:RiskAdjusted:PLo` | `decimal` | `0.10` | Rủi ro ước lượng p̂ từ mức này trở xuống thì tỷ lệ theo rủi ro bằng `RLo`; trong [0, 1], nhỏ hơn `PHi`. Bộ S01 (đoạn trên bảng). |
+| `Tadss:Strategies:RiskAdjusted:PHi` | `decimal` | `0.40` | p̂ từ mức này trở lên thì tỷ lệ theo rủi ro bằng `RHi`; trong [0, 1]. Giữa `PLo` và `PHi` nội suy tuyến tính. |
+| `Tadss:Strategies:RiskAdjusted:RLo` | `decimal` | `0.2` | Tỷ lệ cọc theo rủi ro thấp nhất; trong [0, 1], không lớn hơn `RHi`, tối đa 4 chữ số thập phân. Tỷ lệ cuối = max(tỷ lệ nền, tỷ lệ theo rủi ro), làm tròn nửa lên 4 chữ số. |
+| `Tadss:Strategies:RiskAdjusted:RHi` | `decimal` | `0.8` | Tỷ lệ cọc theo rủi ro cao nhất; trong [0, 1], tối đa 4 chữ số thập phân. |
+| `Tadss:Strategies:RiskAdjusted:M` | `decimal` | `20` | Độ mạnh (số đơn ảo, > 0) kéo p̂ của ô đặt trước về p̂ của ô gốc: p̂_ô = (k_ô + M·p̂_gốc) / (n_ô + M). |
+| `Tadss:Strategies:RiskAdjusted:MCustomer` | `decimal` | `5` | Độ mạnh (số đơn ảo, > 0) kéo p̂ của khách về p̂ của ô: p̂_khách = (k + MCustomer·p̂_ô) / (n + MCustomer), `k` = tổng `LossCounters`, `n` = tổng `ExposureCounters` của lịch sử khách. |
+| `Tadss:Strategies:RiskAdjusted:HalfLifeDays` | `int` | `180` | Nửa đời (ngày, > 0) của suy giảm theo thời gian (contract v3, P6-86): mỗi sự kiện thiệt hại trong `customer.history.events` có trọng số `0,5^(tuổi / HalfLifeDays)` (tuổi = `requestedAt − occurredAt`; trọng số làm tròn nửa lên 12 chữ số), thiệt hại ngoài danh sách lấy trọng số của sự kiện cũ nhất; `n` không suy giảm. Request không có sự kiện tính như không suy giảm. Vào `optionsFingerprint`. |
+| `Tadss:Strategies:RiskAdjusted:Tables` | `Dictionary<string, RiskTableOptions>` | rỗng (`appsettings.json`: `smashcourt-v1` VND, `hotel-v1` EUR) | Các bảng rủi ro theo id; ít nhất một bảng, **mọi** bảng đều được kiểm. Mỗi bảng: `Currency` (ISO 4217 in hoa; đơn khác tiền tệ thì giữ nguyên quyết định nền), `LossCounters` và `ExposureCounters` (danh sách trong `Completed`, `NoShow`, `Cancelled`, `LateCancelled`, `PaymentExpired`, không phân biệt hoa thường, không rỗng, không trùng, `LossCounters` nằm trong `ExposureCounters`), `Root` (`N` > 0, 0 ≤ `K` ≤ `N`) và `LeadTimeCells` đủ bốn ô cố định `Days0To7`, `Days8To30`, `Days31To90`, `Days91To180` (mỗi ô 0 ≤ `K` ≤ `N`; ô không có dữ liệu để `N = K = 0`). Ô đặt trước = số ngày nguyên (làm tròn xuống) từ `requestedAt` tới giờ bắt đầu sớm nhất; âm vào ô đầu, quá 180 ngày vào ô cuối. Thiếu ô, ô lạ, số âm, `K > N`, bộ đếm lạ thì không khởi động. `reasons` ghi id bảng và SHA-256 nội dung (không đổi khi đổi thứ tự khóa / bộ đếm, đổi khi sửa một số). |
+
+Bảng định tuyến (`Tadss:Routing:AdverseHistoryCounters`, mặc định `NoShow`, `LateCancelled`) phải đếm cùng bộ đếm thiệt hại với `LossCounters` của bảng đang dùng: `smashcourt-v1` khớp mặc định; khi dùng `hotel-v1` (`LossCounters` = `Cancelled`) mà định tuyến theo `HasAdverseHistory` thì phải đặt `AdverseHistoryCounters` = `Cancelled`.
