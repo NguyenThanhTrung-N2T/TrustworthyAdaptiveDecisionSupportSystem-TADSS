@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using TADSS.Application.Abstractions.Configuration;
 using TADSS.Application.Decisions;
 using TADSS.Application.Options;
 using TADSS.Application.Routing;
@@ -37,6 +38,10 @@ public static class StartupTasks
         // không dựng được → ứng dụng không khởi động
         var registry = app.Services.GetRequiredService<IStrategyRegistry>();
         _ = app.Services.GetRequiredService<IStrategyRouter>();
+
+        // G-A: luật tới RiskAdjusted mà bộ đếm HasAdverseHistory lệch bộ đếm thiệt hại của bảng đang dùng → không khởi động (router đã kiểm
+        // cấu hình định tuyến ở dòng trên nên danh sách lỗi đọc lại ở đây luôn rỗng)
+        RiskRoutingConsistency.EnsureConsistent(app.Services.GetRequiredService<IRoutingRulesSource>().Read(new List<string>()), registry);
 
         // Shadow bật mà Tadss:Shadow:Strategy không có trong registry thì dispatcher không dựng được → không khởi động
         _ = app.Services.GetRequiredService<IShadowDispatcher>();

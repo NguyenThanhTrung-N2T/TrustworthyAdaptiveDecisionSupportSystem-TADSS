@@ -48,6 +48,13 @@ public class RiskAdjustedDecisionStrategyCrossCheckTests
     }
 
     /// <summary>
+    /// Số ca <c>replay-ev-*</c> của <c>RiskAdjustedReplayVectors.json</c>: số đơn (trong <c>replayableBookings</c> = 536) có sự kiện có ngày còn lại sau khi cắt
+    /// (T26, <c>tools/evidence/risk_vector_replay.py</c>). File không ghi riêng số này nên khóa bằng hằng: ca bị mất hay sinh thêm khi sửa file thì test đỏ;
+    /// sinh lại từ CSV mới thì sửa hằng cùng lúc. G-F (phát lại 15/12) dùng đúng 340 ca này.
+    /// </summary>
+    private const int ReplayTimedCases = 340;
+
+    /// <summary>
     /// Hai file đối chiếu chỉ dùng bảng thật của appsettings (không bảng tổng hợp) và nền giả; file mẫu đủ 500 + 200 ca, file đơn thật có ca được chấm
     /// và ca bị nâng (không phải một file toàn ca trả nguyên nền); file đơn thật có đúng một ca mỗi đơn replay được.
     /// </summary>
@@ -64,7 +71,8 @@ public class RiskAdjustedDecisionStrategyCrossCheckTests
         replay.Cases.Count(vector => !vector.Id.StartsWith("replay-ev-", StringComparison.Ordinal))
             .Should().Be(replay.ReplayableBookings ?? 0, "mọi đơn replay được đều thành một ca không sự kiện");
         replay.Cases.Where(vector => vector.Id.StartsWith("replay-ev-", StringComparison.Ordinal))
-            .Should().HaveCountGreaterThan(200).And.OnlyContain(vector => vector.History != null && vector.History.Events.Count > 0);
+            .Should().HaveCount(ReplayTimedCases, "file vector đơn thật hiện hành có đúng số ca kèm sự kiện này (review cuối 6D-C, M-7)")
+            .And.OnlyContain(vector => vector.History != null && vector.History.Events.Count > 0);
         replay.Cases.Should().OnlyContain(
             vector => vector.BaseStatus == DecisionStatus.APPROVED && vector.BaseRate == RiskAdjustedVectorStrategies.AppsettingsDefaultOptions.TierRate(vector.Tier),
             "nền giả của đơn thật = mức theo hạng của Default appsettings");

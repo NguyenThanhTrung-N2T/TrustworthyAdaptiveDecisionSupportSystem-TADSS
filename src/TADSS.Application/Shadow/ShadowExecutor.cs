@@ -73,10 +73,10 @@ public sealed class ShadowExecutor
 
         // Việc shadow chạy trên worker nền nên là gốc của một trace mới, liên kết (không làm con) tới request đã sinh ra nó
         using var activity = StartActivity(item);
-        var shadowStrategyName = _options.Strategy;
+        var shadowStrategyName = item.ShadowStrategy ?? _options.Strategy;
         try
         {
-            var registered = _registry.ResolveByName(_options.Strategy);
+            var registered = _registry.ResolveByName(shadowStrategyName);
             shadowStrategyName = registered.Strategy.StrategyName;
             activity?.SetTag(TadssActivitySource.TagStrategy, registered.Strategy.StrategyName);
             var context = new DecisionContext(item.NowUtc, _calendar);
@@ -112,7 +112,7 @@ public sealed class ShadowExecutor
             TadssActivitySource.MarkError(activity, ex);
             _logger.LogWarning(
                 "Shadow {StrategyName} thất bại ({ExceptionType}) cho đơn {ReservationId}, correlation {CorrelationId}; không có bản ghi SHADOW.",
-                _options.Strategy,
+                shadowStrategyName,
                 ex.GetType().Name,
                 item.Reservation.ReservationId,
                 item.CorrelationId);

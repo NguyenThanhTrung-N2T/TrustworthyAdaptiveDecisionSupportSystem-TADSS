@@ -1,0 +1,29 @@
+{
+ "runPrefix": "6dc-g-f-202612151508-",
+ "requests": 595,
+ "bySet": {
+  "stored": 255,
+  "vector-ev": 340
+ },
+ "httpErrors": 0,
+ "paired": 595,
+ "pairedPercent": 100.0,
+ "primaryUnchanged": 255,
+ "shadowFailed": 0,
+ "shadowOfflineMatch": 595,
+ "raised": 73,
+ "comparisons": {
+  "equal": 522,
+  "higher": 73
+ },
+ "violations": 0,
+ "primaryExecutionMs": {
+  "p50": 0.0,
+  "p95": 0.0,
+  "max": 14
+ },
+ "sendSeconds": 122.4,
+ "sendRatePerSecond": 4.86,
+ "exceptions": [],
+ "pass": true
+}

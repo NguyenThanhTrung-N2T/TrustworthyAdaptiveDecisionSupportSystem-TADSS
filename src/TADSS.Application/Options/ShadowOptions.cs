@@ -22,6 +22,18 @@ public class ShadowOptions
     public string Strategy { get; set; } = "";
 
     /// <summary>
+    /// Strategy shadow bổ sung, chạy cùng <see cref="Strategy"/> trên mỗi request được chọn mẫu (mỗi strategy một bản <c>SHADOW</c>). Mặc định rỗng.
+    /// </summary>
+    public List<string> AdditionalStrategies { get; set; } = [];
+
+    /// <summary>Mọi strategy shadow đã cấu hình theo thứ tự (<see cref="Strategy"/> trước), bỏ phần tử rỗng và trùng tên.</summary>
+    public IReadOnlyList<string> AllStrategies() =>
+        new[] { Strategy }.Concat(AdditionalStrategies)
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+    /// <summary>
     /// Tỷ lệ request được chạy shadow, trong [0, 1]: 1 luôn chạy, 0 không chạy. Mặc định 1.
     /// </summary>
     public double SampleRate { get; set; } = 1.0;

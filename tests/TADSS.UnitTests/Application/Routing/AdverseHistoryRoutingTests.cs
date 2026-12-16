@@ -89,6 +89,19 @@ public class AdverseHistoryRoutingTests
         IsRouted(options, WithCustomer(Member(noShow: 5, lateCancelled: 5))).Should().BeFalse();
     }
 
+    /// <summary>Tổng các bộ đếm không tràn: bộ đếm lớn nhất của contract cộng thêm thiệt hại khác vẫn là có thiệt hại (cộng bằng <c>int</c> thì thành số âm).</summary>
+    [Theory]
+    [Trait("CatalogId", "UT-20")]
+    [InlineData(1, int.MaxValue)]
+    [InlineData(int.MaxValue, int.MaxValue)]
+    public void Route_CountersSumBeyondIntRange_StillAdverse_Theory(int noShow, int lateCancelled)
+    {
+        var customer = Member(noShow, lateCancelled);
+
+        IsRouted(Options(adverse: true), WithCustomer(customer)).Should().BeTrue();
+        IsRouted(Options(adverse: false), WithCustomer(customer)).Should().BeFalse();
+    }
+
     /// <summary>Khách vãng lai (kể cả khi request có lịch sử) và khách không có lịch sử luôn là "không có thiệt hại".</summary>
     [Fact]
     [Trait("CatalogId", "UT-20")]

@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 namespace TADSS.Application.Options;
 
 /// <summary>
-/// Kiểm tra <see cref="ShadowOptions"/> khi khởi động (fail-fast): bật shadow thì <c>Strategy</c> không rỗng; <c>SampleRate</c> trong [0, 1];
+/// Kiểm tra <see cref="ShadowOptions"/> khi khởi động (fail-fast): bật shadow thì <c>Strategy</c> không rỗng, <c>AdditionalStrategies</c> không rỗng phần tử, không trùng tên và chỉ dùng khi bật; <c>SampleRate</c> trong [0, 1];
 /// <c>QueueCapacity</c> trong 1..10000. Tên strategy có trong registry hay không do <c>ShadowDispatcher</c> kiểm (validator không thấy registry).
 /// </summary>
 public sealed class ShadowOptionsValidator : IValidateOptions<ShadowOptions>
@@ -20,6 +20,22 @@ public sealed class ShadowOptionsValidator : IValidateOptions<ShadowOptions>
         if (options.Enabled && string.IsNullOrWhiteSpace(options.Strategy))
         {
             failures.Add($"{section}:{nameof(options.Strategy)} không được rỗng khi {section}:{nameof(options.Enabled)} = true.");
+        }
+
+        if (options.AdditionalStrategies.Any(string.IsNullOrWhiteSpace))
+        {
+            failures.Add($"{section}:{nameof(options.AdditionalStrategies)} không được có phần tử rỗng.");
+        }
+
+        var configured = new[] { options.Strategy }.Concat(options.AdditionalStrategies).Where(name => !string.IsNullOrWhiteSpace(name)).ToList();
+        if (configured.Count != configured.Distinct(StringComparer.OrdinalIgnoreCase).Count())
+        {
+            failures.Add($"{section}:{nameof(options.Strategy)} và {nameof(options.AdditionalStrategies)} không được trùng tên strategy.");
+        }
+
+        if (!options.Enabled && options.AdditionalStrategies.Count > 0)
+        {
+            failures.Add($"{section}:{nameof(options.AdditionalStrategies)} chỉ dùng được khi {section}:{nameof(options.Enabled)} = true.");
         }
 
         if (!(options.SampleRate >= 0 && options.SampleRate <= 1))

@@ -1,0 +1,184 @@
+{
+ "preregistration": {
+  "set": "S01",
+  "params": {
+   "PLo": "0.10",
+   "PHi": "0.40",
+   "RLo": "0.2",
+   "RHi": "0.8",
+   "M": "20",
+   "MCustomer": "5"
+  },
+  "table": "hotel-v1",
+  "iterations": 2000,
+  "seed": 20261211,
+  "script_sha256": "0dc1e99b8b9295ea64bd10a3b2247acff53f03637904bbf2c6e6d2c8f41ffe6a",
+  "dataset_sha256": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+  "opened_at": "20261213T173335Z",
+  "filters": {
+   "raw": 119390,
+   "lead_over_180": 17183,
+   "requested_before_2015_07": 3414,
+   "kept": 71256,
+   "not_no_deposit": 14613,
+   "dropped_test_or_later": 12924
+  }
+ },
+ "result": {
+  "range": [
+   "2016-09-01",
+   "2017-03-01"
+  ],
+  "params": {
+   "PLo": "0.10",
+   "PHi": "0.40",
+   "RLo": "0.2",
+   "RHi": "0.8",
+   "M": "20",
+   "MCustomer": "5"
+  },
+  "table": {
+   "cutoff": "2016-08-31",
+   "document": {
+    "Currency": "EUR",
+    "LossCounters": [
+     "Cancelled"
+    ],
+    "ExposureCounters": [
+     "Completed",
+     "Cancelled"
+    ],
+    "Root": {
+     "N": 13110,
+     "K": 3392
+    },
+    "LeadTimeCells": {
+     "Days0To7": {
+      "N": 4240,
+      "K": 384
+     },
+     "Days8To30": {
+      "N": 3239,
+      "K": 960
+     },
+     "Days31To90": {
+      "N": 3686,
+      "K": 1322
+     },
+     "Days91To180": {
+      "N": 1945,
+      "K": 726
+     }
+    }
+   },
+   "overall_rate": 0.2587337909992372,
+   "routed_training_n": 98,
+   "routed_training_rate": 0.14285714285714285
+  },
+  "routed": {
+   "n": 166,
+   "positives": 28,
+   "g_b": {
+    "auc": 0.7634575569358178,
+    "auc_ci95": {
+     "low": 0.6807805871457309,
+     "high": 0.8323112741650246,
+     "samples": 2000
+    },
+    "auc_undefined": null,
+    "brier_model": 0.11858174411934808,
+    "brier_base": 0.14833418487015457,
+    "bss": 0.20057710080013247,
+    "bss_ci95": {
+     "low": 0.11015398215212639,
+     "high": 0.2946992834235998,
+     "samples": 2000
+    },
+    "delta_r": 0.11291981259580702,
+    "bss_vs_routed_training": 0.1583386503780304,
+    "bss_vs_routed_training_ci95": {
+     "low": 0.043101072899656215,
+     "high": 0.24311635922399177,
+     "samples": 2000
+    }
+   },
+   "g_c": {
+    "coverage": {
+     "default": 0.5178571428571429,
+     "risk_adjusted": 0.6190607142857143
+    },
+    "burden": {
+     "default": 0.5,
+     "risk_adjusted": 0.5166565217391303
+    },
+    "delta_coverage": 0.10120357142857143,
+    "delta_burden": 0.016656521739130438,
+    "nb": 0.08454704968944099,
+    "nb_ci95": {
+     "low": 0.029897562360728186,
+     "high": 0.13414066993673182,
+     "samples": 2000
+    }
+   },
+   "g_d": {
+    "changed_share": 0.13855421686746988,
+    "levels": 12,
+    "entropy_bits": 1.0061342541137805,
+    "spearman_rate_p": 0.6021136309390634
+   }
+  },
+  "all": {
+   "n": 25288,
+   "positives": 6978,
+   "g_b": {
+    "auc": 0.6346163975756528,
+    "auc_ci95": {
+     "low": 0.6220571193920129,
+     "high": 0.6478679607252001,
+     "samples": 2000
+    },
+    "auc_undefined": null,
+    "brier_model": 0.18890047295547951,
+    "brier_base": 0.20009372873385306,
+    "bss": 0.05594006293551468,
+    "bss_ci95": {
+     "low": 0.04386842065978912,
+     "high": 0.06678220725264773,
+     "samples": 2000
+    },
+    "delta_r": 0.05729155723082496
+   },
+   "g_c": {
+    "coverage": {
+     "default": 0.5510174835196331,
+     "risk_adjusted": 0.5514235740899971
+    },
+    "burden": {
+     "default": 0.5256690333151284,
+     "risk_adjusted": 0.5257945712725287
+    },
+    "delta_coverage": 0.0004060905703640012,
+    "delta_burden": 0.00012553795740032772,
+    "nb": 0.0002805526129636735,
+    "nb_ci95": {
+     "low": -3.2631263991709303e-06,
+     "high": 0.0006430904569943702,
+     "samples": 2000
+    }
+   },
+   "g_d": {
+    "changed_share": 0.0009095223030686491,
+    "levels": 13,
+    "entropy_bits": 0.41060930674776164,
+    "spearman_rate_p": 0.026096311346336713
+   }
+  },
+  "verdict": {
+   "code": "INSUFFICIENT_SAMPLE",
+   "primary": true,
+   "text": "Không đủ mẫu (nhóm được định tuyến 166 đơn / 28 sự kiện < 300 / 30): xử lý như KTC chứa 0 ⇒ PRIMARY; chưa chứng minh được tốt hơn; an toàn đã chứng minh (G-A, G-F).",
+   "enough_sample": false,
+   "better": true
+  }
+ }
+}

@@ -15,6 +15,7 @@ namespace TADSS.Application.Shadow;
 /// <param name="CorrelationId">Mã tương quan; <c>null</c> khi không có.</param>
 /// <param name="Primary">Dữ kiện của bản <c>PRIMARY</c> để so với bản <c>SHADOW</c> (metric <c>tadss.shadow.comparisons</c>, P6-88).</param>
 /// <param name="RequestActivityContext">Ngữ cảnh trace của request gốc (span <c>tadss.decision.evaluate</c>) để span shadow liên kết tới; <c>null</c> khi không có trace.</param>
+/// <param name="ShadowStrategy">Strategy shadow phải chạy; <c>null</c> thì dùng <c>Tadss:Shadow:Strategy</c>. Dispatcher gán khi có nhiều strategy shadow.</param>
 public sealed record ShadowWorkItem(
     DecisionRequestDto Request,
     Reservation Reservation,
@@ -22,4 +23,5 @@ public sealed record ShadowWorkItem(
     DateTimeOffset NowUtc,
     string? CorrelationId,
     ShadowPrimarySnapshot Primary,
-    ActivityContext? RequestActivityContext = null);
+    ActivityContext? RequestActivityContext = null,
+    string? ShadowStrategy = null);

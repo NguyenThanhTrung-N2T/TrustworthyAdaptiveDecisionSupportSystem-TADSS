@@ -86,6 +86,10 @@ def time_case_inputs() -> list[dict[str, Any]]:
                     events(*(("COMPLETED", day * DAY) for day in range(1, 20)), ("LATE_CANCELLED", 1000 * DAY))),
         with_events(rv.case("time-full-list-push-out-after", "time", rv.history(completed=20, late=10)),
                     events(("COMPLETED", DAY // 2), *(("COMPLETED", day * DAY) for day in range(1, 20)))),
+        # Review cuối 6D-C (T26 M2): danh sách < 20 chỉ có sự kiện không phải thiệt hại, lần không đến nằm ngoài danh sách và ca vẫn bị nâng
+        # (ca `time-only-non-loss-events` cùng dạng nhưng không bị nâng nên trọng số "ngoài danh sách" không đổi mức cọc ở ca đó)
+        with_events(rv.case("time-non-loss-list-no-show-outside-raised", "time", rv.history(completed=1, no_show=1, cancelled=1)),
+                    events(("COMPLETED", 2 * DAY), ("CANCELLED", 30 * DAY))),
     ]
     return cases
 
