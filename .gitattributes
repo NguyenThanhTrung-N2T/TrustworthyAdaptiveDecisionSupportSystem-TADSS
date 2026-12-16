@@ -11,3 +11,6 @@
 /tools/evidence/hotel_adapter.py text eol=lf
 /tools/evidence/policy_metrics.py text eol=lf
 /docs/research/PREREGISTRATION_RISK_ADJUSTED.md text eol=lf
+
+# Kết quả mở tập kiểm tra (T12): SHA-256 tính trên byte LF, giữ LF ở mọi máy
+/perf/evidence/6D-C-T12-20261213/* text eol=lf

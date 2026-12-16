@@ -800,7 +800,7 @@ Thêm 11/12/2026 cho Epic 6D-C (P6-84, P6-87; nội dung tóm tắt từng ca �
 
 - **Cấu hình TADSS:** giai đoạn **PRIMARY** của [RUNBOOK mục 2.7](../guides/RUNBOOK.md#27-đổi-giai-đoạn-chiến-lược-cọc-shadow--primary): khách có lần không đến hoặc hủy muộn (`HasAdverseHistory`) đi `RiskAdjustedDecisionStrategy` 1.0.0, khách còn lại đi `DefaultDecisionStrategy`, shadow là Default. Bảng `smashcourt-v1`, tham số của `appsettings.json` (bộ S01, P6-93). Kịch bản nhận biến giai đoạn (`shadow` / `primary`): chạy thử dưới giai đoạn shadow thì mọi kỳ vọng mức cọc là của Default (chỉ kiểm dữ liệu dựng, đường đi, thanh toán).
 - **Khách:** chân dung của plan 6D-C Mục 6.1 (Mục 3.1: `CUS-P*`, `CUS-R*`; `CUS-STD` là khách sạch P0; `CUS-REVIEW` có hai lần không đến như P8). Khách chỉ đọc dọn đơn bằng quyền nhân viên (Mục 4.6).
-- **Số kỳ vọng** tính độc lập bằng helper TypeScript `expectedRiskRate` (T16) từ bảng đóng băng, cho đúng thời gian đặt trước, hạng và giờ chơi của slot; helper đã đối chiếu với file vector `tests/TADSS.UnitTests/TestData/RiskAdjustedVectors.json` ở P0…P10. Số trong bảng dưới là của file vector (giờ cao điểm, hạng STANDARD nếu không ghi khác), chỉ để người đọc hình dung; Playwright không viết tay số.
+- **Số kỳ vọng** tính độc lập bằng helper TypeScript `expectedDepositRate` (T16, sửa 15/12 sau review cuối) từ bảng đóng băng, cho đúng thời gian đặt trước, hạng và giờ chơi của slot, **kể cả suy giảm theo thời gian**: BE luôn gửi sự kiện có ngày cho khách có lịch sử, nên `k` là tổng trọng số `0,5^(tuổi / 180 ngày)` của các sự kiện thiệt hại, tuổi = lúc đặt trừ lúc xảy ra (tối đa 20 sự kiện gần nhất; thiệt hại ngoài danh sách lấy trọng số của sự kiện cũ nhất trong danh sách; `n` không suy giảm). Helper hiện thực trọng số bằng BigInt, khớp từng chữ số với `RiskEventWeightVectors.json` và các ca `time-*` của `RiskAdjustedVectors.json`; kịch bản truyền vào ngày đặt thật (`requestedAt`) và danh sách sự kiện của đơn seed (`historyEvents`). Số phần trăm trong bảng dưới là của file vector **không có sự kiện** (P0…P10, không suy giảm), chỉ để người đọc hình dung: số kỳ vọng thật của lượt chạy thấp hơn một chút tùy tuổi sự kiện lúc đặt (ví dụ không đến cách 3 ngày: 79,48 % thay vì 79,86 %, ca `time-no-show-3d`); Playwright không viết tay số.
 - **Ngày giờ chơi:** kịch bản kỳ vọng mức cao điểm đặt slot ngày thường 17:00–21:00 (thứ Bảy, Chủ nhật cả ngày là cao điểm nên không dùng được cho ca cần giờ thấp điểm).
 
 Hai kiểm tra đặt tên thêm cho nhóm R (bổ sung Mục 4.3):
@@ -842,7 +842,7 @@ Hai kiểm tra đặt tên thêm cho nhóm R (bổ sung Mục 4.3):
 
 | # | Tác nhân → thao tác | Kỳ vọng |
 | :---: | :--- | :--- |
-| 1 | `CUS-P1` đặt slot | `APPROVED`, tỷ lệ = `expectedRiskRate` (vector P1: 79,86 %); K-RISK(tỷ lệ đó) |
+| 1 | `CUS-P1` đặt slot | `APPROVED`, tỷ lệ = `expectedDepositRate` (vector P1: 79,86 %); K-RISK(tỷ lệ đó) |
 | 2 | `CUS-P1` xem trang kết quả và chi tiết đơn | Tiền cọc `round(F × r)`; câu giải thích: "Cọc 79,86 % (mức thường 50 %)…", 1 lần thiệt hại, ngày của lần không đến, "thêm 4 lần" |
 | 3 | `GET /api/me/bookings/{id}` | `depositExplanation` trùng câu ở bước 2 |
 | 4 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
@@ -863,7 +863,7 @@ Hai kiểm tra đặt tên thêm cho nhóm R (bổ sung Mục 4.3):
 
 | # | Tác nhân → thao tác | Kỳ vọng |
 | :---: | :--- | :--- |
-| 1 | `CUS-P3` đặt slot giờ cao điểm | Tỷ lệ = `expectedRiskRate` (vector P3: 71,95 %); K-RISK; câu nêu 4 lần thiệt hại |
+| 1 | `CUS-P3` đặt slot giờ cao điểm | Tỷ lệ = `expectedDepositRate` (vector P3: 71,95 %); K-RISK; câu nêu 4 lần thiệt hại |
 | 2 | `CUS-P3` đặt slot giờ thấp điểm | Cùng 71,95 % (nền Default lúc này là 30 % vì Default không xét hủy muộn); K-RISK; câu ghi mức thường 30 % và số lần còn lại lớn hơn bước 1 (vector P3 thấp điểm: 21 lần, cao điểm: 7 lần) |
 | 3 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
 
@@ -923,7 +923,7 @@ Hai kiểm tra đặt tên thêm cho nhóm R (bổ sung Mục 4.3):
 
 | # | Tác nhân → thao tác | Kỳ vọng |
 | :---: | :--- | :--- |
-| 1 | `CUS-R6` đặt slot | Tỷ lệ = `expectedRiskRate` (P1: 79,86 %); K-RISK; tiền cọc D = `round(F × r)` |
+| 1 | `CUS-R6` đặt slot | Tỷ lệ = `expectedDepositRate` (P1: 79,86 %); K-RISK; tiền cọc D = `round(F × r)` |
 | 2 | Thanh toán giả thành công (Mục 4.6) | Số tiền trên VNPay = D; booking đã cọc |
 | 3 | `CUS-R6` hủy | "Bạn được hoàn" = `round(D × 50 %)` |
 | 4 | `STAFF-A1` mở "Chờ hoàn tiền", xác nhận hoàn | "Cần hoàn" = số ở bước 3; khoản hoàn `COMPLETED` |
@@ -945,7 +945,7 @@ Hai kiểm tra đặt tên thêm cho nhóm R (bổ sung Mục 4.3):
 
 | # | Tác nhân → thao tác | Kỳ vọng |
 | :---: | :--- | :--- |
-| 1 | `CUS-P9` đặt slot | Tỷ lệ = `expectedRiskRate` (vector P9: 53,67 %), thấp hơn E2E-27 (79,86 %); K-RISK |
+| 1 | `CUS-P9` đặt slot | Tỷ lệ = `expectedDepositRate` (suy giảm 400 ngày: khoảng 53,67 %, đúng số theo phút đặt), thấp hơn E2E-27; K-RISK |
 | 2 | Xem câu giải thích | Ngày gần nhất là ngày của lần không đến cách đây 400 ngày; số lần còn lại theo `riskAssessment` (vector P9: 1) |
 | 3 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
 
@@ -986,7 +986,7 @@ Hai kiểm tra đặt tên thêm cho nhóm R (bổ sung Mục 4.3):
 
 | # | Tác nhân → thao tác | Kỳ vọng |
 | :---: | :--- | :--- |
-| 1 | `CUS-P5` đặt slot | Tỷ lệ = `expectedRiskRate` (vector P5: 43,56 %), câu ghi mức thường 30 %; K-RISK; không có `OFF_PEAK_DEPOSIT` ở nền |
+| 1 | `CUS-P5` đặt slot | Tỷ lệ = `expectedDepositRate` (vector P5: 43,56 %), câu ghi mức thường 30 %; K-RISK; không có `OFF_PEAK_DEPOSIT` ở nền |
 | 2 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
 
 **Minh chứng:** ảnh câu giải thích; K-RISK.
@@ -1025,7 +1025,7 @@ Hai kiểm tra đặt tên thêm cho nhóm R (bổ sung Mục 4.3):
 
 | # | Tác nhân → thao tác | Kỳ vọng |
 | :---: | :--- | :--- |
-| 1 | `CUS-R11` đặt slot thứ nhất, không thanh toán | Tỷ lệ = `expectedRiskRate` (P1: 79,86 %); K-RISK |
+| 1 | `CUS-R11` đặt slot thứ nhất, không thanh toán | Tỷ lệ = `expectedDepositRate` (P1: 79,86 %); K-RISK |
 | 2 | Chờ hạn thanh toán + một chu kỳ job | Booking hủy lý do hết hạn thanh toán; slot trống lại trên lưới giờ |
 | 3 | `CUS-R11` đặt slot thứ hai | Cùng tỷ lệ như bước 1 (hết hạn thanh toán không tăng `n` hay `k`); K-RISK |
 | 4 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
@@ -1048,7 +1048,7 @@ Hai kiểm tra đặt tên thêm cho nhóm R (bổ sung Mục 4.3):
 | :---: | :--- | :--- |
 | 1 | `CUS-R12` đặt slot thứ nhất | Tỷ lệ của P1 (79,86 %); K-RISK |
 | 2 | Thanh toán giả thành công; `CUS-R12` hủy; `STAFF-A1` xác nhận hoàn | Hoàn 100 % cọc đã trả |
-| 3 | `CUS-R12` đặt slot thứ hai | Tỷ lệ = `expectedRiskRate` với `n` + 1, `k` giữ nguyên, thấp hơn bước 1; K-RISK |
+| 3 | `CUS-R12` đặt slot thứ hai | Tỷ lệ = `expectedDepositRate` với `n` + 1, `k` giữ nguyên, thấp hơn bước 1; K-RISK |
 | 4 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
 
 **Minh chứng:** K-RISK hai đơn; khoản hoàn.

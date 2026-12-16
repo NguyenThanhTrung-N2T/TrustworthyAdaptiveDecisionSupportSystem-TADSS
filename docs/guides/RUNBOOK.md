@@ -169,9 +169,9 @@ TADSS có ba strategy (Default, MockAlternative, RiskAdjusted; [ADR-015](../arch
 | :--- | :--- | :--- |
 | Chỉ Default | Không có biến `Tadss__Routing__*`, `Tadss__Shadow__*` (mặc định của `appsettings.json`: không luật, shadow tắt) | Default cho mọi đơn |
 | Shadow | `Tadss__Shadow__Enabled: "true"`, `Tadss__Shadow__Strategy: RiskAdjustedDecisionStrategy`, `Tadss__Shadow__SampleRate: "1"` | Default cho mọi đơn; RiskAdjusted chỉ ghi bản `SHADOW` để so |
-| PRIMARY | `Tadss__Routing__Rules__0__Name: adverse-history`, `Tadss__Routing__Rules__0__Strategy: RiskAdjustedDecisionStrategy`, `Tadss__Routing__Rules__0__When__HasAdverseHistory: "true"`; shadow như trên nhưng `Tadss__Shadow__Strategy: DefaultDecisionStrategy` | Khách có lần không đến hoặc hủy muộn (`HasAdverseHistory`) đi RiskAdjusted (có thể bị nâng cọc, thấy câu giải thích); khách còn lại đi Default. Shadow Default chỉ chạy cho nhóm đi RiskAdjusted (đơn có strategy chính trùng strategy shadow thì bỏ qua) |
+| PRIMARY, cả ba chạy (bản deploy hiện tại, P6-95) | `Tadss__Routing__Rules__0__Name: adverse-history`, `Tadss__Routing__Rules__0__Strategy: RiskAdjustedDecisionStrategy`, `Tadss__Routing__Rules__0__When__HasAdverseHistory: "true"`; `Tadss__Shadow__Enabled: "true"`, `Tadss__Shadow__Strategy: RiskAdjustedDecisionStrategy`, `Tadss__Shadow__AdditionalStrategies__0: DefaultDecisionStrategy`, `Tadss__Shadow__AdditionalStrategies__1: MockAlternativeDecisionStrategy`, `Tadss__Shadow__SampleRate: "1"`, `Tadss__Shadow__QueueCapacity: "512"` | Khách có lịch sử thiệt hại nhận cọc của RiskAdjusted, khách còn lại nhận Default; mỗi đơn có một bản `PRIMARY` và hai bản `SHADOW` (strategy trùng strategy chính tự bỏ qua) |
 
-MockAlternative không bao giờ là đích của luật trên deploy (nó bỏ qua lịch sử khách). Ý nghĩa từng khóa: [CONFIGURATION_REFERENCE](CONFIGURATION_REFERENCE.md#tadssrouting) (`Tadss:Routing`, `Tadss:Shadow`, `Tadss:Strategies:RiskAdjusted`).
+MockAlternative không bao giờ là đích của luật trên deploy (nó bỏ qua lịch sử khách, UT-21 cho thấy nó đổi trạng thái 51 % ca) nhưng chạy shadow trên mọi đơn để so sánh; cảnh báo "cọc thấp hơn Default" không tính nó. Ý nghĩa từng khóa: [CONFIGURATION_REFERENCE](CONFIGURATION_REFERENCE.md#tadssrouting) (`Tadss:Routing`, `Tadss:Shadow`, `Tadss:Strategies:RiskAdjusted`).
 
 **Đổi giai đoạn** (OPS-13; biến môi trường chỉ đọc lúc khởi động nên phải tạo lại container; dùng lại đúng image đang chạy, không build mới):
 
@@ -197,7 +197,7 @@ MockAlternative không bao giờ là đích của luật trên deploy (nó bỏ 
 
 **Khi có email "Strategy khác cọc thấp hơn Default"** (luật `smashcourt-tadss-shadow-lower`, xét 15 phút): có đơn mà strategy khác Default cho cọc thấp hơn Default hoặc đổi trạng thái. Biểu thức xét theo vai của Default nên đúng ở cả hai giai đoạn: ở shadow là cặp chính Default, shadow `lower`; ở PRIMARY là cặp shadow Default mà Default `higher` (lúc đó `lower` là bình thường); cặp có đường lùi là `not_comparable`, không tính.
 
-1. Mở panel "So song song với Default" xem strategy nào, giờ nào.
+1. Mở panel "So song song với Default" xem strategy nào, giờ nào. Cảnh báo có thể bắn nhầm khi Grafana Cloud mất dữ liệu quá 15 phút trong khi TADSS không khởi động lại (bộ đếm `status_changed` / `higher` / `lower` cũ hiện lại như chuỗi mới): panel không có cặp vi phạm mới trong khoảng giờ cảnh báo thì chưa quay về, kiểm database ở bước 3 trước.
 2. Nếu RiskAdjusted đang là chính: quay về giai đoạn shadow ngay (mục trên; khẩn thì `tadss-flag.sh off`).
 3. Tìm đơn: trong database `tadss` (mục 2.3), ghép bản `PRIMARY` và `SHADOW` cùng `correlation_id` trong khoảng giờ cảnh báo, so `status` và `deposit_rate`; lấy request đã lưu (`request_payload`) để tái hiện bằng unit test trước khi sửa mã.
 

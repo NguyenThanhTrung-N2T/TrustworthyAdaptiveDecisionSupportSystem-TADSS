@@ -63,6 +63,45 @@ public class ShadowDispatcherTests
         act.Should().Throw<InvalidOperationException>().WithMessage($"*KhongTonTai*{Default}*");
     }
 
+    /// <summary>Nhiều strategy shadow: mỗi request thành một việc cho mỗi strategy, mang đúng tên strategy phải chạy.</summary>
+    [Fact]
+    [Trait("CatalogId", "IT-12")]
+    public void Dispatch_SeveralShadowStrategies_QueuesOneItemForEach()
+    {
+        var dispatcher = Create(new ShadowOptions { Enabled = true, Strategy = Default, AdditionalStrategies = [Mock] });
+
+        dispatcher.Dispatch("RiskAdjustedDecisionStrategy", Item());
+
+        dispatcher.Reader.Count.Should().Be(2);
+        dispatcher.Reader.TryRead(out var first).Should().BeTrue();
+        dispatcher.Reader.TryRead(out var second).Should().BeTrue();
+        new[] { first!.ShadowStrategy, second!.ShadowStrategy }.Should().Equal(Default, Mock);
+    }
+
+    /// <summary>Strategy chính trùng một trong các strategy shadow thì chỉ bỏ strategy đó, các strategy còn lại vẫn chạy.</summary>
+    [Fact]
+    [Trait("CatalogId", "IT-12")]
+    public void Dispatch_PrimaryEqualsOneShadow_SkipsOnlyThatOne()
+    {
+        var dispatcher = Create(new ShadowOptions { Enabled = true, Strategy = Default, AdditionalStrategies = [Mock] });
+
+        dispatcher.Dispatch(Default, Item());
+
+        dispatcher.Reader.Count.Should().Be(1);
+        dispatcher.Reader.TryRead(out var only).Should().BeTrue();
+        only!.ShadowStrategy.Should().Be(Mock);
+    }
+
+    /// <summary>Strategy shadow bổ sung không có trong registry thì ứng dụng không khởi động.</summary>
+    [Fact]
+    [Trait("CatalogId", "IT-12")]
+    public void Constructor_UnknownAdditionalStrategy_Throws()
+    {
+        var act = () => Create(new ShadowOptions { Enabled = true, Strategy = Default, AdditionalStrategies = ["KhongTonTai"] });
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("*KhongTonTai*");
+    }
+
     /// <summary>Strategy chính trùng strategy shadow (không phân biệt hoa thường) thì bỏ qua, không xếp hàng và không tính là bị bỏ do đầy.</summary>
     [Fact]
     [Trait("CatalogId", "IT-12")]

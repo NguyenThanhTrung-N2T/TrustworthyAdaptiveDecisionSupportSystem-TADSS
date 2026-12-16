@@ -205,8 +205,9 @@ internal sealed class RoutingTable
             return true;
         }
 
-        // Khách vãng lai hoặc không có lịch sử: tổng 0 (không có thiệt hại)
-        private int AdverseTotal(CustomerProfile customer)
+        // Khách vãng lai hoặc không có lịch sử: tổng 0 (không có thiệt hại). Cộng bằng long: bốn bộ đếm int cộng bằng int có thể tràn thành số âm
+        // (khách có thiệt hại bị coi là sạch), như RiskTable.AdverseCount
+        private long AdverseTotal(CustomerProfile customer)
         {
             if (customer.IsGuest || customer.History is not { } history)
             {
@@ -219,7 +220,7 @@ internal sealed class RoutingTable
                 + Count(AdverseCounters.PaymentExpired, history.PaymentExpiredCount);
         }
 
-        private int Count(AdverseCounters counter, int value) => _adverseCounters.HasFlag(counter) ? value : 0;
+        private long Count(AdverseCounters counter, int value) => _adverseCounters.HasFlag(counter) ? value : 0L;
 
         private static HashSet<T>? ToSet<T>(List<T>? values) => values is { Count: > 0 } ? [.. values] : null;
     }

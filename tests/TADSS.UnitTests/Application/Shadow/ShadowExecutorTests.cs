@@ -106,6 +106,21 @@ public class ShadowExecutorTests
         fixture.Recorder.Sum(TadssMetricNames.ShadowExecutions, ("outcome", TadssMetricNames.ShadowOutcomeRecorded)).Should().Be(1);
     }
 
+    /// <summary>Việc mang <c>ShadowStrategy</c> thì chạy đúng strategy đó, không phải <c>Tadss:Shadow:Strategy</c>; bản SHADOW và metric ghi tên strategy đó.</summary>
+    [Fact]
+    [Trait("CatalogId", "IT-12")]
+    public async Task ExecuteAsync_ItemNamesAStrategy_RunsThatStrategy()
+    {
+        using var fixture = new Fixture();
+        var item = Item() with { ShadowStrategy = StrategyRouterTests.Default };
+
+        await fixture.Executor.ExecuteAsync(item, CancellationToken.None);
+
+        var record = fixture.Store.Records.Should().ContainSingle().Subject;
+        record.StrategyName.Should().Be(StrategyRouterTests.Default);
+        record.Role.Should().Be(ExecutionRole.SHADOW);
+    }
+
     /// <summary>Strategy shadow lỗi: pipeline trả FALLBACK nên vẫn có bản SHADOW là FALLBACK, APPROVED cọc 100%.</summary>
     [Fact]
     [Trait("CatalogId", "IT-12")]

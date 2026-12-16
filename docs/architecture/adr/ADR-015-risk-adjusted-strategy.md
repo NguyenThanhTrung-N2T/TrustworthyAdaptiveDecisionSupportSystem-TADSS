@@ -40,7 +40,7 @@ Chi tiết công thức, tham số và bảng: [SAS Mục 4.3](../SOFTWARE_ARCHI
 - **Prior của SmashCourt mượn từ dữ liệu khách sạn** (giả định chủ quan, có bảng độ nhạy `HalfLifeDays` ở đăng ký trước Mục 8); chọn tham số trên dải phát triển không tìm được bộ nào tốt hơn rõ rệt nên giữ tham số khởi điểm (P6-93). Báo cáo phải ghi đúng kết luận của cổng hiệu quả, kể cả "chưa chứng minh được tốt hơn".
 - **Giới hạn đã biết của danh sách 20 sự kiện:** khi danh sách đầy, một lượt chơi mới có thể đẩy thiệt hại cũ ra ngoài và làm cọc tăng (P6-92); đóng hẳn cần đổi ngữ nghĩa contract đã đóng băng.
 - **Không cache:** mỗi request tính lại (chi phí đo ở SP-11, cổng G-E).
-- **Shadow theo từng instance:** hàng đợi 256 việc trong bộ nhớ; tràn thì bản `SHADOW` bị bỏ (G-F đòi 0 bản bị bỏ).
+- **Shadow theo từng instance:** hàng đợi 256 việc trong bộ nhớ (deploy đặt 512 vì mỗi request sinh tới hai việc, P6-95); tràn thì bản `SHADOW` bị bỏ (G-F đòi 0 bản bị bỏ).
 
 ## Phương án thay thế đã cân nhắc
 1. **Giữ bộ máy chính sách dạng dữ liệu (ADR-014) và thêm bảng rủi ro vào đó (đợt B cũ):** hai cơ chế song song, cần thời gian không còn trong lịch. Loại (P6-79).

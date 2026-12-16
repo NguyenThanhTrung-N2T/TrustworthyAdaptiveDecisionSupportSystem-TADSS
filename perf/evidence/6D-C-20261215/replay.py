@@ -15,10 +15,22 @@ Kỳ vọng SHADOW tính offline bằng `tools/evidence` (`risk_vectors.expected
 request** (`strategy_status`, mức cọc): RiskAdjusted chỉ chỉnh quyết định Default nền nên đây là phép tính lại đúng của strategy trên cùng đầu vào.
 So sánh song song theo P6-88 (`higher` / `equal` / `lower` / `status_changed` / `not_comparable`); vi phạm = `lower` hoặc `status_changed`.
 
-Dùng (trên máy deploy, cần `docker`, container `smashcourt-postgres`, `smashcourt-be`): python replay.py <thư mục kết quả>
-Kết quả không chứa payload, id khách, chi nhánh hay sân; chỉ id quyết định của TADSS, trạng thái, mức cọc, mã lý do.
+`--phase primary` (review cuối 6D-C, I3; dùng cho T20, plan Mục 3.4 / 3.7): luật `HasAdverseHistory` đưa khách có thiệt hại (tổng `LossCounters` của
+bảng > 0, G-A khóa bộ đếm định tuyến trùng bộ đếm này) sang PRIMARY `RiskAdjusted`, SHADOW luôn là Default; khách sạch đi Default và **không có bản
+SHADOW** (runtime bỏ shadow khi trùng strategy chính). Kỳ vọng `RiskAdjusted` tính với nền = bản Default (SHADOW) của cùng request; bộ `stored` so bản
+Default (PRIMARY hoặc SHADOW tùy khách) với quyết định đã lưu. Vi phạm theo vai như luật cảnh báo của P6-88: Default là chính mà `lower`, Default là
+shadow mà `higher`, hoặc `status_changed`; ở giai đoạn PRIMARY `lower` (Default thấp hơn mức đã nâng) là bình thường. Khách sạch đi RiskAdjusted là lỗi.
+
+Trước khi gửi, so SHA-256 của `/app/appsettings.json` trong container `tadss-runtime` với file của checkout (khác thì dừng, kỳ vọng offline sẽ sai).
+Body gửi qua file tạm `mktemp` trong container BE, xóa khi lệnh kết thúc (kể cả khi lỗi); phản hồi không phải JSON là lỗi của riêng request đó.
+
+Dùng (trên máy deploy, cần `docker`, container `smashcourt-postgres`, `smashcourt-be`, `tadss-runtime`):
+python replay.py <thư mục kết quả> [--phase shadow|primary]
+Kết quả không chứa payload, id khách, chi nhánh hay sân; chỉ id quyết định của TADSS, trạng thái, mức cọc, mã lý do. Test: `python -m pytest -q perf/evidence/6D-C-20261215`.
 """
+import argparse
 import datetime as dt
+import hashlib
 import json
 import pathlib
 import subprocess
@@ -32,10 +44,6 @@ sys.path.insert(0, str(REPO / "tools"))
 from evidence import risk_vector_time as rtime  # noqa: E402
 from evidence import risk_vectors as rv  # noqa: E402
 
-OUT = pathlib.Path(sys.argv[1])
-OUT.mkdir(parents=True, exist_ok=True)
-RUN = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d%H%M")
-PREFIX = f"6dc-g-f-{RUN}-"
 RATE = 5  # yêu cầu/giây tối đa
 SETTLE_SECONDS = 120
 REPLAY_BRANCH = "6dc00000-0000-4000-8000-00000000f17f"  # chi nhánh giả của bộ B
@@ -58,8 +66,15 @@ SELECT json_build_object('correlationId', correlation_id, 'role', role, 'decisio
   'createdAt', created_at)
 FROM tadss.decision_executions WHERE correlation_id LIKE '{prefix}%' ORDER BY created_at, role;
 """
-POST = r'''cat > /tmp/6dc-g-f.json && wget -q -O - --header="X-Api-Key: $TadssConfig__ApiKey" --header="Content-Type: application/json" \
-  --header="X-Idempotency-Key: $1" --header="X-Correlation-ID: $2" --post-file=/tmp/6dc-g-f.json "${TadssConfig__BaseUrl%/}/api/v3/decisions"'''
+# Body (bộ `stored` chứa customerId thật) ghi vào file tạm riêng của lệnh và luôn bị xóa khi `sh` thoát (review cuối 6D-C, M4)
+POST = r'''body=$(mktemp) && trap 'rm -f "$body"' EXIT && cat > "$body" && wget -q -O - --header="X-Api-Key: $TadssConfig__ApiKey" \
+  --header="Content-Type: application/json" --header="X-Idempotency-Key: $1" --header="X-Correlation-ID: $2" --post-file="$body" \
+  "${TadssConfig__BaseUrl%/}/api/v3/decisions"'''
+IMAGE_APPSETTINGS = ["docker", "exec", "tadss-runtime", "sha256sum", "/app/appsettings.json"]
+PHASES = ("shadow", "primary")
+# Vi phạm theo vai của Default (luật cảnh báo P6-88): Default chính mà strategy khác thấp hơn, Default shadow mà nó cao hơn, hoặc đổi trạng thái
+VIOLATION_WHEN_DEFAULT_PRIMARY = ("lower", "status_changed")
+VIOLATION_WHEN_DEFAULT_SHADOW = ("higher", "status_changed")
 COUNTERS = (("Completed", "completedCount"), ("NoShow", "noShowCount"), ("Cancelled", "cancelledCount"),
             ("LateCancelled", "lateCancelledCount"), ("PaymentExpired", "paymentExpiredCount"))
 
@@ -82,7 +97,27 @@ def post(body, correlation):
                             input=json.dumps(body), capture_output=True, text=True, encoding="utf-8")
     if result.returncode != 0:
         return None, (result.stderr or "").strip()[:300]
-    return json.loads(result.stdout), None
+    try:
+        return json.loads(result.stdout), None
+    except ValueError:  # 2xx không phải JSON: lỗi của request này, lượt chạy tiếp (review cuối 6D-C, M10)
+        return None, "phản hồi không phải JSON"
+
+
+def file_sha256(path):
+    """SHA-256 của file văn bản theo LF (checkout Windows có thể là CRLF; image build trên Linux)."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def image_config_problem():
+    """Thông báo khi `appsettings.json` của image đang chạy khác checkout (kỳ vọng offline đọc checkout), hoặc None (review cuối 6D-C, M5)."""
+    result = subprocess.run(IMAGE_APPSETTINGS, capture_output=True, text=True, encoding="utf-8")
+    image = (result.stdout or "").split()[:1]
+    local = file_sha256(rv.APPSETTINGS)
+    if result.returncode != 0 or not image:
+        return f"không đọc được SHA-256 của /app/appsettings.json trong tadss-runtime: {(result.stderr or '').strip()[:200]}"
+    if image[0] != local:
+        return f"appsettings.json của image ({image[0][:12]}) khác checkout ({local[:12]}): checkout đúng commit của image rồi chạy lại"
+    return None
 
 
 # ── Bộ A: quyết định Default đã lưu ─────────────────────────────────────────
@@ -191,9 +226,139 @@ def percentile(values, q):
     return ordered[low] + (ordered[high] - ordered[low]) * (rank - low)
 
 
-def main():
+# ── Vai của từng strategy theo giai đoạn ───────────────────────────────────
+
+def has_adverse_history(body, loss_counters):
+    """Như điều kiện định tuyến `HasAdverseHistory`: khách thành viên có tổng các bộ đếm thiệt hại > 0 (vãng lai / không lịch sử là sạch)."""
+    customer = body["customer"]
+    history = customer.get("history")
+    if customer.get("isGuest") or history is None:
+        return False
+    return sum(int(history.get(json_name) or 0) for name, json_name in COUNTERS if name in loss_counters) > 0
+
+
+def roles(body, phase, loss_counters):
+    """(strategy PRIMARY, strategy SHADOW hoặc None khi không có bản SHADOW) mong đợi cho một request."""
+    if phase == "shadow":
+        return DEFAULT, RISK
+    return (RISK, DEFAULT) if has_adverse_history(body, loss_counters) else (DEFAULT, None)
+
+
+def is_violation(primary, shadow, result):
+    if primary["strategyName"] == DEFAULT and result in VIOLATION_WHEN_DEFAULT_PRIMARY:
+        return True
+    return shadow["strategyName"] == DEFAULT and result in VIOLATION_WHEN_DEFAULT_SHADOW
+
+
+def check(job, rows, phase, config, loss_counters):
+    """Kiểm một request: ghép cặp, strategy đúng vai, bản Default khớp quyết định đã lưu (bộ `stored`), bản RiskAdjusted khớp tính lại offline
+    với nền = bản Default của cùng request, so song song không vi phạm theo vai."""
+    want_primary, want_shadow = roles(job["body"], phase, loss_counters)
+    primaries = [row for row in rows if row["role"] == "PRIMARY"]
+    shadows = [row for row in rows if row["role"] == "SHADOW"]
+    result = {"set": job["set"], "id": job["id"], "original": job["original"], "error": job["error"],
+              "adverse": has_adverse_history(job["body"], loss_counters),
+              "primaryCount": len(primaries), "shadowCount": len(shadows), "issues": []}
+    if job["error"] is not None:
+        result["issues"].append("http-error")
+    if len(primaries) != 1 or len(shadows) != (0 if want_shadow is None else 1):
+        result["issues"].append("pairing")
+        return result
+    primary = primaries[0]
+    shadow = shadows[0] if shadows else None
+    result["primary"] = {key: primary[key] for key in ("decisionId", "strategyName", "strategyStatus", "status", "rate", "reasonCode",
+                                                       "executionType", "fallbackUsed", "executionTimeMs")}
+    if shadow is not None:
+        result["shadow"] = {key: shadow[key] for key in ("decisionId", "strategyName", "strategyVersion", "strategyStatus", "status", "rate",
+                                                         "reasonCode", "executionType", "fallbackUsed")}
+        if primary["requestHash"] != shadow["requestHash"] or primary["createdAt"] != shadow["createdAt"]:
+            result["issues"].append("pair-mismatch")
+    if primary["strategyName"] != want_primary or primary["fallbackUsed"]:
+        result["issues"].append("primary-not-default" if want_primary == DEFAULT else "primary-not-risk-adjusted")
+    if shadow is not None and (shadow["strategyName"] != want_shadow or shadow["fallbackUsed"] or shadow["executionType"] == "FALLBACK"):
+        result["issues"].append("shadow-failed")
+
+    default_row, risk_row = (primary, shadow) if want_primary == DEFAULT else (shadow, primary)
+    want = job["primaryExpected"]
+    if want is not None and not (default_row["strategyStatus"] == want["status"] and (
+            want["reasonCode"] is None or (same_rate(default_row["rate"], want["rate"]) and default_row["reasonCode"] == want["reasonCode"]))):
+        result["issues"].append("primary-changed" if default_row is primary else "shadow-default-changed")
+    if risk_row is not None:
+        expected = shadow_expected(offline_input(job["body"]), default_row, config)
+        result["riskExpected"] = expected
+        expected_reason = "RISK_ADJUSTED_DEPOSIT" if expected["raised"] else default_row["reasonCode"]
+        rate_ok = same_rate(risk_row["rate"], expected["rate"]) if expected["status"] == "APPROVED" else True
+        if risk_row["strategyStatus"] != expected["status"] or not rate_ok or risk_row["reasonCode"] != expected_reason:
+            result["issues"].append(("shadow" if risk_row is shadow else "primary") + "-offline-mismatch")
+        result["raised"] = expected["raised"]
+    if shadow is not None:
+        result["comparison"] = comparison(primary, shadow)
+        if is_violation(primary, shadow, result["comparison"]):
+            result["issues"].append(f"violation-{result['comparison']}")
+    return result
+
+
+def summarize(jobs, results, phase, prefix, elapsed):
+    paired = [r for r in results if "primary" in r]
+    with_risk = [r for r in paired if "riskExpected" in r]
+    primary_ms = [r["primary"]["executionTimeMs"] for r in paired]
+    summary = {
+        "phase": phase,
+        "runPrefix": prefix,
+        "requests": len(jobs),
+        "bySet": {name: sum(job["set"] == name for job in jobs) for name in ("stored", "vector-ev")},
+        "adverse": sum(bool(r["adverse"]) for r in results),
+        "httpErrors": sum(r["error"] is not None for r in results),
+        "paired": len(paired),
+        "pairedPercent": round(100 * len(paired) / len(jobs), 2) if jobs else None,
+        "defaultUnchanged": sum("primary-changed" not in r["issues"] and "shadow-default-changed" not in r["issues"]
+                                for r in paired if r["set"] == "stored"),
+        "strategyFailed": sum(any(issue in r["issues"] for issue in ("shadow-failed", "primary-not-default", "primary-not-risk-adjusted"))
+                              for r in results),
+        "riskExpected": len(with_risk),
+        "riskOfflineMatch": sum(not any(issue.endswith("-offline-mismatch") for issue in r["issues"]) for r in with_risk),
+        "raised": sum(bool(r.get("raised")) for r in results),
+        "comparisons": {},
+        "violations": sum(any(issue.startswith("violation-") for issue in r["issues"]) for r in results),
+        "primaryExecutionMs": {"p50": percentile(primary_ms, 0.5), "p95": percentile(primary_ms, 0.95), "max": max(primary_ms) if primary_ms else None},
+        "sendSeconds": round(elapsed, 1),
+        "sendRatePerSecond": round(len(jobs) / elapsed, 2) if elapsed else None,
+        "exceptions": [{"id": r["id"], "issues": r["issues"]} for r in results if r["issues"]],
+    }
+    for r in results:
+        if "comparison" in r:
+            summary["comparisons"][r["comparison"]] = summary["comparisons"].get(r["comparison"], 0) + 1
+    if phase == "shadow":  # tên khóa của lượt 15/12 (replay-summary.json đã lưu)
+        summary["primaryUnchanged"] = summary["defaultUnchanged"]
+        summary["shadowFailed"] = sum("shadow-failed" in r["issues"] for r in results)
+        summary["shadowOfflineMatch"] = summary["riskOfflineMatch"]
+    # Giai đoạn shadow: mọi request có RiskAdjusted; giai đoạn PRIMARY: đúng các khách có thiệt hại, ít nhất một khách
+    expected_risk = len(jobs) if phase == "shadow" else summary["adverse"]
+    summary["pass"] = (summary["httpErrors"] == 0 and summary["paired"] == len(jobs) and summary["strategyFailed"] == 0
+                       and summary["riskExpected"] == expected_risk > 0 and summary["riskOfflineMatch"] == summary["riskExpected"]
+                       and summary["violations"] == 0 and summary["raised"] > 0 and summary["defaultUnchanged"] == summary["bySet"]["stored"]
+                       and not summary["exceptions"])
+    return summary
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(description="G-F 6D-C: phát lại yêu cầu v3 trên bản deploy và kiểm cặp PRIMARY / SHADOW (chỉ SELECT).")
+    parser.add_argument("out", type=pathlib.Path, help="thư mục kết quả")
+    parser.add_argument("--phase", choices=PHASES, default="shadow",
+                        help="shadow: Default chính, RiskAdjusted shadow; primary: RiskAdjusted chính cho khách có thiệt hại, Default shadow")
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    if problem := image_config_problem():
+        print(f"Dừng: {problem}", file=sys.stderr)
+        return 2
+    args.out.mkdir(parents=True, exist_ok=True)
+    prefix = f"6dc-g-f-{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%d%H%M')}-"
     params, tables, thresholds = rv.load_config()
     config = (params, tables, thresholds, rtime.half_life_days(rv.APPSETTINGS))
+    loss_counters = tables["smashcourt-v1"].loss_counters
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     jobs = []
     for index, row in enumerate(sql(STORED), start=1):
@@ -206,99 +371,35 @@ def main():
     started = time.monotonic()
     for number, job in enumerate(jobs, start=1):
         tick = time.monotonic()
-        job["correlationId"] = PREFIX + job["id"]
+        job["correlationId"] = prefix + job["id"]
         job["response"], job["error"] = post(job["body"], job["correlationId"])
         state = "OK " if job["error"] is None else "LỖI"
         print(f"{number}/{len(jobs)} {state} {job['correlationId']}", flush=True)
         time.sleep(max(0.0, 1.0 / RATE - (time.monotonic() - tick)))
     elapsed = time.monotonic() - started
 
-    # Chờ worker shadow ghi đủ bản SHADOW (mỗi request đã nhận một bản PRIMARY)
+    # Chờ worker shadow ghi đủ số bản SHADOW mong đợi (giai đoạn PRIMARY: khách sạch không có bản SHADOW)
+    expected_shadows = sum(roles(job["body"], args.phase, loss_counters)[1] is not None for job in jobs)
     deadline = time.monotonic() + SETTLE_SECONDS
-    query = PAIRS.format(prefix=PREFIX)
+    query = PAIRS.format(prefix=prefix)
     while True:
         rows = sql(query)
-        shadows = sum(row["role"] == "SHADOW" for row in rows)
-        primaries = sum(row["role"] == "PRIMARY" for row in rows)
-        if shadows >= primaries or time.monotonic() > deadline:
+        if sum(row["role"] == "SHADOW" for row in rows) >= expected_shadows or time.monotonic() > deadline:
             break
         time.sleep(2)
 
     by_correlation = {}
     for row in rows:
         by_correlation.setdefault(row["correlationId"], []).append(row)
-
-    results = []
-    for job in jobs:
-        group = by_correlation.get(job["correlationId"], [])
-        primaries = [row for row in group if row["role"] == "PRIMARY"]
-        shadows = [row for row in group if row["role"] == "SHADOW"]
-        result = {"set": job["set"], "id": job["id"], "original": job["original"], "error": job["error"],
-                  "primaryCount": len(primaries), "shadowCount": len(shadows), "issues": []}
-        if job["error"] is not None:
-            result["issues"].append("http-error")
-        if len(primaries) != 1 or len(shadows) != 1:
-            result["issues"].append("pairing")
-            results.append(result)
-            continue
-        primary, shadow = primaries[0], shadows[0]
-        result["primary"] = {key: primary[key] for key in ("decisionId", "strategyName", "strategyStatus", "status", "rate", "reasonCode",
-                                                           "executionType", "fallbackUsed", "executionTimeMs")}
-        result["shadow"] = {key: shadow[key] for key in ("decisionId", "strategyName", "strategyVersion", "strategyStatus", "status", "rate",
-                                                         "reasonCode", "executionType", "fallbackUsed")}
-        if primary["requestHash"] != shadow["requestHash"] or primary["createdAt"] != shadow["createdAt"]:
-            result["issues"].append("pair-mismatch")
-        if primary["strategyName"] != DEFAULT or primary["fallbackUsed"]:
-            result["issues"].append("primary-not-default")
-        want = job["primaryExpected"]
-        if want is not None and not (primary["strategyStatus"] == want["status"] and (
-                want["reasonCode"] is None or (same_rate(primary["rate"], want["rate"]) and primary["reasonCode"] == want["reasonCode"]))):
-            result["issues"].append("primary-changed")
-        if shadow["strategyName"] != RISK or shadow["fallbackUsed"] or shadow["executionType"] == "FALLBACK":
-            result["issues"].append("shadow-failed")
-        expected = shadow_expected(offline_input(job["body"]), primary, config)
-        result["shadowExpected"] = expected
-        expected_reason = "RISK_ADJUSTED_DEPOSIT" if expected["raised"] else primary["reasonCode"]
-        rate_ok = same_rate(shadow["rate"], expected["rate"]) if expected["status"] == "APPROVED" else True
-        if shadow["strategyStatus"] != expected["status"] or not rate_ok or shadow["reasonCode"] != expected_reason:
-            result["issues"].append("shadow-offline-mismatch")
-        result["comparison"] = comparison(primary, shadow)
-        if result["comparison"] in ("lower", "status_changed"):
-            result["issues"].append(f"violation-{result['comparison']}")
-        result["raised"] = expected["raised"]
-        results.append(result)
-
-    primary_ms = [r["primary"]["executionTimeMs"] for r in results if "primary" in r]
-    summary = {
-        "runPrefix": PREFIX,
-        "requests": len(jobs),
-        "bySet": {name: sum(job["set"] == name for job in jobs) for name in ("stored", "vector-ev")},
-        "httpErrors": sum(r["error"] is not None for r in results),
-        "paired": sum("primary" in r for r in results),
-        "pairedPercent": round(100 * sum("primary" in r for r in results) / len(jobs), 2) if jobs else None,
-        "primaryUnchanged": sum("primary-changed" not in r["issues"] for r in results if r["set"] == "stored" and "primary" in r),
-        "shadowFailed": sum("shadow-failed" in r["issues"] for r in results),
-        "shadowOfflineMatch": sum("primary" in r and "shadow-offline-mismatch" not in r["issues"] for r in results),
-        "raised": sum(bool(r.get("raised")) for r in results),
-        "comparisons": {},
-        "violations": sum(any(issue.startswith("violation-") for issue in r["issues"]) for r in results),
-        "primaryExecutionMs": {"p50": percentile(primary_ms, 0.5), "p95": percentile(primary_ms, 0.95), "max": max(primary_ms) if primary_ms else None},
-        "sendSeconds": round(elapsed, 1),
-        "sendRatePerSecond": round(len(jobs) / elapsed, 2) if elapsed else None,
-        "exceptions": [{"id": r["id"], "issues": r["issues"]} for r in results if r["issues"]],
-    }
-    for r in results:
-        if "comparison" in r:
-            summary["comparisons"][r["comparison"]] = summary["comparisons"].get(r["comparison"], 0) + 1
-    summary["pass"] = (summary["httpErrors"] == 0 and summary["paired"] == len(jobs) and summary["shadowFailed"] == 0
-                       and summary["shadowOfflineMatch"] == len(jobs) and summary["violations"] == 0 and summary["raised"] > 0
-                       and summary["primaryUnchanged"] == summary["bySet"]["stored"])
-    (OUT / "replay-results.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
-    (OUT / "replay-summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+    results = [check(job, by_correlation.get(job["correlationId"], []), args.phase, config, loss_counters) for job in jobs]
+    summary = summarize(jobs, results, args.phase, prefix, elapsed)
+    (args.out / "replay-results.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
+    (args.out / "replay-summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({key: value for key, value in summary.items() if key != "exceptions"}, ensure_ascii=False, indent=1))
     print(f"Ngoại lệ: {len(summary['exceptions'])}")
+    return 0 if summary["pass"] else 1
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    main()
+    sys.exit(main())

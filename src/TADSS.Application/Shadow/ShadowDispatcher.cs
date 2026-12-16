@@ -10,7 +10,7 @@ namespace TADSS.Application.Shadow;
 /// <summary>
 /// Hiện thực <see cref="IShadowDispatcher"/> bằng <see cref="Channel"/> có giới hạn (một reader, <c>FullMode = Wait</c> nhưng chỉ dùng
 /// <c>TryWrite</c> nên đầy thì bỏ việc, không chặn). Singleton. Khi <c>Enabled = false</c> không tạo hàng đợi và <see cref="Dispatch"/> không làm gì.
-/// Bật mà <c>Strategy</c> không có trong registry thì ném <see cref="InvalidOperationException"/> ngay khi dựng (ứng dụng không khởi động).
+/// Bật mà một strategy shadow không có trong registry thì ném <see cref="InvalidOperationException"/> ngay khi dựng (ứng dụng không khởi động).
 /// </summary>
 public sealed class ShadowDispatcher : IShadowDispatcher
 {
@@ -19,7 +19,7 @@ public sealed class ShadowDispatcher : IShadowDispatcher
     private readonly ShadowOptions _options;
     private readonly TadssMetrics _metrics;
     private readonly ILogger<ShadowDispatcher> _logger;
-    private readonly string _shadowStrategyName = "";
+    private readonly IReadOnlyList<string> _shadowStrategyNames = [];
     private readonly Channel<ShadowWorkItem>? _channel;
 
     /// <summary>Khởi tạo dispatcher từ cấu hình <c>Tadss:Shadow</c>.</summary>
@@ -45,14 +45,20 @@ public sealed class ShadowDispatcher : IShadowDispatcher
             return;
         }
 
-        if (!registry.TryResolve(_options.Strategy, out var shadowStrategy))
+        var names = new List<string>();
+        foreach (var configured in _options.AllStrategies())
         {
-            var known = string.Join(", ", registry.All.Select(registered => registered.Strategy.StrategyName));
-            throw new InvalidOperationException(
-                $"{ShadowOptions.SectionName}:{nameof(ShadowOptions.Strategy)} = '{_options.Strategy}' không có trong registry. Strategy hợp lệ: {known}.");
+            if (!registry.TryResolve(configured, out var shadowStrategy))
+            {
+                var known = string.Join(", ", registry.All.Select(registered => registered.Strategy.StrategyName));
+                throw new InvalidOperationException(
+                    $"{ShadowOptions.SectionName} có strategy '{configured}' không có trong registry. Strategy hợp lệ: {known}.");
+            }
+
+            names.Add(shadowStrategy.Strategy.StrategyName);
         }
 
-        _shadowStrategyName = shadowStrategy.Strategy.StrategyName;
+        _shadowStrategyNames = names;
         _channel = Channel.CreateBounded<ShadowWorkItem>(new BoundedChannelOptions(_options.QueueCapacity)
         {
             FullMode = BoundedChannelFullMode.Wait,
@@ -74,21 +80,24 @@ public sealed class ShadowDispatcher : IShadowDispatcher
 
         try
         {
-            if (string.Equals(primaryStrategyName, _shadowStrategyName, StringComparison.OrdinalIgnoreCase))
-            {
-                _logger.LogDebug("Bỏ qua shadow: strategy chính {StrategyName} trùng strategy shadow.", primaryStrategyName);
-                return;
-            }
-
             if (!IsSampled())
             {
                 return;
             }
 
-            if (!_channel.Writer.TryWrite(item))
+            foreach (var shadowStrategyName in _shadowStrategyNames)
             {
-                _metrics.RecordShadowDropped();
-                _logger.LogDebug("Hàng đợi shadow đầy: bỏ việc của đơn {ReservationId}.", item.Reservation.ReservationId);
+                if (string.Equals(primaryStrategyName, shadowStrategyName, StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogDebug("Bỏ qua shadow: strategy chính {StrategyName} trùng strategy shadow.", primaryStrategyName);
+                    continue;
+                }
+
+                if (!_channel.Writer.TryWrite(_shadowStrategyNames.Count == 1 ? item : item with { ShadowStrategy = shadowStrategyName }))
+                {
+                    _metrics.RecordShadowDropped();
+                    _logger.LogDebug("Hàng đợi shadow đầy: bỏ việc của đơn {ReservationId}.", item.Reservation.ReservationId);
+                }
             }
         }
         catch (Exception ex)

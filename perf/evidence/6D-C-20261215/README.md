@@ -16,6 +16,12 @@ Epic 6D-C, plan `spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md` Mục 4.1 (cổng G-F),
 
 `python replay.py <thư mục kết quả>` trên máy deploy. Cần `docker`, container `smashcourt-postgres` và `smashcourt-be`, và các module `tools/evidence` của repo. Kỳ vọng offline đọc `src/TADSS.Runtime.Api/appsettings.json`, file này trùng với image `sha-064aeb1`.
 
+Sau review cuối 6D-C (16/12), script có thêm (lượt 15/12 ở dưới chạy bằng bản trước đó, cùng phép kiểm của giai đoạn shadow):
+- `--phase shadow|primary` (mặc định `shadow`). `primary` dùng cho T20: khách có thiệt hại phải có PRIMARY `RiskAdjusted` và SHADOW Default, khách sạch chỉ có PRIMARY Default (đi `RiskAdjusted` là lỗi). Kỳ vọng `RiskAdjusted` tính với nền là bản Default của cùng request. Vi phạm theo vai như luật cảnh báo P6-88: Default là shadow mà `higher`, hoặc `status_changed`.
+- Trước khi gửi, so SHA-256 của `/app/appsettings.json` trong `tadss-runtime` với file của checkout; khác thì dừng.
+- Body gửi qua file tạm `mktemp`, luôn bị xóa khi lệnh kết thúc; phản hồi không phải JSON là lỗi của riêng request đó.
+- Test bằng dữ liệu giả, không cần deploy: `python -m pytest -q perf/evidence/6D-C-20261215`.
+
 Script làm như sau:
 
 1. Gửi các yêu cầu từ bên trong container `smashcourt-be` (khóa API không ra khỏi container). Nhịp gửi tối đa 5 yêu cầu/giây. Mỗi yêu cầu mang `correlation_id` dạng `6dc-g-f-<lượt>-<bộ>-<số>`.

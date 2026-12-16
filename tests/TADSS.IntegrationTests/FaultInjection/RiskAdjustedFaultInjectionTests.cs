@@ -30,6 +30,16 @@ public class RiskAdjustedFaultInjectionTests : RiskAdjustedTestBase
     /// <summary>Dung sai thời gian thực của request (ghi audit, HTTP in-process, lập lịch của máy CI) cộng vào ngân sách 500 ms, như FI-02.</summary>
     private const int EndpointToleranceMs = 300;
 
+    /// <summary>Số lần thử lại của pipeline khi tiêm lỗi (<see cref="InjectFault"/>).</summary>
+    private const int MaxRetryAttempts = 2;
+
+    /// <summary>
+    /// Shadow chậm 2 giây chỉ bị cắt sau ít nhất (1 + <see cref="MaxRetryAttempts"/>) lần inner timeout = 300 ms: pipeline của quyết định thật mà chờ shadow thì
+    /// <c>ExecutionTimeMs</c> không dưới mức này. Dùng làm ngưỡng thay cho một mốc tuyệt đối sát inner timeout (100 ms), vốn đỏ ngẫu nhiên khi máy CI chậm
+    /// dù pipeline không chờ (review cuối 6D-C, M-4); dung sai so với một lần inner timeout là 2 × <see cref="InnerTimeoutMs"/>.
+    /// </summary>
+    private const int ShadowCutOffMs = (1 + MaxRetryAttempts) * InnerTimeoutMs;
+
     private static readonly TimeSpan MetricTimeout = TimeSpan.FromSeconds(10);
 
     public RiskAdjustedFaultInjectionTests(TadssInfrastructureFixture infrastructure) : base(infrastructure)
@@ -98,7 +108,7 @@ public class RiskAdjustedFaultInjectionTests : RiskAdjustedTestBase
 
     /// <summary>
     /// SHADOW ném lỗi hoặc chậm 2 giây: khách P1 vẫn nhận quyết định Default của file vector (<c>AUTOMATED</c>, không fallback), pipeline của quyết định thật không chờ
-    /// shadow (dưới inner timeout) và request không chậm thêm; mỗi request (làm nóng + đo) có một bản <c>SHADOW</c> <c>FALLBACK</c> cọc 100 % của <c>RiskAdjusted</c>,
+    /// shadow (dưới mức shadow chậm bị cắt, 3 × inner timeout) và request không chậm thêm; mỗi request (làm nóng + đo) có một bản <c>SHADOW</c> <c>FALLBACK</c> cọc 100 % của <c>RiskAdjusted</c>,
     /// metric fallback ghi đúng lý do cho <c>RiskAdjusted</c> (không cho Default), metric shadow ghi đủ số việc và cả hai cặp là <c>not_comparable</c>.
     /// </summary>
     [Theory]
@@ -124,11 +134,16 @@ public class RiskAdjustedFaultInjectionTests : RiskAdjustedTestBase
         response.Result.FallbackUsed.Should().BeFalse("lỗi của shadow không lan sang quyết định thật");
         stopwatch.ElapsedMilliseconds.Should().BeLessThanOrEqualTo(PipelineBudgetMs + EndpointToleranceMs);
         var primary = (await ReadExecutionsAsync()).Should().ContainSingle(execution => execution.IdempotencyKey == key).Subject;
-        primary.ExecutionTimeMs.Should().BeLessThan(InnerTimeoutMs, "pipeline của quyết định thật không chờ shadow");
+        primary.ExecutionTimeMs.Should().BeLessThan(ShadowCutOffMs, "pipeline của quyết định thật không chờ shadow");
 
         var shadows = await WaitForShadowAsync(count: 2);
         shadows.Should().HaveCount(2).And.OnlyContain(row =>
             row.StrategyName == RiskAdjusted && row.ExecutionType == ExecutionType.FALLBACK && row.DepositRate == 1m && row.ReasonCode == reasonCode);
+        if (profile == "Delay")
+        {
+            // Ngưỡng trên phân biệt được: chính bản shadow chậm mất ít nhất ngần ấy thời gian
+            shadows.Should().OnlyContain(row => row.ExecutionTimeMs >= ShadowCutOffMs);
+        }
         await WaitForMetricAsync(() => recorder.Sum(TadssMetricNames.ShadowComparisons) >= 2);
         recorder.Sum(TadssMetricNames.ShadowExecutions, (TadssMetricNames.LabelOutcome, TadssMetricNames.ShadowOutcomeRecorded)).Should().Be(2);
         recorder.Sum(TadssMetricNames.Fallbacks, (TadssMetricNames.LabelStrategy, RiskAdjusted), (TadssMetricNames.LabelReason, metricReason)).Should().Be(2);
@@ -164,7 +179,7 @@ public class RiskAdjustedFaultInjectionTests : RiskAdjustedTestBase
         ("Tadss__Testing__FaultInjection__TargetStrategy", RiskAdjusted),
         ("Tadss__Resilience__OuterTimeoutMs", PipelineBudgetMs.ToString(System.Globalization.CultureInfo.InvariantCulture)),
         ("Tadss__Resilience__InnerTimeoutMs", InnerTimeoutMs.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-        ("Tadss__Resilience__MaxRetryAttempts", "2"),
+        ("Tadss__Resilience__MaxRetryAttempts", MaxRetryAttempts.ToString(System.Globalization.CultureInfo.InvariantCulture)),
         ("Tadss__Resilience__RetryBaseDelayMs", "20"));
 
     /// <summary>Metric shadow được ghi ngay sau khi lưu bản <c>SHADOW</c>; chờ (polling, tối đa 10 giây) để không đua với worker.</summary>

@@ -20,6 +20,11 @@ public class ShadowOptionsValidatorTests
         "sample-rate-nan" => new() { SampleRate = double.NaN },
         "queue-zero" => new() { QueueCapacity = 0 },
         "queue-above-max" => new() { QueueCapacity = 10_001 },
+        "additional-empty-entry" => new() { Enabled = true, Strategy = Mock, AdditionalStrategies = ["  "] },
+        "additional-duplicate-of-strategy" => new() { Enabled = true, Strategy = Mock, AdditionalStrategies = [Mock.ToUpperInvariant()] },
+        "additional-duplicate-entries" => new() { Enabled = true, Strategy = Mock, AdditionalStrategies = ["DefaultDecisionStrategy", "DefaultDecisionStrategy"] },
+        "additional-while-disabled" => new() { Enabled = false, AdditionalStrategies = ["DefaultDecisionStrategy"] },
+        "additional-valid" => new() { Enabled = true, Strategy = Mock, AdditionalStrategies = ["DefaultDecisionStrategy", "RiskAdjustedDecisionStrategy"] },
         "disabled-defaults" => new(),
         "enabled-valid" => new() { Enabled = true, Strategy = Mock, SampleRate = 0, QueueCapacity = 10_000 },
         "boundaries" => new() { Enabled = true, Strategy = Mock, SampleRate = 1, QueueCapacity = 1 },
@@ -35,6 +40,11 @@ public class ShadowOptionsValidatorTests
     [InlineData("sample-rate-nan", "Tadss:Shadow:SampleRate")]
     [InlineData("queue-zero", "Tadss:Shadow:QueueCapacity")]
     [InlineData("queue-above-max", "Tadss:Shadow:QueueCapacity")]
+    [InlineData("additional-empty-entry", "Tadss:Shadow:AdditionalStrategies")]
+    [InlineData("additional-duplicate-of-strategy", "Tadss:Shadow:Strategy")]
+    [InlineData("additional-duplicate-entries", "Tadss:Shadow:Strategy")]
+    [InlineData("additional-while-disabled", "Tadss:Shadow:AdditionalStrategies")]
+    [InlineData("additional-valid", null)]
     [InlineData("disabled-defaults", null)]
     [InlineData("enabled-valid", null)]
     [InlineData("boundaries", null)]
@@ -63,6 +73,8 @@ public class ShadowOptionsValidatorTests
         options.Enabled.Should().BeFalse();
         options.SampleRate.Should().Be(1.0);
         options.QueueCapacity.Should().Be(256);
+        options.AdditionalStrategies.Should().BeEmpty();
+        options.AllStrategies().Should().BeEmpty();
         ShadowOptions.SectionName.Should().Be("Tadss:Shadow");
     }
 }

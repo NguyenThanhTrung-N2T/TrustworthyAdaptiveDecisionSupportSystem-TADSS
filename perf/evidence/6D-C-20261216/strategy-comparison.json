@@ -1,0 +1,737 @@
+{
+  "all": {
+    "Default": {
+      "N": 3849,
+      "Approved": 1380,
+      "NeedApproval": 1836,
+      "Rejected": 633,
+      "MeanRate": "0.4373",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 3849,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 3849,
+      "Approved": 3167,
+      "NeedApproval": 682,
+      "Rejected": 0,
+      "MeanRate": "0.4190",
+      "HigherThanDefault": 140,
+      "EqualToDefault": 1560,
+      "LowerThanDefault": 192,
+      "StatusDiffersFromDefault": 1957
+    },
+    "RiskAdjusted": {
+      "N": 3849,
+      "Approved": 1380,
+      "NeedApproval": 1836,
+      "Rejected": 633,
+      "MeanRate": "0.5069",
+      "HigherThanDefault": 336,
+      "EqualToDefault": 3513,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "class=clean": {
+    "Default": {
+      "N": 1476,
+      "Approved": 942,
+      "NeedApproval": 180,
+      "Rejected": 354,
+      "MeanRate": "0.4556",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 1476,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 1476,
+      "Approved": 1322,
+      "NeedApproval": 154,
+      "Rejected": 0,
+      "MeanRate": "0.4256",
+      "HigherThanDefault": 53,
+      "EqualToDefault": 841,
+      "LowerThanDefault": 150,
+      "StatusDiffersFromDefault": 432
+    },
+    "RiskAdjusted": {
+      "N": 1476,
+      "Approved": 942,
+      "NeedApproval": 180,
+      "Rejected": 354,
+      "MeanRate": "0.4556",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 1476,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "tier=STANDARD": {
+    "Default": {
+      "N": 2772,
+      "Approved": 1167,
+      "NeedApproval": 1044,
+      "Rejected": 561,
+      "MeanRate": "0.4647",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 2772,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 2772,
+      "Approved": 2556,
+      "NeedApproval": 216,
+      "Rejected": 0,
+      "MeanRate": "0.4277",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 1120,
+      "LowerThanDefault": 183,
+      "StatusDiffersFromDefault": 1469
+    },
+    "RiskAdjusted": {
+      "N": 2772,
+      "Approved": 1167,
+      "NeedApproval": 1044,
+      "Rejected": 561,
+      "MeanRate": "0.5273",
+      "HigherThanDefault": 258,
+      "EqualToDefault": 2514,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "slot=weekday-offpeak": {
+    "Default": {
+      "N": 1283,
+      "Approved": 460,
+      "NeedApproval": 612,
+      "Rejected": 211,
+      "MeanRate": "0.3754",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 1283,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 1283,
+      "Approved": 1283,
+      "NeedApproval": 0,
+      "Rejected": 0,
+      "MeanRate": "0.3000",
+      "HigherThanDefault": 28,
+      "EqualToDefault": 240,
+      "LowerThanDefault": 192,
+      "StatusDiffersFromDefault": 823
+    },
+    "RiskAdjusted": {
+      "N": 1283,
+      "Approved": 460,
+      "NeedApproval": 612,
+      "Rejected": 211,
+      "MeanRate": "0.4636",
+      "HigherThanDefault": 112,
+      "EqualToDefault": 1171,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "class=clean|slot=weekday-offpeak": {
+    "Default": {
+      "N": 492,
+      "Approved": 314,
+      "NeedApproval": 60,
+      "Rejected": 118,
+      "MeanRate": "0.3930",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 492,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 492,
+      "Approved": 492,
+      "NeedApproval": 0,
+      "Rejected": 0,
+      "MeanRate": "0.3000",
+      "HigherThanDefault": 5,
+      "EqualToDefault": 159,
+      "LowerThanDefault": 150,
+      "StatusDiffersFromDefault": 178
+    },
+    "RiskAdjusted": {
+      "N": 492,
+      "Approved": 314,
+      "NeedApproval": 60,
+      "Rejected": 118,
+      "MeanRate": "0.3930",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 492,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "slot=weekday-peak": {
+    "Default": {
+      "N": 1283,
+      "Approved": 460,
+      "NeedApproval": 612,
+      "Rejected": 211,
+      "MeanRate": "0.4683",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 1283,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 1283,
+      "Approved": 942,
+      "NeedApproval": 341,
+      "Rejected": 0,
+      "MeanRate": "0.5000",
+      "HigherThanDefault": 56,
+      "EqualToDefault": 660,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 567
+    },
+    "RiskAdjusted": {
+      "N": 1283,
+      "Approved": 460,
+      "NeedApproval": 612,
+      "Rejected": 211,
+      "MeanRate": "0.5286",
+      "HigherThanDefault": 112,
+      "EqualToDefault": 1171,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "class=clean|slot=weekday-peak": {
+    "Default": {
+      "N": 492,
+      "Approved": 314,
+      "NeedApproval": 60,
+      "Rejected": 118,
+      "MeanRate": "0.4869",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 492,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 492,
+      "Approved": 415,
+      "NeedApproval": 77,
+      "Rejected": 0,
+      "MeanRate": "0.5000",
+      "HigherThanDefault": 24,
+      "EqualToDefault": 341,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 127
+    },
+    "RiskAdjusted": {
+      "N": 492,
+      "Approved": 314,
+      "NeedApproval": 60,
+      "Rejected": 118,
+      "MeanRate": "0.4869",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 492,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "slot=weekend-peak": {
+    "Default": {
+      "N": 1283,
+      "Approved": 460,
+      "NeedApproval": 612,
+      "Rejected": 211,
+      "MeanRate": "0.4683",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 1283,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 1283,
+      "Approved": 942,
+      "NeedApproval": 341,
+      "Rejected": 0,
+      "MeanRate": "0.5000",
+      "HigherThanDefault": 56,
+      "EqualToDefault": 660,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 567
+    },
+    "RiskAdjusted": {
+      "N": 1283,
+      "Approved": 460,
+      "NeedApproval": 612,
+      "Rejected": 211,
+      "MeanRate": "0.5286",
+      "HigherThanDefault": 112,
+      "EqualToDefault": 1171,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "class=clean|slot=weekend-peak": {
+    "Default": {
+      "N": 492,
+      "Approved": 314,
+      "NeedApproval": 60,
+      "Rejected": 118,
+      "MeanRate": "0.4869",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 492,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 492,
+      "Approved": 415,
+      "NeedApproval": 77,
+      "Rejected": 0,
+      "MeanRate": "0.5000",
+      "HigherThanDefault": 24,
+      "EqualToDefault": 341,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 127
+    },
+    "RiskAdjusted": {
+      "N": 492,
+      "Approved": 314,
+      "NeedApproval": 60,
+      "Rejected": 118,
+      "MeanRate": "0.4869",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 492,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "tier=SILVER": {
+    "Default": {
+      "N": 303,
+      "Approved": 72,
+      "NeedApproval": 207,
+      "Rejected": 24,
+      "MeanRate": "0.3792",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 303,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 303,
+      "Approved": 179,
+      "NeedApproval": 124,
+      "Rejected": 0,
+      "MeanRate": "0.3872",
+      "HigherThanDefault": 44,
+      "EqualToDefault": 127,
+      "LowerThanDefault": 9,
+      "StatusDiffersFromDefault": 123
+    },
+    "RiskAdjusted": {
+      "N": 303,
+      "Approved": 72,
+      "NeedApproval": 207,
+      "Rejected": 24,
+      "MeanRate": "0.3958",
+      "HigherThanDefault": 3,
+      "EqualToDefault": 300,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "tier=GOLD": {
+    "Default": {
+      "N": 312,
+      "Approved": 57,
+      "NeedApproval": 228,
+      "Rejected": 27,
+      "MeanRate": "0.3000",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 312,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 312,
+      "Approved": 198,
+      "NeedApproval": 114,
+      "Rejected": 0,
+      "MeanRate": "0.3949",
+      "HigherThanDefault": 30,
+      "EqualToDefault": 113,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 169
+    },
+    "RiskAdjusted": {
+      "N": 312,
+      "Approved": 57,
+      "NeedApproval": 228,
+      "Rejected": 27,
+      "MeanRate": "0.4831",
+      "HigherThanDefault": 24,
+      "EqualToDefault": 288,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "class=adverse-1-2": {
+    "Default": {
+      "N": 1257,
+      "Approved": 363,
+      "NeedApproval": 798,
+      "Rejected": 96,
+      "MeanRate": "0.4163",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 1257,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 1257,
+      "Approved": 1127,
+      "NeedApproval": 130,
+      "Rejected": 0,
+      "MeanRate": "0.4256",
+      "HigherThanDefault": 48,
+      "EqualToDefault": 363,
+      "LowerThanDefault": 36,
+      "StatusDiffersFromDefault": 810
+    },
+    "RiskAdjusted": {
+      "N": 1257,
+      "Approved": 363,
+      "NeedApproval": 798,
+      "Rejected": 96,
+      "MeanRate": "0.6585",
+      "HigherThanDefault": 297,
+      "EqualToDefault": 960,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "class=adverse-1-2|slot=weekday-offpeak": {
+    "Default": {
+      "N": 419,
+      "Approved": 121,
+      "NeedApproval": 266,
+      "Rejected": 32,
+      "MeanRate": "0.3463",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 419,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 419,
+      "Approved": 419,
+      "NeedApproval": 0,
+      "Rejected": 0,
+      "MeanRate": "0.3000",
+      "HigherThanDefault": 12,
+      "EqualToDefault": 73,
+      "LowerThanDefault": 36,
+      "StatusDiffersFromDefault": 298
+    },
+    "RiskAdjusted": {
+      "N": 419,
+      "Approved": 121,
+      "NeedApproval": 266,
+      "Rejected": 32,
+      "MeanRate": "0.6568",
+      "HigherThanDefault": 99,
+      "EqualToDefault": 320,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "class=adverse-1-2|slot=weekday-peak": {
+    "Default": {
+      "N": 419,
+      "Approved": 121,
+      "NeedApproval": 266,
+      "Rejected": 32,
+      "MeanRate": "0.4512",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 419,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 419,
+      "Approved": 354,
+      "NeedApproval": 65,
+      "Rejected": 0,
+      "MeanRate": "0.5000",
+      "HigherThanDefault": 18,
+      "EqualToDefault": 145,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 256
+    },
+    "RiskAdjusted": {
+      "N": 419,
+      "Approved": 121,
+      "NeedApproval": 266,
+      "Rejected": 32,
+      "MeanRate": "0.6593",
+      "HigherThanDefault": 99,
+      "EqualToDefault": 320,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "class=adverse-1-2|slot=weekend-peak": {
+    "Default": {
+      "N": 419,
+      "Approved": 121,
+      "NeedApproval": 266,
+      "Rejected": 32,
+      "MeanRate": "0.4512",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 419,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 419,
+      "Approved": 354,
+      "NeedApproval": 65,
+      "Rejected": 0,
+      "MeanRate": "0.5000",
+      "HigherThanDefault": 18,
+      "EqualToDefault": 145,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 256
+    },
+    "RiskAdjusted": {
+      "N": 419,
+      "Approved": 121,
+      "NeedApproval": 266,
+      "Rejected": 32,
+      "MeanRate": "0.6593",
+      "HigherThanDefault": 99,
+      "EqualToDefault": 320,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "class=adverse-3\u002B": {
+    "Default": {
+      "N": 1116,
+      "Approved": 75,
+      "NeedApproval": 858,
+      "Rejected": 183,
+      "MeanRate": "0.3093",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 1116,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 1116,
+      "Approved": 718,
+      "NeedApproval": 398,
+      "Rejected": 0,
+      "MeanRate": "0.3964",
+      "HigherThanDefault": 39,
+      "EqualToDefault": 356,
+      "LowerThanDefault": 6,
+      "StatusDiffersFromDefault": 715
+    },
+    "RiskAdjusted": {
+      "N": 1116,
+      "Approved": 75,
+      "NeedApproval": 858,
+      "Rejected": 183,
+      "MeanRate": "0.4170",
+      "HigherThanDefault": 39,
+      "EqualToDefault": 1077,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "class=adverse-3\u002B|slot=weekday-offpeak": {
+    "Default": {
+      "N": 372,
+      "Approved": 25,
+      "NeedApproval": 286,
+      "Rejected": 61,
+      "MeanRate": "0.2960",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 372,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 372,
+      "Approved": 372,
+      "NeedApproval": 0,
+      "Rejected": 0,
+      "MeanRate": "0.3000",
+      "HigherThanDefault": 11,
+      "EqualToDefault": 8,
+      "LowerThanDefault": 6,
+      "StatusDiffersFromDefault": 347
+    },
+    "RiskAdjusted": {
+      "N": 372,
+      "Approved": 25,
+      "NeedApproval": 286,
+      "Rejected": 61,
+      "MeanRate": "0.4144",
+      "HigherThanDefault": 13,
+      "EqualToDefault": 359,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "class=adverse-3\u002B|slot=weekday-peak": {
+    "Default": {
+      "N": 372,
+      "Approved": 25,
+      "NeedApproval": 286,
+      "Rejected": 61,
+      "MeanRate": "0.3160",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 372,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 372,
+      "Approved": 173,
+      "NeedApproval": 199,
+      "Rejected": 0,
+      "MeanRate": "0.5000",
+      "HigherThanDefault": 14,
+      "EqualToDefault": 174,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 184
+    },
+    "RiskAdjusted": {
+      "N": 372,
+      "Approved": 25,
+      "NeedApproval": 286,
+      "Rejected": 61,
+      "MeanRate": "0.4184",
+      "HigherThanDefault": 13,
+      "EqualToDefault": 359,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "class=adverse-3\u002B|slot=weekend-peak": {
+    "Default": {
+      "N": 372,
+      "Approved": 25,
+      "NeedApproval": 286,
+      "Rejected": 61,
+      "MeanRate": "0.3160",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 372,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 372,
+      "Approved": 173,
+      "NeedApproval": 199,
+      "Rejected": 0,
+      "MeanRate": "0.5000",
+      "HigherThanDefault": 14,
+      "EqualToDefault": 174,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 184
+    },
+    "RiskAdjusted": {
+      "N": 372,
+      "Approved": 25,
+      "NeedApproval": 286,
+      "Rejected": 61,
+      "MeanRate": "0.4184",
+      "HigherThanDefault": 13,
+      "EqualToDefault": 359,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "tier=DIAMOND": {
+    "Default": {
+      "N": 246,
+      "Approved": 45,
+      "NeedApproval": 195,
+      "Rejected": 6,
+      "MeanRate": "0.2000",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 246,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 246,
+      "Approved": 124,
+      "NeedApproval": 122,
+      "Rejected": 0,
+      "MeanRate": "0.3677",
+      "HigherThanDefault": 35,
+      "EqualToDefault": 112,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 99
+    },
+    "RiskAdjusted": {
+      "N": 246,
+      "Approved": 45,
+      "NeedApproval": 195,
+      "Rejected": 6,
+      "MeanRate": "0.3432",
+      "HigherThanDefault": 27,
+      "EqualToDefault": 219,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  },
+  "tier=PLATINUM": {
+    "Default": {
+      "N": 216,
+      "Approved": 39,
+      "NeedApproval": 162,
+      "Rejected": 15,
+      "MeanRate": "0.2000",
+      "HigherThanDefault": 0,
+      "EqualToDefault": 216,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    },
+    "MockAlternative": {
+      "N": 216,
+      "Approved": 110,
+      "NeedApproval": 106,
+      "Rejected": 0,
+      "MeanRate": "0.3691",
+      "HigherThanDefault": 31,
+      "EqualToDefault": 88,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 97
+    },
+    "RiskAdjusted": {
+      "N": 216,
+      "Approved": 39,
+      "NeedApproval": 162,
+      "Rejected": 15,
+      "MeanRate": "0.3256",
+      "HigherThanDefault": 24,
+      "EqualToDefault": 192,
+      "LowerThanDefault": 0,
+      "StatusDiffersFromDefault": 0
+    }
+  }
+}
