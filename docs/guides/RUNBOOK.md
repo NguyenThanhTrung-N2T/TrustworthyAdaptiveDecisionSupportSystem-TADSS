@@ -188,12 +188,12 @@ MockAlternative không bao giờ là đích của luật trên deploy (nó bỏ 
 
 | Panel | Đọc thế nào |
 | :--- | :--- |
-| Mức cọc trung bình theo strategy | Mức cọc của quyết định `APPROVED` theo strategy và vai (`PRIMARY` = khách trả, `SHADOW` = chỉ ghi để so), không tính đường lùi; RiskAdjusted không được nằm dưới Default của cùng nhóm khách |
+| Mức cọc trung bình theo chiến lược | Mức cọc của quyết định `APPROVED` theo strategy và vai (`PRIMARY` = khách trả, `SHADOW` = chỉ ghi để so), không tính đường lùi; RiskAdjusted không được nằm dưới Default của cùng nhóm khách |
 | So song song với Default | Số cặp `PRIMARY` / `SHADOW` theo vai "strategy khác so với Default": `higher` (cao hơn Default), `equal`, `lower` (thấp hơn), `status_changed` (khác trạng thái), `not_comparable` (một bên dùng đường lùi). Ở cả hai giai đoạn chỉ nên thấy `higher` và `equal` |
 | Vi phạm so song song (1 giờ) | `lower` cộng `status_changed` trong 1 giờ; khác 0 là cần xem ngay |
-| Chênh lệch cọc shadow − chính | Phân bố `tadss.shadow.deposit_rate_delta`: giai đoạn shadow dương (RiskAdjusted nâng), giai đoạn PRIMARY âm (Default thấp hơn mức đã nâng) |
+| Chênh lệch cọc: chạy thử trừ thật | Phân bố `tadss.shadow.deposit_rate_delta`: giai đoạn shadow dương (RiskAdjusted nâng), giai đoạn PRIMARY âm (Default thấp hơn mức đã nâng) |
 | Quyết định theo mã lý do | `RISK_ADJUSTED_DEPOSIT` là đơn bị nâng; số này phải gần dự báo offline |
-| Shadow: ghi, lỗi, bị bỏ | Bản `SHADOW` đã ghi, lỗi, bị bỏ do hàng đợi đầy (`dropped`, hàng đợi 256 việc trong bộ nhớ); lỗi hoặc bị bỏ khác 0 là không đạt G-F |
+| Chạy thử: đã ghi, lỗi, bị bỏ | Bản `SHADOW` đã ghi, lỗi, bị bỏ do hàng đợi đầy (`dropped`, hàng đợi 256 việc trong bộ nhớ); lỗi hoặc bị bỏ khác 0 là không đạt G-F |
 
 **Khi có email "Strategy khác cọc thấp hơn Default"** (luật `smashcourt-tadss-shadow-lower`, xét 15 phút): có đơn mà strategy khác Default cho cọc thấp hơn Default hoặc đổi trạng thái. Biểu thức xét theo vai của Default nên đúng ở cả hai giai đoạn: ở shadow là cặp chính Default, shadow `lower`; ở PRIMARY là cặp shadow Default mà Default `higher` (lúc đó `lower` là bình thường); cặp có đường lùi là `not_comparable`, không tính.
 
