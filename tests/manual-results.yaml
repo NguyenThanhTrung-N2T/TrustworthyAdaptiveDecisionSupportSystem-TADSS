@@ -213,12 +213,12 @@
   plain: "Hộp thoại duyệt cọc bắt lỗi nhập sai, gửi đúng mức phần trăm (kể cả số lẻ như 12,5 %) và khách trả đúng số tiền máy chủ tính."
 
 - code: FE-06
-  state: failed
+  state: passed
   date: 2026-12-19
   by: Claude
-  evidence: "E2E-03, E2E-04, E2E-07, E2E-11, E2E-12 đạt 17/12; smashcourt-fe/e2e/results/run-u3-20261219.log (nhóm U, e2e/specs/ui.spec.ts, 19/12: 10/11 đạt, K-SC6 nhóm U 0 vi phạm), kịch bản FE-06 (mã hiếm) đạt, FE-06 NOT_FOUND không đạt"
-  detail: "đạt: APPROVAL_EXPIRED, APPROVAL_ALREADY_RESOLVED, hai Manager cùng lúc, TADSS 503 giữ hộp thoại + Thử lại, APPROVAL_DECISION_NOT_FOUND, BOOKING_NOT_PENDING_APPROVAL, FORBIDDEN, lỗi 500 chung. Không đạt: NOT_FOUND (404) — ApproveBookingDialog.tsx không có nhánh cho mã này nên rơi vào mặc định, hiện thông điệp nhưng không đóng hộp thoại và không tải lại hàng chờ. Ghi chú thêm: thông điệp lỗi 500 chung (src/api/core/apiParser.ts, GENERIC_SERVER_ERROR_MESSAGE) và thông điệp lỗi phía client đang không dấu. 19/12 đã sửa trong mã FE (thêm nhánh NOT_FOUND cho hộp thoại duyệt và từ chối: báo, tải lại hàng chờ, đóng hộp thoại; thông điệp lỗi chung có dấu), chưa commit và chưa lên Vercel production nên kịch bản E2E (chạy trên production) vẫn không đạt cho tới khi phát hành rồi chạy lại nhóm U"
-  plain: "Hầu hết thông báo lỗi khi duyệt cọc hiện đúng; riêng trường hợp đơn đã bị xóa thì màn hình báo lỗi nhưng không tự đóng hộp thoại và làm mới danh sách (cần sửa giao diện)."
+  evidence: "E2E-03, E2E-04, E2E-07, E2E-11, E2E-12 đạt 17/12; smashcourt-fe/e2e/results/run-u3-20261219.log (nhóm U 19/12, mã hiếm đạt); smashcourt-fe/e2e/results/run-u6-fe06-20261219.log (19/12 sau khi FE cf64a87 lên Vercel production: hai kịch bản FE-06 đạt 2/2)"
+  detail: "đạt: APPROVAL_EXPIRED, APPROVAL_ALREADY_RESOLVED, hai Manager cùng lúc, TADSS 503 giữ hộp thoại + Thử lại, APPROVAL_DECISION_NOT_FOUND, BOOKING_NOT_PENDING_APPROVAL, FORBIDDEN, lỗi 500 chung, NOT_FOUND (404). NOT_FOUND trước đây rơi vào nhánh mặc định (không đóng hộp thoại, không tải lại); FE cf64a87 thêm nhánh NOT_FOUND cho hộp thoại duyệt và từ chối, thông điệp lỗi chung có dấu. Lượt u4 (19/12) hai kịch bản FE-06 hỏng do bộ giả lập trong test: route Playwright `{ times: 1 }` tự gỡ đúng lúc FE gửi GET tải lại hàng chờ nên request bị giữ tới khi đóng trang (JS production đã đối chiếu: FE gọi tải lại đúng); sửa helper stubApproveOnce giữ route suốt test rồi chạy lại đạt"
+  plain: "Mọi thông báo lỗi khi duyệt cọc hiện đúng, kể cả khi đơn đã bị xóa: màn hình báo, tự đóng hộp thoại và làm mới danh sách chờ duyệt."
 
 - code: FE-07
   state: passed
