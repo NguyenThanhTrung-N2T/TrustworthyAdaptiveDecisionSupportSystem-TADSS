@@ -101,17 +101,201 @@
   plain: TADSS trả lời 50 yêu cầu mỗi giây trong 10 phút, 95 % xong dưới 0,06 giây.
 
 - code: LT-02
-  state: limited
-  date: 2026-10-17
+  state: passed
+  date: 2026-12-19
   by: Claude
-  evidence: spec/archive/phase5/PHASE5_REPORT_5.7.md Mục 3
-  detail: sai lệch đã giải thích ở Gate M5, 55 response 504 trên 139.568 (0,04 %) do máy bận (A/B LongRunning và Task.Run cùng máy); không nới tiêu chí, chờ lượt đầy đủ trên máy rảnh
-  plain: Khi bị dồn tới quá tải, khoảng 4 trên 10.000 yêu cầu bị quá giờ vì máy đo lúc đó đang bận việc khác; sẽ đo lại trên máy rảnh.
+  evidence: "evidence/EV-20261218-EVAL-full-r1/report.html (mục Tải, lt02) và raw/load/lt02/summary.json; lượt đánh giá đầy đủ đêm 18–19/12 trên máy rảnh (bản deploy và bộ giám sát test tắt)"
+  detail: "Điểm gãy 175 RPS (RPS lớn nhất đạt liên tiếp từ đầu với p95 < 150 ms và lỗi < 1 %); cả lượt 166.980 request, 0 lỗi, vùng quá tải p95 4,8 s. Lượt 17/12 cùng mã ra 225 RPS (2 phản hồi 504): chênh do xung nhịp CPU của laptop giữa các buổi (chế độ nguồn tiết kiệm), không do mã"
+  plain: "TADSS chịu được khoảng 175–225 yêu cầu mỗi giây mà vẫn nhanh (tùy lúc máy chạy nhanh hay chậm); dồn quá mức đó thì chậm dần nhưng không trả lỗi."
 
 - code: LT-05
   state: limited
-  date: 2026-10-17
+  date: 2026-12-19
   by: Claude
-  evidence: spec/archive/phase5/PHASE5_REPORT_5.7.md Mục 3
-  detail: sai lệch đã giải thích ở Gate M5, 195 response 504 trên 179.196 (0,11 %) dồn ở phút 10–40; không trôi độ trễ (p50 10,6–16,3 ms suốt 60 phút)
-  plain: Chạy liên tục 60 phút không chậm dần; khoảng 1 trên 1.000 yêu cầu bị quá giờ lúc máy đo bận; sẽ đo lại trên máy rảnh.
+  evidence: "evidence/EV-20261218-EVAL-full-r1/report.html (mục Tải, lt05) và raw/load/lt05/summary.json"
+  detail: "60 phút 50 RPS: 180.000 request, 0 lỗi, p50 9,7 ms, p95 15,0 ms, p99 29,6 ms, biểu đồ p95 theo thời gian phẳng (không trôi độ trễ); lượt 17/12 cho kết quả tương tự. Bộ nhớ và số kết nối DB trong lúc soak không có trong Evidence Pack nên chưa kết luận hai ý này"
+  plain: "Chạy liên tục 60 phút không lỗi và không chậm dần; riêng mức dùng bộ nhớ và kết nối cơ sở dữ liệu trong lúc chạy chưa được ghi lại."
+
+- code: OPS-12
+  state: passed
+  date: 2026-12-12
+  by: Claude
+  evidence: perf/evidence/6D-R1-20261211/README.md (bước 1 ngày 11/12, bước 2 ngày 12/12), replay-summary.json, step2/
+  detail: bước 1 mã R1 chạy trên schema cũ với ApplyMigrationsOnStartup "false", __EFMigrationsHistory không đổi, phát lại 255/255 quyết định Default 2.2.0 khớp; bước 2 pg_dump hai database + thử khôi phục khớp số dòng, script Up/Down/Up thử trên bản sao, áp Up lên deploy, __EFMigrationsHistory có RemovePolicyEngineSchema, decision_executions giữ đủ 795 dòng
+  plain: Đã gỡ phần mã cũ khỏi máy chủ theo hai bước an toàn, có bản sao lưu đã thử khôi phục, không mất quyết định nào.
+
+- code: OPS-13
+  state: passed
+  date: 2026-12-19
+  by: Claude
+  evidence: "SmashCourt-BE commit 4277a98 (15/12, shadow) và 0ec61b1 (16/12, PRIMARY); perf/evidence/6D-C-20261215/README.md; E2E nhóm R 18/18 đạt 17/12; diễn tập quay về 19/12: perf/results/ops13-shadow-20261219/replay-summary.json, perf/results/ops13-primary-20261219/recheck-summary.json"
+  detail: "19/12 diễn tập đủ vòng trên deploy theo RUNBOOK 2.7: cờ tắt ⇒ bỏ biến Routing / AdditionalStrategies / QueueCapacity ⇒ cd.sh tadss cùng image sha-9a110e5 (0 rule, shadow RiskAdjusted) ⇒ phát lại 595 yêu cầu: ghép cặp 595/595, Default giữ nguyên 255/255, RiskAdjusted khớp tính lại offline 595/595, 0 vi phạm ⇒ trả compose về đúng bản PRIMARY (git diff rỗng) ⇒ cd.sh ⇒ phát lại 595: chính Default 245 / RiskAdjusted 350 = đúng số khách có thiệt hại, khớp offline, bản shadow thứ ba 595/595 không lỗi, 0 vi phạm ⇒ cờ bật. replay.py (15/12) báo lệch ghép cặp ở giai đoạn PRIMARY vì viết trước khi chạy song song ba strategy (mỗi yêu cầu có hai bản SHADOW); kiểm lại bằng ops13-recheck.py dùng cùng hàm check() trên đúng bản ghi của lượt đó, không gửi thêm"
+  plain: "Đổi qua lại cách tính cọc trên máy chủ chỉ bằng cấu hình, đã thử cả chiều đi và chiều quay về, mọi quyết định đều đúng."
+
+- code: RP-03
+  state: passed
+  date: 2026-12-15
+  by: Claude
+  evidence: "perf/evidence/6D-C-20261215/README.md (bộ stored), replay-summary.json; lượt trước trên mã R1: perf/evidence/6D-R1-20261211/"
+  detail: "255 quyết định thật của DefaultDecisionStrategy 2.2.0 (tạo trước 08/12, correlation_id không bắt đầu bằng 6d-) phát lại qua /api/v3 trên deploy trước khi RiskAdjusted ra quyết định thật: 255/255 PRIMARY trùng trạng thái, tỷ lệ cọc, reasonCode và strategyName với quyết định đã lưu; 0 lỗi HTTP"
+  plain: "Chạy lại 255 đơn thật cũ trên bản mới: kết quả giống hệt lúc đầu, không đơn nào bị đổi."
+
+- code: RP-04
+  state: passed
+  date: 2026-12-15
+  by: Claude
+  evidence: perf/evidence/6D-C-20261215/README.md (cổng G-F), replay-summary.json, replay-results.json
+  detail: 595 yêu cầu (255 stored + 340 vector-ev), ghép cặp PRIMARY/SHADOW 595/595, 0 bản shadow bị bỏ, 0 lỗi strategy, SHADOW trùng 100 % tính lại offline, 73 đơn bị nâng đúng từng đơn với dự báo, 0 lower, 0 status_changed
+  plain: "Chạy thử cách tính cọc mới song song trên 595 đơn: khớp 100 % với tính tay, không đơn nào bị hạ cọc hay đổi kết quả duyệt."
+
+- code: PT-05
+  state: passed
+  date: 2026-12-13
+  by: Claude
+  evidence: tools/evidence/risk_selection.py; docs/research/PREREGISTRATION_RISK_ADJUSTED.md; spec/PHASE6_DESIGN_SPEC.md P6-93
+  detail: báo đủ 12 bộ tham số trên dải 01–04/2016; luật chọn cố định trước khi chạy; không bộ nào đủ điều kiện (NB điểm âm cả 12 bộ) nên giữ tham số khởi điểm S01 đúng luật
+  plain: Đã thử 12 bộ thông số trên dữ liệu khách sạn và chọn theo luật viết sẵn từ trước, không chọn theo cảm tính.
+
+- code: PT-06
+  state: limited
+  date: 2026-12-13
+  by: Claude
+  evidence: tools/evidence/risk_selection.py; spec/PHASE6_DESIGN_SPEC.md P6-93
+  detail: dải xác nhận 05–08/2016 trượt mọi bộ vì nhóm được định tuyến chỉ 70 đơn / 11 sự kiện, dưới ngưỡng mẫu 300 / 30; theo luật đăng ký trước vẫn đi tiếp với S01
+  plain: Dữ liệu dùng để kiểm lại quá ít nên chưa xác nhận được thông số đã chọn; điều này đã được ghi trước khi chạy.
+
+- code: PT-07
+  state: passed
+  date: 2026-12-13
+  by: Claude
+  evidence: perf/evidence/6D-C-T12-20261213/result.json (+ result.json.sha256); tools/evidence/preregistered_test.py (SHA-256 0dc1e99b…ffe6a, khớp đăng ký trước)
+  detail: mở tập kiểm tra 09/2016–02/2017 đúng một lần bằng script đã commit; chỉ in G-B, G-C, G-D; kết luận theo luật bốn điều kiện là INSUFFICIENT_SAMPLE (166 đơn / 28 sự kiện trong nhóm được định tuyến) ⇒ "chưa chứng minh được tốt hơn"; đầu ra và hash đã commit
+  plain: Bài kiểm cuối trên dữ liệu khách sạn chạy đúng một lần theo luật viết sẵn; kết luận trung thực là chưa đủ dữ liệu để nói cách mới tốt hơn.
+
+- code: FE-01
+  state: passed
+  date: 2026-12-17
+  by: Claude
+  evidence: CI smashcourt-fe develop 1db23d1 https://github.com/NguyenThanhTrung-N2T/SmashCourt-FE/actions/runs/49867123578 và master dc5d57d https://github.com/NguyenThanhTrung-N2T/SmashCourt-FE/actions/runs/49826072682; chạy lại trên máy 17/12 (npx tsc --noEmit -p . và -p e2e, npm run lint 0 lỗi)
+  detail: CI chạy lint ⇒ tsc --noEmit ⇒ npm test ⇒ build, cả hai lượt xanh; push master triển khai Vercel production sau khi CI đạt
+  plain: Mã giao diện web qua đủ các bước kiểm tự động trước khi được đưa lên mạng.
+
+- code: FE-02
+  state: limited
+  date: 2026-12-17
+  by: Claude
+  evidence: docs/research/E2E_TEST_SPECIFICATION.md (P6-69); smashcourt-fe/e2e/results/run-c-20261217.log, run-d-20261217.log, run-abr-20261217.log
+  detail: bản chạy trên mock MSW đã bỏ 02/12 (P6-69); thay bằng chạy E2E-01…E2E-38 thẳng trên hệ thống thật (FE Vercel + BE + TADSS + VNPay sandbox), toàn bộ 38 kịch bản đạt 17/12
+  plain: Bản thử trên dữ liệu giả lập đã bỏ; thay vào đó mọi kịch bản chạy trên hệ thống thật và đều đạt.
+
+- code: FE-03
+  state: limited
+  date: 2026-12-17
+  by: Claude
+  evidence: smashcourt-fe src/features/*/types (npx tsc --noEmit -p . 17/12); E2E-01…E2E-38 đạt 17/12 trên BE thật
+  detail: phần mock MSW không còn (P6-69); kiểu dữ liệu TS khớp DTO BE được kiểm gián tiếp bằng tsc và 38 kịch bản E2E đọc response thật của BE; không có phép so từng khóa của dữ liệu mẫu như tiêu chí cũ
+  plain: Giao diện đọc đúng dữ liệu máy chủ trả về, kiểm bằng các kịch bản chạy thật; bước so mẫu giả lập không còn vì đã bỏ giả lập.
+
+- code: FE-04
+  state: passed
+  date: 2026-12-19
+  by: Claude
+  evidence: "E2E-01, E2E-02, E2E-05, E2E-06, E2E-14 đạt 17/12 (run-abr-20261217.log, run-d-20261217.log); smashcourt-fe/e2e/results/run-u3-20261219.log (nhóm U, e2e/specs/ui.spec.ts, 19/12: 10/11 đạt, K-SC6 nhóm U 0 vi phạm), kịch bản FE-04 FE-11"
+  detail: "đủ mọi nhánh trên hệ thống thật: PENDING (hiện cọc, bấm mới sang VNPay), PENDING_APPROVAL, BOOKING_REJECTED, FULL_PAYMENT_FALLBACK, và CONFIRMED khi Quản lý duyệt 0 % (trang kết quả báo thanh toán tại quầy, không có nút thanh toán / hủy, không chuyển VNPay)"
+  plain: "Trang kết quả đặt sân hiện đúng cho mọi trường hợp, kể cả khi đơn được miễn cọc và trả tiền tại quầy."
+
+- code: FE-05
+  state: passed
+  date: 2026-12-19
+  by: Claude
+  evidence: "E2E-02, E2E-12, E2E-23 đạt 17/12; smashcourt-fe/e2e/results/run-u3-20261219.log (nhóm U, e2e/specs/ui.spec.ts, 19/12: 10/11 đạt, K-SC6 nhóm U 0 vi phạm), kịch bản FE-05"
+  detail: "kiểm dữ liệu trước khi gửi (150 % bị ô chặn, lý do toàn khoảng trắng, cọc dưới 5.000 đ) không gửi request; VALIDATION_ERROR của BE hiện dưới từng ô; nút khóa khi đang gửi; 12,5 % gửi 0.125, khách thấy 12,5 % và số cọc lấy từ BE"
+  plain: "Hộp thoại duyệt cọc bắt lỗi nhập sai, gửi đúng mức phần trăm (kể cả số lẻ như 12,5 %) và khách trả đúng số tiền máy chủ tính."
+
+- code: FE-06
+  state: failed
+  date: 2026-12-19
+  by: Claude
+  evidence: "E2E-03, E2E-04, E2E-07, E2E-11, E2E-12 đạt 17/12; smashcourt-fe/e2e/results/run-u3-20261219.log (nhóm U, e2e/specs/ui.spec.ts, 19/12: 10/11 đạt, K-SC6 nhóm U 0 vi phạm), kịch bản FE-06 (mã hiếm) đạt, FE-06 NOT_FOUND không đạt"
+  detail: "đạt: APPROVAL_EXPIRED, APPROVAL_ALREADY_RESOLVED, hai Manager cùng lúc, TADSS 503 giữ hộp thoại + Thử lại, APPROVAL_DECISION_NOT_FOUND, BOOKING_NOT_PENDING_APPROVAL, FORBIDDEN, lỗi 500 chung. Không đạt: NOT_FOUND (404) — ApproveBookingDialog.tsx không có nhánh cho mã này nên rơi vào mặc định, hiện thông điệp nhưng không đóng hộp thoại và không tải lại hàng chờ. Ghi chú thêm: thông điệp lỗi 500 chung (src/api/core/apiParser.ts, GENERIC_SERVER_ERROR_MESSAGE) và thông điệp lỗi phía client đang không dấu. 19/12 đã sửa trong mã FE (thêm nhánh NOT_FOUND cho hộp thoại duyệt và từ chối: báo, tải lại hàng chờ, đóng hộp thoại; thông điệp lỗi chung có dấu), chưa commit và chưa lên Vercel production nên kịch bản E2E (chạy trên production) vẫn không đạt cho tới khi phát hành rồi chạy lại nhóm U"
+  plain: "Hầu hết thông báo lỗi khi duyệt cọc hiện đúng; riêng trường hợp đơn đã bị xóa thì màn hình báo lỗi nhưng không tự đóng hộp thoại và làm mới danh sách (cần sửa giao diện)."
+
+- code: FE-07
+  state: passed
+  date: 2026-12-19
+  by: Claude
+  evidence: "E2E-08 đạt 17/12 (run-abr-20261217.log); smashcourt-fe/e2e/results/run-u3-20261219.log (nhóm U, e2e/specs/ui.spec.ts, 19/12: 10/11 đạt, K-SC6 nhóm U 0 vi phạm), kịch bản FE-07"
+  detail: "403 / 401 ngoài envelope xử lý theo HTTP status, 403 FORBIDDEN theo envelope hiện thông báo, RoleGuard ẩn menu và trang hàng chờ với STAFF / CUSTOMER; 401 giữa phiên ⇒ FE tự đổi token đúng một lần rồi tải lại hàng chờ, không đẩy về trang đăng nhập"
+  plain: "Người không có quyền không thấy và không gọi được chức năng duyệt cọc; hết phiên giữa chừng thì tự đăng nhập lại ngầm, không làm gián đoạn."
+
+- code: FE-08
+  state: limited
+  date: 2026-12-19
+  by: Claude
+  evidence: "E2E-02, E2E-03, E2E-04, E2E-10, E2E-25 đạt 17/12; smashcourt-fe/e2e/results/run-u3-20261219.log (nhóm U, e2e/specs/ui.spec.ts, 19/12: 10/11 đạt, K-SC6 nhóm U 0 vi phạm), kịch bản FE-08"
+  detail: "đạt: sự kiện hàng chờ ⇒ gọi lại REST, badge theo totalItems, trang chờ của khách đọc lại đơn qua REST, tải lại khi mở trang và khi tab được focus (kể cả khi bỏ lỡ sự kiện realtime). Còn thiếu: tải lại khi kết nối realtime lại chỉ có trong mã (SignalRContext.tsx, onreconnected), chưa có kịch bản; STAFF bỏ qua sự kiện hàng chờ chưa có kịch bản riêng"
+  plain: "Màn hình tự cập nhật khi có đơn cần duyệt, khi đơn vừa được duyệt và khi quay lại tab; riêng lúc mạng chập chờn rồi nối lại chưa được thử tự động."
+
+- code: FE-09
+  state: passed
+  date: 2026-12-17
+  by: Claude
+  evidence: E2E-01, E2E-03, E2E-09, E2E-13, E2E-15, E2E-16, E2E-17, E2E-19, E2E-20, E2E-21, E2E-22, E2E-23 đạt 17/12
+  detail: nhãn chờ duyệt, trường cọc / còn lại, lý do chỉ cho nhân viên, số cần thu khi checkout = phần còn lại, nhãn lý do hủy và người hủy theo vai, đơn không đến; mọi ý của tiêu chí có ít nhất một kịch bản trên hệ thống thật
+  plain: Trạng thái đơn, tiền cọc và lý do hủy hiện đúng cho khách và nhân viên ở mọi màn hình.
+
+- code: FE-10
+  state: passed
+  date: 2026-12-17
+  by: Claude
+  evidence: E2E-02, E2E-08, E2E-10, E2E-25 đạt 17/12
+  detail: hàng chờ hiện đơn theo chi nhánh, OWNER lọc được chi nhánh, Manager không có bộ chọn, giờ theo giờ VN, đơn hết hạn biến mất khi tải lại
+  plain: Trang hàng chờ duyệt cọc hiện đúng đơn của đúng chi nhánh.
+
+- code: FE-11
+  state: passed
+  date: 2026-12-19
+  by: Claude
+  evidence: "E2E-01 (V1–V3), E2E-18 đạt 17/12; smashcourt-fe/e2e/results/run-u3-20261219.log (nhóm U, e2e/specs/ui.spec.ts, 19/12: 10/11 đạt, K-SC6 nhóm U 0 vi phạm), kịch bản FE-04 FE-11"
+  detail: "Thanh toán lại và Hủy đơn chạy đúng trên hệ thống thật, hết thời gian giữ chỗ hiện đúng câu, nhánh CONFIRMED (thanh toán tại quầy) của trang kết quả đã có kịch bản"
+  plain: "Khi thanh toán hỏng, khách thanh toán lại hoặc hủy đơn được ngay; đơn được miễn cọc hiện đúng là trả tại quầy."
+
+- code: FE-12
+  state: passed
+  date: 2026-12-19
+  by: Claude
+  evidence: "smashcourt-fe npm test 645/645 đạt 17/12 (src/tests/..., 4 múi giờ); E2E-24 đạt 17/12; smashcourt-fe/e2e/results/run-u3-20261219.log (nhóm U, e2e/specs/ui.spec.ts, 19/12: 10/11 đạt, K-SC6 nhóm U 0 vi phạm), kịch bản FE-12"
+  detail: "getTodayVN 00:30 và 06:59 giờ VN, parseBackendDate không đảo ngày / tháng, đồng hồ đếm ngược đúng ở múi giờ khác, nút hủy ẩn từ giờ bắt đầu; BOOKING_ALREADY_STARTED hiện đúng thông điệp và đơn giữ nguyên"
+  plain: "Ngày giờ hiển thị đúng giờ Việt Nam dù máy người dùng đặt múi giờ khác; hủy đơn khi đã tới giờ chơi bị chặn với thông báo rõ ràng."
+
+- code: LT-04
+  state: passed
+  date: 2026-12-19
+  by: Claude
+  evidence: "perf/results/k6/20261219-002559-LT-04-full-d1218w/ (lt04.json, k6.log), nhật ký perf/results/session-20261218-lt04.log; lượt không làm nóng perf/results/k6/20261218-170651-LT-04-full-d1218/"
+  detail: "tests/load/scenarios/lt04.js profile full trên stack perf cấu hình như deploy (Default 2.2.0, kỳ vọng 0.5 hoặc 0.3), sau khi dựng lại stack làm nóng bằng lượt thử nhanh 3 đơn rồi nghỉ 120 giây: 20 VU × 11 phút, 4244 đơn, 0 lỗi HTTP (12833 request), tạo đơn p95 96 ms, p50 60 ms, mức cọc đúng 4244/4244, checks 25464/25464. Hạn chế đã ghi: lượt 18/12 17:06 chạy ngay sau khi khởi động lại, không làm nóng ⇒ 14 lần gọi TADSS đầu quá thời gian chờ 800 ms, mạch ngắt mở 60 giây, 378/4241 đơn cọc 100 % (an toàn theo thiết kế); cách xử lý vận hành: làm nóng trước khi nhận tải sau mỗi lần khởi động lại (RUNBOOK)"
+  plain: "20 người đặt sân cùng lúc trong 11 phút: mọi đơn được nhận, nhanh (95 % dưới 0,1 giây) và tính cọc đúng hết. Ngay sau khi vừa bật lại hệ thống cần cho chạy vài đơn làm nóng trước, nếu không khoảng 1 phút đầu đơn sẽ bị thu cọc 100 %."
+
+- code: SP-04
+  state: passed
+  date: 2026-12-18
+  by: Claude
+  evidence: "perf/results/k6/20261218-153121-soak-SP-04-d1218, 20261218-211615-soak-SP-04-d1218n, bản gộp pooled-20261218-153121-soak-SP-04-d1218-2runs.json; quyết định P6-97 (spec/PHASE6_DESIGN_SPEC.md)"
+  detail: "đạt theo quyết định người dùng (P6-97). Hai lượt soak 90 phút trên image cuối, gộp: mọi SLO p95 / p99 đạt (Đọc 15,0 / 24,7 ms, Đặt sân 104,8 / 160,9, Đăng nhập 205,5 / 262,5, IPN 60,1 / 97,1 với 1.280 mẫu, Ghi 33,3 / 50,0), 0 lỗi / 560.243 request, trôi p95 tối đa 1,06 (ngưỡng 1,2), kết nối DB không tăng. Luật bộ nhớ: lượt ngày +7,9 % (đạt), lượt tối +14,9 % (ngưỡng 10 %); heap .NET 168–232 MB không có xu hướng tăng, working set đỉnh 411 MB giữa lượt rồi giảm còn 373 MB"
+  plain: "Hệ thống chạy liên tục 90 phút hai lần vẫn nhanh và không lỗi. Bộ nhớ có lúc tăng hơn mức đặt ra rồi tự giảm, không phải rò bộ nhớ; người dùng quyết định chấp nhận."
+
+- code: SP-11
+  state: failed
+  date: 2026-12-17
+  by: Claude
+  evidence: "perf/results/sp11/ (lượt 20261217-*-A1-real, B1-real, B2-real, A2-real, A-alladv, B-alladv, A-ev20, B-ev20: requests.jsonl, stats.json, cpu-clock.json, meta.json); script tests/load/scenarios/sp11.js; buổi đo perf/results/session-20261217a.log; báo cáo docs/report/PERFORMANCE_REPORT.md mục SP-11"
+  detail: "LT-01 50 RPS × 10 phút gửi thẳng perf-tadss (image sha-9a110e5), ABBA, hỗn hợp thật (27 % khách thành viên có thiệt hại): A chỉ Default p95 11,5 ms (p99 52,7), B như deploy (khách có thiệt hại ⇒ RiskAdjusted + shadow ba strategy trên mọi đơn) p95 28,3 ms (p99 99,6) ⇒ tăng 16,8 ms > 5 ms; 120.004 mẫu, 0 lỗi; p50 hai bên như nhau (~8 ms). Biến thể báo riêng (một cặp, lượt B hạ xung p10 < 3000 MHz): mọi khách có thiệt hại +42,2 ms; 20 sự kiện +47,8 ms, B có 2 lỗi 503 PERSISTENCE_UNAVAILABLE và hàng shadow bỏ khoảng 400 việc. Nguyên nhân chính: mỗi đơn ở B sinh ba bản ghi quyết định (một chính, hai shadow) và ba lần tính, tranh CPU / database với yêu cầu chính; lượt tách riêng định tuyến không shadow chưa chạy"
+  plain: "Thêm cách tính cọc mới cùng việc chạy thử song song ba cách tính trên mọi đơn làm 5 % yêu cầu chậm nhất chậm thêm khoảng 17 phần nghìn giây (vẫn dưới 0,03 giây, không lỗi), vượt mức cho phép 5 phần nghìn giây đã đặt trước."
+
+- code: SEC-AI-2
+  state: failed
+  date: 2026-12-17
+  by: Claude
+  evidence: "curl http://127.0.0.1:8000/api/v1/ai/chat/faq trên máy deploy (không header khóa) ⇒ 200; SmashCourt-AI/app/routers/*.py không có Depends / Header kiểm khóa"
+  detail: "AI chưa kiểm khóa của người gọi (methodology ghi tự động, làm sau, chưa làm). Rủi ro đang được chặn bằng SEC-AI-1: cổng AI chỉ 127.0.0.1 và trong mạng Docker, ngrok của bản deploy chỉ trỏ vào BE; nếu mở AI thẳng ra Internet (ví dụ ngrok-ai trong compose riêng của repo AI) thì phải làm SEC-AI-2 trước"
+  plain: Trợ lý AI chưa đòi mật khẩu riêng khi máy chủ đặt sân gọi tới; hiện an toàn vì AI không mở ra Internet, nhưng đây là việc còn thiếu.

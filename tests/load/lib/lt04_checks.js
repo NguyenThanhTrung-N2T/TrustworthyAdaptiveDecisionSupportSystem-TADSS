@@ -40,12 +40,15 @@ export function expectationFromEnv(env) {
   if (missing.length > 0) {
     throw new Error(`Chế độ tadss thiếu ${missing.join(', ')} (nguồn gốc giá trị kỳ vọng, R29)`);
   }
-  const rate = Number(env.LT04_EXPECTED_RATE);
-  if (!(rate >= 0 && rate <= 1)) {
-    throw new Error(`LT04_EXPECTED_RATE = '${env.LT04_EXPECTED_RATE}' phải trong [0; 1]`);
+  // Một hoặc nhiều tỷ lệ cách nhau dấu phẩy: strategy giảm cọc giờ thấp điểm cho ra hai mức theo giờ của slot (vd "0.5,0.3")
+  const rates = String(env.LT04_EXPECTED_RATE).split(',').map((part) => Number(part.trim()));
+  for (const rate of rates) {
+    if (!(rate >= 0 && rate <= 1)) {
+      throw new Error(`LT04_EXPECTED_RATE = '${env.LT04_EXPECTED_RATE}' phải gồm các tỷ lệ trong [0; 1]`);
+    }
+    rateInTenThousandths(rate); // quá 4 chữ số thập phân ⇒ dừng
   }
-  rateInTenThousandths(rate); // quá 4 chữ số thập phân ⇒ dừng
-  return { mode, rate, strategy: env.LT04_STRATEGY, rateSource: env.LT04_EXPECTED_RATE_SOURCE };
+  return { mode, rates, strategy: env.LT04_STRATEGY, rateSource: env.LT04_EXPECTED_RATE_SOURCE };
 }
 
 // Mức cọc trong response đặt sân có đúng kỳ vọng của chế độ không; trả { ok, reason }
@@ -66,9 +69,12 @@ export function checkDeposit(expectation, booking) {
   if (booking.depositSource !== 'TADSS') {
     return { ok: false, reason: `depositSource ${booking.depositSource}, kỳ vọng TADSS` };
   }
-  const expectedAmount = expectedDeposit(total, expectation.rate);
-  if (rate !== expectation.rate || amount !== expectedAmount) {
-    return { ok: false, reason: `cọc ${rate} / ${amount} đ, kỳ vọng ${expectation.rate} / ${expectedAmount} đ (${expectation.strategy})` };
+  if (!expectation.rates.includes(rate)) {
+    return { ok: false, reason: `tỷ lệ cọc ${rate}, kỳ vọng một trong ${expectation.rates.join(', ')} (${expectation.strategy})` };
+  }
+  const expectedAmount = expectedDeposit(total, rate);
+  if (amount !== expectedAmount) {
+    return { ok: false, reason: `cọc ${amount} đ, kỳ vọng ${expectedAmount} đ với tỷ lệ ${rate} (${expectation.strategy})` };
   }
   return { ok: true };
 }

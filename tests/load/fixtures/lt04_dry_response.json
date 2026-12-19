@@ -146,6 +146,91 @@
         "depositSource": "FULL_PAYMENT_FALLBACK"
       },
       "expect": "sai"
+    },
+    {
+      "name": "nhiều mức: giờ cao điểm 0.5 (200.000 × 0,5 = 100.000)",
+      "env": {
+        "LT04_EXPECT": "tadss",
+        "LT04_EXPECTED_RATE": "0.5,0.3",
+        "LT04_STRATEGY": "DefaultDecisionStrategy 2.2.0 (giảm cọc giờ thấp điểm bật)",
+        "LT04_EXPECTED_RATE_SOURCE": "appsettings.json StandardDepositRate 0.5; OffPeakDiscountRate 0.3"
+      },
+      "booking": {
+        "status": "PENDING",
+        "finalTotal": 200000,
+        "depositRate": 0.5,
+        "depositAmount": 100000,
+        "depositSource": "TADSS"
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "nhiều mức: giờ thấp điểm 0.3 (200.000 × 0,3 = 60.000)",
+      "env": {
+        "LT04_EXPECT": "tadss",
+        "LT04_EXPECTED_RATE": "0.5,0.3",
+        "LT04_STRATEGY": "DefaultDecisionStrategy 2.2.0 (giảm cọc giờ thấp điểm bật)",
+        "LT04_EXPECTED_RATE_SOURCE": "appsettings.json StandardDepositRate 0.5; OffPeakDiscountRate 0.3"
+      },
+      "booking": {
+        "status": "PENDING",
+        "finalTotal": 200000,
+        "depositRate": 0.3,
+        "depositAmount": 60000,
+        "depositSource": "TADSS"
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "nhiều mức: tỷ lệ 0.4 không nằm trong danh sách",
+      "env": {
+        "LT04_EXPECT": "tadss",
+        "LT04_EXPECTED_RATE": "0.5,0.3",
+        "LT04_STRATEGY": "DefaultDecisionStrategy 2.2.0 (giảm cọc giờ thấp điểm bật)",
+        "LT04_EXPECTED_RATE_SOURCE": "appsettings.json StandardDepositRate 0.5; OffPeakDiscountRate 0.3"
+      },
+      "booking": {
+        "status": "PENDING",
+        "finalTotal": 200000,
+        "depositRate": 0.4,
+        "depositAmount": 80000,
+        "depositSource": "TADSS"
+      },
+      "expect": "sai"
+    },
+    {
+      "name": "nhiều mức: tỷ lệ 0.5 nhưng tiền tính theo 0.3",
+      "env": {
+        "LT04_EXPECT": "tadss",
+        "LT04_EXPECTED_RATE": "0.5,0.3",
+        "LT04_STRATEGY": "DefaultDecisionStrategy 2.2.0 (giảm cọc giờ thấp điểm bật)",
+        "LT04_EXPECTED_RATE_SOURCE": "appsettings.json StandardDepositRate 0.5; OffPeakDiscountRate 0.3"
+      },
+      "booking": {
+        "status": "PENDING",
+        "finalTotal": 200000,
+        "depositRate": 0.5,
+        "depositAmount": 60000,
+        "depositSource": "TADSS"
+      },
+      "expect": "sai"
+    },
+    {
+      "name": "nhiều mức: danh sách có giá trị không phải số ⇒ dừng",
+      "env": {
+        "LT04_EXPECT": "tadss",
+        "LT04_EXPECTED_RATE": "0.5,abc",
+        "LT04_STRATEGY": "DefaultDecisionStrategy 2.2.0 (giảm cọc giờ thấp điểm bật)",
+        "LT04_EXPECTED_RATE_SOURCE": "appsettings.json StandardDepositRate 0.5; OffPeakDiscountRate 0.3"
+      },
+      "booking": {
+        "status": "PENDING",
+        "finalTotal": 200000,
+        "depositRate": 0.5,
+        "depositAmount": 100000,
+        "depositSource": "TADSS"
+      },
+      "expect": "dừng"
     }
   ]
 }

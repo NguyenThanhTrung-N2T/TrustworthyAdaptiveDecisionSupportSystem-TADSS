@@ -2,6 +2,7 @@
 # Một lệnh cho môi trường đo hiệu năng (Epic 6C, gói 6C-4). Chạy trong TADSS-Runtime/ (Git Bash trên Windows cũng được).
 #   bash perf/perf.sh up [--be TAG] [--tadss TAG] [--ai TAG] [--tadss-off] [--trace] [--pg-locks on|off] [--db-pool N] [--db-prepare N]
 #       [--cpu-layout physical|legacy] [--be-cpus N] [--telemetry-off] [--circuit-off] [--llm-delay MS] [--llm-jitter MS] [--faults]
+#       [--strategies deploy|default-only]
 #       bật bộ quan sát kiểm thử (Grafana http://127.0.0.1:3003) + môi trường perf, chờ mọi service healthy.
 #       Tag mặc định = image sha đang chạy ở bản deploy (đo đúng bản đang chạy thật); chưa có bản deploy ⇒ develop/develop/master.
 #       --tadss-off: BE không gọi TADSS (cặp đối chứng SP-06). --trace: bật trace 100 % (lượt phân tích, không dùng để đo chính thức).
@@ -12,6 +13,8 @@
 #       (cặp tắt / bật của SP-09 sau P6-57; mặc định bật như bản deploy). --llm-delay / --llm-jitter: độ trễ LLM giả
 #       (mặc định 800 / 200 ms; SP-10A dùng 0 / 0). --faults: BE gọi TADSS qua Toxiproxy (SP-09; run --fault stop-tadss|latency|reset);
 #       run --fault flag-off (FI-13) tắt cờ TADSS bằng file cờ của BE giữa pha steady rồi bật lại, không cần --faults.
+#       --strategies: deploy (mặc định, như bản deploy: khách có thiệt hại sang RiskAdjusted, ba strategy chạy trên mọi đơn), hoặc
+#       default-only (chỉ Default như trước Epic 6D-C; bên A của SP-11).
 #       Mỗi lần up đặt lại mọi núm về giá trị đã cho hoặc mặc định.
 #   bash perf/perf.sh seed [--seed 42] [--customers 2000]   dựng dữ liệu benchmark + database mẫu (một lần sau up)
 #   bash perf/perf.sh reset      khôi phục hai database từ mẫu + xóa Redis + kiểm checksum (trước mỗi lượt đo, P6-46)
@@ -106,6 +109,7 @@ case "$cmd" in
     BE_TAG="$(deployed_tag be)"; TADSS_TAG="$(deployed_tag tadss)"; AI_TAG="$(deployed_tag ai)"
     PERF_TADSS_DECISION=true; PERF_TRACE_RATIO=0; PERF_PG_EXTRA_COLLECTORS='[]'; PERF_DB_POOL=100; PERF_DB_AUTO_PREPARE=0; PERF_BE_CPUS=2; cpu_layout=physical
     PERF_TELEMETRY=true; PERF_TADSS_CIRCUIT=true; FAKE_LLM_DELAY_MS=800; FAKE_LLM_JITTER_MS=200; PERF_TADSS_URL=http://tadss:8080; faults_profile=()
+    strategies=deploy
     while [ $# -gt 0 ]; do
       case "$1" in
         --be) BE_TAG="${2:?--be cần tag}"; shift 2 ;;
@@ -122,6 +126,8 @@ case "$cmd" in
         --telemetry-off) PERF_TELEMETRY=false; shift ;;
         --circuit-off) PERF_TADSS_CIRCUIT=false; shift ;;
         --faults) PERF_TADSS_URL=http://toxiproxy:8666; faults_profile=(--profile faults); shift ;;
+        --strategies)
+          case "${2:-}" in deploy|default-only) strategies="$2" ;; *) echo "perf.sh: --strategies deploy|default-only" >&2; exit 2 ;; esac; shift 2 ;;
         --llm-delay) FAKE_LLM_DELAY_MS="${2:?--llm-delay cần số ms}"; shift 2 ;;
         --llm-jitter) FAKE_LLM_JITTER_MS="${2:?--llm-jitter cần số ms}"; shift 2 ;;
         --cpu-layout)
@@ -130,7 +136,11 @@ case "$cmd" in
       esac
     done
     export BE_TAG TADSS_TAG AI_TAG PERF_TADSS_DECISION PERF_TRACE_RATIO PERF_PG_EXTRA_COLLECTORS PERF_DB_POOL PERF_DB_AUTO_PREPARE PERF_BE_CPUS
-    export PERF_TELEMETRY PERF_TADSS_CIRCUIT FAKE_LLM_DELAY_MS FAKE_LLM_JITTER_MS PERF_TADSS_URL
+    case "$strategies" in
+      deploy) PERF_ADVERSE_STRATEGY=RiskAdjustedDecisionStrategy; PERF_SHADOW_SAMPLE_RATE=1 ;;
+      *) PERF_ADVERSE_STRATEGY=DefaultDecisionStrategy; PERF_SHADOW_SAMPLE_RATE=0 ;;
+    esac
+    export PERF_TELEMETRY PERF_TADSS_CIRCUIT FAKE_LLM_DELAY_MS FAKE_LLM_JITTER_MS PERF_TADSS_URL PERF_ADVERSE_STRATEGY PERF_SHADOW_SAMPLE_RATE
     set_cpusets "$cpu_layout"
     # Trần CPU của BE không được vượt số luồng của nhóm hệ thống; sát trần thì PostgreSQL, TADSS, AI phải tranh CPU ⇒ đọc kết quả thận trọng
     system_threads="$(count_cpus "$PERF_CPUSET_SYSTEM")"
@@ -140,7 +150,7 @@ case "$cmd" in
     docker compose -f "$obs" up -d --wait
     # Bộ quan sát dùng cho cả dashboard ngoài lượt đo nên compose của nó không ghim CPU; ghim lúc bật cùng perf
     docker update --cpuset-cpus "$PERF_CPUSET_TOOLS" $(docker compose -f "$obs" ps -q) >/dev/null
-    echo "perf.sh: môi trường perf (be ${BE_TAG}, tadss ${TADSS_TAG}, ai ${AI_TAG}, TADSS $([ "$PERF_TADSS_DECISION" = true ] && echo bật || echo tắt), trace ${PERF_TRACE_RATIO}, pool ${PERF_DB_POOL}, auto prepare ${PERF_DB_AUTO_PREPARE}, BE ${PERF_BE_CPUS} CPU, telemetry $([ "$PERF_TELEMETRY" = true ] && echo bật || echo tắt), mạch ngắt $([ "$PERF_TADSS_CIRCUIT" = true ] && echo bật || echo tắt), LLM giả ${FAKE_LLM_DELAY_MS}±${FAKE_LLM_JITTER_MS} ms, CPU hệ thống ${PERF_CPUSET_SYSTEM} / công cụ ${PERF_CPUSET_TOOLS} (${cpu_layout}))"
+    echo "perf.sh: môi trường perf (be ${BE_TAG}, tadss ${TADSS_TAG}, ai ${AI_TAG}, TADSS $([ "$PERF_TADSS_DECISION" = true ] && echo bật || echo tắt), trace ${PERF_TRACE_RATIO}, pool ${PERF_DB_POOL}, auto prepare ${PERF_DB_AUTO_PREPARE}, BE ${PERF_BE_CPUS} CPU, telemetry $([ "$PERF_TELEMETRY" = true ] && echo bật || echo tắt), mạch ngắt $([ "$PERF_TADSS_CIRCUIT" = true ] && echo bật || echo tắt), LLM giả ${FAKE_LLM_DELAY_MS}±${FAKE_LLM_JITTER_MS} ms, chiến lược cọc ${strategies}, CPU hệ thống ${PERF_CPUSET_SYSTEM} / công cụ ${PERF_CPUSET_TOOLS} (${cpu_layout}))"
     # Tag sha bất biến: chỉ kéo image chưa có trên máy, registry trục trặc không làm hỏng lượt đo khi image đã có
     docker compose -f "$stack" pull --quiet --policy missing be tadss ai
     docker compose -f "$stack" "${faults_profile[@]}" up -d --wait
@@ -276,6 +286,8 @@ case "$cmd" in
       echo "  \"telemetry\": \"$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' perf-be | sed -n 's/^Telemetry__Enabled=//p')\","
       echo "  \"tadssCircuit\": \"$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' perf-be | sed -n 's/^TadssConfig__CircuitEnabled=//p')\","
       echo "  \"fakeLlmDelayMs\": $(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' perf-fake-llm | sed -n 's/^FAKE_LLM_DELAY_MS=//p'), \"fakeLlmJitterMs\": $(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' perf-fake-llm | sed -n 's/^FAKE_LLM_JITTER_MS=//p'),"
+      # SP-11: chiến lược cọc của TADSS đọc từ container (luật khách có thiệt hại + tỷ lệ shadow)
+      echo "  \"adverseStrategy\": \"$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' perf-tadss | sed -n 's/^Tadss__Routing__Rules__0__Strategy=//p')\", \"shadowSampleRate\": \"$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' perf-tadss | sed -n 's/^Tadss__Shadow__SampleRate=//p')\","
       echo "  \"traceRatio\": \"$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' perf-be | sed -n 's/^Telemetry__TraceSampleRatio=//p')\","
       # Yếu tố của thí nghiệm E1–E4 (plan 6C 2C): đọc từ container đang chạy, không từ tham số
       echo "  \"tag\": \"${tag}\", \"pgSample\": \"${pg_sample:-none}\", \"fault\": \"${fault}\","
