@@ -17,7 +17,8 @@ ALLOWED_HOSTS = set(SERVICES) | {"smashcourt-test-alloy", "127.0.0.1", "localhos
 # Biến được phép truyền vào: tag image và núm chỉnh lượt đo; không biến nào mang bí mật
 ALLOWED_VARIABLES = {"BE_TAG", "TADSS_TAG", "AI_TAG", "PERF_TADSS_DECISION", "PERF_TRACE_RATIO", "FAKE_LLM_DELAY_MS", "FAKE_LLM_JITTER_MS",
                      "PERF_CPUSET_SYSTEM", "PERF_CPUSET_TOOLS", "PERF_DB_POOL",
-                     "PERF_DB_AUTO_PREPARE", "PERF_BE_CPUS", "PERF_TELEMETRY", "PERF_TADSS_URL", "PERF_TADSS_CIRCUIT"}
+                     "PERF_DB_AUTO_PREPARE", "PERF_BE_CPUS", "PERF_TELEMETRY", "PERF_TADSS_URL", "PERF_TADSS_CIRCUIT",
+                     "PERF_ADVERSE_STRATEGY", "PERF_SHADOW_SAMPLE_RATE"}
 TEXT = (STACK / "docker-compose.yml").read_text(encoding="utf-8")
 
 
@@ -138,3 +139,28 @@ def test_rule_strategies_run_without_decision_cache_like_deploy():
     assert env["Tadss__Strategies__MockAlternative__CacheTtlMinutes"] == "0"
     # RiskAdjusted không cache và từ chối khóa CacheTtlMinutes (khóa lạ ⇒ không khởi động)
     assert not [key for key in env if key.startswith("Tadss__Strategies__RiskAdjusted__CacheTtlMinutes")]
+
+
+STRATEGY_KEY_PREFIXES = ("Tadss__Strategies__Default__OffPeak", "Tadss__Routing__", "Tadss__Shadow__")
+
+
+def test_deposit_strategies_match_deploy_by_default():
+    # P6-95: mặc định perf đo đúng cấu hình chiến lược cọc của bản deploy (giảm cọc giờ thấp điểm, luật khách có thiệt hại, ba strategy chạy trên mọi đơn)
+    env = {key: re.sub(r"\$\{\w+:-([^}]*)\}", r"\1", value) for key, value in _environment("tadss").items() if key.startswith(STRATEGY_KEY_PREFIXES)}
+    assert env["Tadss__Routing__Rules__0__Strategy"] == "RiskAdjustedDecisionStrategy"
+    assert env["Tadss__Shadow__SampleRate"] == "1"
+    deploy = STACK.parents[2] / "SmashCourt-BE" / "deploy" / "docker-compose.yml"
+    if deploy.exists():  # workspace đủ 4 repo: so từng khóa với bản deploy
+        deploy_env = yaml.safe_load(deploy.read_text(encoding="utf-8"))["services"]["tadss"]["environment"]
+        expected = {key: str(value) for key, value in deploy_env.items() if key.startswith(STRATEGY_KEY_PREFIXES)}
+        assert env == expected
+
+
+def test_sp11_default_only_switches_only_the_adverse_rule_and_shadow_sampling():
+    # SP-11 bên A: perf.sh up --strategies default-only ⇒ luật trỏ về Default, shadow lấy mẫu 0 (AdditionalStrategies chỉ hợp lệ khi shadow bật)
+    env = _environment("tadss")
+    assert env["Tadss__Routing__Rules__0__Strategy"] == "${PERF_ADVERSE_STRATEGY:-RiskAdjustedDecisionStrategy}"
+    assert env["Tadss__Shadow__SampleRate"] == "${PERF_SHADOW_SAMPLE_RATE:-1}"
+    script = (STACK.parent / "perf.sh").read_text(encoding="utf-8")
+    assert "PERF_ADVERSE_STRATEGY=DefaultDecisionStrategy; PERF_SHADOW_SAMPLE_RATE=0" in script
+    assert "PERF_ADVERSE_STRATEGY=RiskAdjustedDecisionStrategy; PERF_SHADOW_SAMPLE_RATE=1" in script

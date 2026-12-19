@@ -188,12 +188,12 @@ MockAlternative không bao giờ là đích của luật trên deploy (nó bỏ 
 
 | Panel | Đọc thế nào |
 | :--- | :--- |
-| Mức cọc trung bình theo strategy | Mức cọc của quyết định `APPROVED` theo strategy và vai (`PRIMARY` = khách trả, `SHADOW` = chỉ ghi để so), không tính đường lùi; RiskAdjusted không được nằm dưới Default của cùng nhóm khách |
+| Mức cọc trung bình theo chiến lược | Mức cọc của quyết định `APPROVED` theo strategy và vai (`PRIMARY` = khách trả, `SHADOW` = chỉ ghi để so), không tính đường lùi; RiskAdjusted không được nằm dưới Default của cùng nhóm khách |
 | So song song với Default | Số cặp `PRIMARY` / `SHADOW` theo vai "strategy khác so với Default": `higher` (cao hơn Default), `equal`, `lower` (thấp hơn), `status_changed` (khác trạng thái), `not_comparable` (một bên dùng đường lùi). Ở cả hai giai đoạn chỉ nên thấy `higher` và `equal` |
 | Vi phạm so song song (1 giờ) | `lower` cộng `status_changed` trong 1 giờ; khác 0 là cần xem ngay |
-| Chênh lệch cọc shadow − chính | Phân bố `tadss.shadow.deposit_rate_delta`: giai đoạn shadow dương (RiskAdjusted nâng), giai đoạn PRIMARY âm (Default thấp hơn mức đã nâng) |
+| Chênh lệch cọc: chạy thử trừ thật | Phân bố `tadss.shadow.deposit_rate_delta`: giai đoạn shadow dương (RiskAdjusted nâng), giai đoạn PRIMARY âm (Default thấp hơn mức đã nâng) |
 | Quyết định theo mã lý do | `RISK_ADJUSTED_DEPOSIT` là đơn bị nâng; số này phải gần dự báo offline |
-| Shadow: ghi, lỗi, bị bỏ | Bản `SHADOW` đã ghi, lỗi, bị bỏ do hàng đợi đầy (`dropped`, hàng đợi 256 việc trong bộ nhớ); lỗi hoặc bị bỏ khác 0 là không đạt G-F |
+| Chạy thử: đã ghi, lỗi, bị bỏ | Bản `SHADOW` đã ghi, lỗi, bị bỏ do hàng đợi đầy (`dropped`, hàng đợi 256 việc trong bộ nhớ); lỗi hoặc bị bỏ khác 0 là không đạt G-F |
 
 **Khi có email "Strategy khác cọc thấp hơn Default"** (luật `smashcourt-tadss-shadow-lower`, xét 15 phút): có đơn mà strategy khác Default cho cọc thấp hơn Default hoặc đổi trạng thái. Biểu thức xét theo vai của Default nên đúng ở cả hai giai đoạn: ở shadow là cặp chính Default, shadow `lower`; ở PRIMARY là cặp shadow Default mà Default `higher` (lúc đó `lower` là bình thường); cặp có đường lùi là `not_comparable`, không tính.
 
@@ -228,6 +228,7 @@ Push `develop` hoặc `master` ⇒ CI (test, build, đẩy image `ghcr.io/nguyen
 - **Lệnh runner** (trong `SmashCourt-BE/`): bật / cập nhật `docker compose -f deploy/runner/docker-compose.yml up -d --build`; log `docker logs -f smashcourt-runner-be`. Đăng ký lại (mất volume `smashcourt-runner-*`): `export RUNNER_TOKEN=$(gh api -X POST repos/NguyenThanhTrung-N2T/<repo>/actions/runners/registration-token -q .token)` rồi `docker compose -f deploy/runner/docker-compose.yml run --rm -e RUNNER_TOKEN runner-be register` (mã dùng một lần).
 - `cd.sh` chỉ giữ image đang chạy và bản ngay trước của mỗi service.
 - Repo public: pull request từ fork của mọi người ngoài phải được duyệt mới chạy workflow (`all_external_contributors`).
+- **Làm nóng sau khi khởi động lại** (LT-04, 18/12): ngay sau khi `tadss-runtime` hoặc `smashcourt-be` vừa được tạo lại (CD, `deploy.sh`, khởi động lại Docker), loạt đơn online đồng thời đầu tiên có thể làm các lời gọi TADSS quá thời gian chờ 800 ms, mạch ngắt của BE mở 60 giây và mọi đơn online trong lúc đó cọc 100 % (an toàn, nhưng khách trả nhiều hơn). Trên stack đo, 20 người đặt cùng lúc ngay sau khi khởi động lại ⇒ 378 / 4.241 đơn cọc 100 % trong 61 giây đầu; làm nóng bằng 3 đơn rồi nghỉ 2 phút ⇒ 4.244 / 4.244 đơn đúng cọc. Vì vậy: triển khai vào giờ vắng khách, và sau khi khởi động lại cho đi vài đơn thử (đặt rồi hủy bằng tài khoản thử) hoặc chờ vài phút trước khi mở lại cho khách; theo dõi panel mạch ngắt của BE trên dashboard Vận hành.
 
 ---
 
@@ -413,7 +414,7 @@ bash perf/perf.sh down        # tắt perf, xóa dữ liệu của nó (kết qu
 
 | Lệnh | Tùy chọn chính |
 | :--- | :--- |
-| `up` | `--be/--tadss/--ai TAG` (đo bản khác), `--tadss-off` (SP-06 bên B), `--telemetry-off` (SP-07 bên B), `--trace` (trace 100 %, chỉ lượt phân tích), `--faults` (BE ⇒ Toxiproxy ⇒ TADSS, SP-09), `--llm-delay MS --llm-jitter MS` (mặc định 800 / 200; SP-10A `0 0`), `--db-prepare N` (auto-prepare, mặc định 0 như deploy), `--db-pool N`, `--be-cpus N` (mặc định 2), `--cpu-layout physical\|legacy`, `--pg-locks on\|off`. Mỗi lần `up` đặt lại mọi tùy chọn |
+| `up` | `--be/--tadss/--ai TAG` (đo bản khác), `--tadss-off` (SP-06 bên B), `--telemetry-off` (SP-07 bên B), `--trace` (trace 100 %, chỉ lượt phân tích), `--faults` (BE ⇒ Toxiproxy ⇒ TADSS, SP-09), `--llm-delay MS --llm-jitter MS` (mặc định 800 / 200; SP-10A `0 0`), `--db-prepare N` (auto-prepare, mặc định 0 như deploy), `--db-pool N`, `--be-cpus N` (mặc định 2), `--cpu-layout physical\|legacy`, `--pg-locks on\|off`, `--strategies deploy\|default-only` (mặc định `deploy`: chiến lược cọc như bản deploy, khách có thiệt hại sang RiskAdjusted, ba strategy chạy trên mọi đơn; `default-only`: chỉ Default, bên A của SP-11). Mỗi lần `up` đặt lại mọi tùy chọn |
 | `run <profile>` | Profile: `smoke`, `load` (SP-01), `stress` (SP-02), `spike` (SP-03), `soak` (SP-04), `breakpoint` (SP-05), `ai` (SP-10), `closed`. `--rate N` (hành trình/s; danh nghĩa 19), `--duration`, `--warmup 2m`, `--code SP-xx` (nạp dashboard), `--tag`, `--cooldown 120`, `--pg-sample activity\|locks`, `--fault stop-tadss\|latency\|reset` (cần `up --faults`) hoặc `--fault flag-off` (FI-13: tắt cờ TADSS bằng file cờ của BE giữa pha steady rồi bật lại, đo thời gian có hiệu lực < 2 s; không cần `--faults`), `--limited "lý do"`, `--selftest`, `--allow-battery` (lượt không dùng để kết luận) |
 | `reset` / `status` | Khôi phục hai DB từ mẫu + xóa Redis + kiểm checksum (`run` tự gọi) / tag, commit, trạng thái |
 

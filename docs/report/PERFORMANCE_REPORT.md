@@ -3,7 +3,7 @@
 | | |
 | :--- | :--- |
 | **Dành cho** | Chương "Đánh giá hiệu năng" của báo cáo đồ án; người đọc là hội đồng và giảng viên hướng dẫn |
-| **Trạng thái** | 12/11/2026: SP-01…SP-10 đều có kết quả hợp lệ; nút cổ chai (task 2.27) và tối ưu trước / sau (task 2.28) đã phân tích; P6-55 (Mục 10.2) đã chốt bằng buổi đo lại SP-01 ×3 ngày 13/11 |
+| **Trạng thái** | 12/11/2026: SP-01…SP-10 đều có kết quả hợp lệ; nút cổ chai (task 2.27) và tối ưu trước / sau (task 2.28) đã phân tích; P6-55 (Mục 10.2) đã chốt bằng buổi đo lại SP-01 ×3 ngày 13/11. 17/12/2026: đo lại trên image cuối của bản deploy (SP-01 ×3, FI-13) và đo SP-11 của Epic 6D-C (Mục 6.10). 18/12/2026: đo ban ngày trên cùng image cuối SP-01 ×3, SP-06, SP-07, SP-04 và LT-04, tối 18/12 – rạng sáng 19/12 đo bổ sung SP-04, SP-07 cho đủ mẫu và chạy lại LT-04 có làm nóng (Mục 6.11) |
 | **Nguồn** | Thiết kế, SLO và nhật ký từng buổi đo: [`spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md`](../../spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md) (Phụ lục B.6–B.7, Mục 13 giai đoạn 2C). Cách chạy lại: [`docs/guides/RUNBOOK.md`](../guides/RUNBOOK.md). Danh mục mã kịch bản: [`EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md`](../research/EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md) Mục 4.16 |
 | **Bằng chứng** | [`perf/evidence/PERF-6C-20261111/`](../../perf/evidence/PERF-6C-20261111/manifest.json) (mọi kịch bản tới 12/11) và [`perf/evidence/PERF-6C-20261113/`](../../perf/evidence/PERF-6C-20261113/manifest.json) (SP-01 sau P6-55, Mục 10.2): kết luận, cấu hình, tài nguyên của các lượt dùng trong chương này + `manifest.json` (SHA-256 của mọi file, kể cả mẫu thô không chép vào repo) |
 
@@ -113,6 +113,10 @@ Khôi phục DB + xóa Redis ⇒ kiểm checksum ⇒ nghỉ 120 s cho máy ngu�
 | SP-07 | A/A telemetry | Không đo được chi phí, trừ Đăng nhập p95 +20–110 ms | Mục 6.7 |
 | SP-09 | Lỗi TADSS dưới tải (FI-11, 12, 14) và tắt cờ TADSS dưới tải (FI-13) | **Đạt cả bốn**, SC6 không vi phạm; tắt cờ có hiệu lực sau 0,39 s | Mục 6.8 |
 | SP-10 | AI qua BE | A **Đạt** (p95 19 ms); B chỉ báo cáo | Mục 6.9 |
+| SP-01, FI-13 (17/12) | Đo lại trên image cuối (sau Epic 6D) | Mọi p95 **đạt**, lỗi 0,011 %; FI-13 **đạt** (0,45 s) | Mục 6.10 |
+| SP-11 | Chi phí của strategy rủi ro + shadow (cổng G-E) | **Không đạt**: p95 tăng 16,8 ms (ngưỡng 5 ms) | Mục 6.10 |
+| SP-01, SP-06, SP-07, SP-04 (18–19/12) | Đo lại trên image cuối | SP-01 **đạt** cả p95 lẫn p99 mọi nhóm; SP-06 TADSS thêm khoảng 23 ms vào Đặt sân p95; SP-07 (5 lượt mỗi bên) **đạt**, chi phí telemetry dưới 3 ms; SP-04 hai lượt ghép **đạt** (lượt ngày +7,9 %, lượt tối +14,9 % bộ nhớ, chấp nhận theo P6-97) | Mục 6.11 |
+| LT-04 (18–19/12) | 20 người đặt sân cùng lúc 11 phút | Lượt đầu **không đạt** (378 / 4241 đơn cọc 100 % trong 61 giây đầu sau khi vừa khởi động lại); chạy lại có làm nóng **đạt**: 4.244 / 4.244 đơn đúng mức cọc | Mục 6.11 |
 | SC1 | Thời gian ra quyết định của TADSS | **Đạt**: p95 khoảng 15 ms, p99 khoảng 24 ms phía server (ngưỡng 150 ms) | Lượt SP-01 tối 07/11 |
 
 ### 6.2. Tải danh nghĩa (SP-01)
@@ -220,6 +224,80 @@ LLM giả thay Gemini (người dùng: AI là use case phụ, chỉ dùng model 
 
 - **SP-10A** (LLM giả 0 ms, đo phần xử lý của AI): AI server p95 **19 ms**, p99 24 ms (n = 1 198), 0 lỗi ⇒ **ĐẠT** (ngưỡng 300 ms); toàn chặng qua BE p95: chat 16, gợi ý 25, phân tích 22 ms.
 - **SP-10B** (LLM giả 800 ± 200 ms, chỉ báo cáo): AI server p95 975 ms; chat và phân tích toàn chặng p95 khoảng 996 ms (BE thêm khoảng 15 ms). Gợi ý đặt sân p95 19 ms vì tài khoản thử chưa có lịch sử nên AI trả gợi ý mặc định, không gọi LLM.
+
+### 6.10. Đo lại trên bản cuối và SP-11 (17/12/2026)
+
+Image đúng bản deploy sau Epic 6D: BE `sha-396d5a0`, TADSS `sha-9a110e5` (có `RiskAdjustedDecisionStrategy` là strategy chính cho khách có thiệt hại, shadow ba strategy, giảm cọc giờ thấp điểm), AI `sha-298c683`. Bản deploy và runner tắt trong lúc đo; không chạy việc nặng khác.
+
+**SP-01 tải danh nghĩa ×3 (20:52–21:56).** Ghép 3 lượt, p95 / p99 (ms) phía client:
+
+| Nhóm | p95 | p99 | Số mẫu | Ngưỡng p95 / p99 |
+| :--- | ---: | ---: | ---: | :--- |
+| Đọc | **19,1** | 75,6 | 136 032 | 300 / 800 |
+| Đặt sân | **140,8** | 730,2 | 2 098 | 1000 / 2000 |
+| Đăng nhập | **278,7** | 722,3 | 2 506 | 500 / 1000 |
+| IPN | **74,8** | 282,1 (thiếu mẫu) | 849 | 500 / 1000 |
+| Ghi | **81,1** | 205,1 (thiếu mẫu) | 448 | 500 / 1000 |
+| Lỗi | 0,011 % | | 141 933 | 0,5 % |
+
+Mọi p95 đạt, p99 đạt ở ba nhóm đủ mẫu, lỗi 0,011 %; đợt nghẽn: 1, 2, 0 ở ba lượt (Đăng nhập p95 từng lượt 274, 297, 262 ms). Kết luận gộp là KHÔNG ĐỦ DỮ LIỆU chỉ vì p99 của IPN và Ghi thiếu mẫu (đo buổi tối, như tối 07/11). Xung nhịp trung vị 3323–3355 MHz (p10 2874–2977). So với 13/11 sau P6-55 (Mục 10.2) các con số cùng độ lớn: thêm strategy rủi ro, shadow và hồ sơ rủi ro khách không làm hệ thống chậm đi thấy được ở tải danh nghĩa.
+
+**FI-13 tắt cờ TADSS dưới tải (21:58–22:19),** cách làm như Mục 6.8: cờ có hiệu lực sau **0,45 s** (ngưỡng < 2 s); 161 đơn trong lúc tắt đều cọc 100 %, 0 chờ duyệt, 0 quyết định trùng; sau khi bật lại 25 đơn đi qua TADSS; lỗi request 0 % (47 111 request); SC6 không vi phạm ⇒ **Đạt**. Kết luận chung của lượt là KHÔNG ĐỦ DỮ LIỆU vì vài nhóm ít mẫu, như lượt 20/11.
+
+**SP-11: chi phí của strategy rủi ro và shadow (cổng G-E, 19:00–20:45).** Gửi thẳng TADSS (không qua BE) tải LT-01 50 request/s × 10 phút, thứ tự A, B, B, A trên cùng image. A = chỉ Default; B = cấu hình deploy: khách có thiệt hại sang `RiskAdjustedDecisionStrategy`, mọi đơn chạy thêm shadow ba strategy. Tải theo hỗn hợp thật: 27 % khách thành viên có lịch sử thiệt hại. Script `tests/load/scenarios/sp11.js`.
+
+| Lượt | p95 (ms) | p99 (ms) | Lỗi | Xung nhịp p10 (MHz) |
+| :--- | ---: | ---: | ---: | ---: |
+| A1 | 11,3 | 45,2 | 0 | 3350 |
+| B1 | 25,4 | 86,6 | 0 | 3220 |
+| B2 | 29,9 | 123,6 | 0 | 3159 |
+| A2 | 11,7 | 66,7 | 0 | 3355 |
+| **Gộp A / B** | **11,5 / 28,3** | 52,7 / 99,6 | 0 / 0 | |
+
+- **p95 tăng 16,8 ms, vượt ngưỡng 5 ms ⇒ không đạt G-E.** p50 hai bên như nhau (khoảng 8 ms): phần lớn yêu cầu không chậm đi, chỉ phần đuôi.
+- Hai biến thể báo riêng (một cặp mỗi biến thể, lượt B có xung nhịp thấp hơn nên chỉ để biết độ lớn): mọi khách có thiệt hại p95 11,4 ⇒ 53,6 ms; payload v3 đủ 20 sự kiện p95 16,3 ⇒ 64,2 ms, bên B có 2 lỗi 503 `PERSISTENCE_UNAVAILABLE` và hàng shadow bỏ khoảng 400 việc khi đầy.
+- **Nguyên nhân chính:** ở B mỗi đơn sinh ba bản ghi quyết định (một chính, hai shadow) và ba lần tính, tranh CPU và database với yêu cầu chính trên cùng máy. Chưa có lượt tách riêng phần định tuyến không kèm shadow nên chưa chia được phần nào do strategy rủi ro, phần nào do shadow.
+- **Ý nghĩa thực tế:** đường quyết định vẫn nhanh (p95 dưới 30 ms, xa ngân sách 500 ms, 0 lỗi ở hỗn hợp thật); trên bản deploy lượng đơn thật thấp hơn nhiều 50 request/s. Hướng xử lý nếu cần: giảm tỉ lệ shadow (`Tadss:Shadow`) sau khi đủ dữ liệu so sánh.
+
+### 6.11. Đo lại ban ngày trên bản cuối (18/12/2026)
+
+Cùng image với Mục 6.10, đo từ 09:51 tới 17:18 trên stack đo hiệu năng (bản deploy và runner tắt trong lúc đo, không chạy việc nặng khác, máy không ngủ giữa các lượt). Đo ban ngày để hành trình thanh toán và ghi dữ liệu có đủ mẫu (giờ mở cửa sân 06:00–22:00 quyết định những hành trình này).
+
+**SP-01 tải danh nghĩa ×3 (09:55–10:59), ghép 3 lượt — đạt.** p95 / p99 (ms) phía client: Đọc 16,6 / 29,9 (136.118 mẫu); Đặt sân 104,4 / 202,5 (2.805); Đăng nhập 228,9 / 302,9 (2.503); Thanh toán IPN 53,3 / 110,8 (1.074); Ghi 38,9 / 64,9 (2.206). Lỗi 0,0035 % trên 144.706 request. Lần này mọi nhóm đủ mẫu nên p99 cũng được kết luận (tối 17/12 IPN và Ghi thiếu mẫu).
+
+**SP-06 có / không TADSS (6 lượt A B B A A B, 10:59–13:13).** Ghép 3 lượt mỗi bên, cả hai bên đều đạt:
+
+| Nhóm | Bật TADSS p95 / p99 | Tắt TADSS p95 / p99 |
+| :--- | :--- | :--- |
+| Đặt sân | 93,9 / 136,4 | 71,2 / 117,4 |
+| Đọc | 15,4 / 25,6 | 15,0 / 24,7 |
+| Đăng nhập | 203,0 / 242,9 | 205,3 / 257,2 |
+| Thanh toán IPN | 47,4 / 84,0 | 46,5 / 78,8 |
+| Ghi | 37,3 / 57,3 | 33,3 / 55,5 |
+
+TADSS thêm khoảng 23 ms vào Đặt sân p95, nằm trong khoảng 15–30 ms đã đo ở Mục 6.6; các nhóm khác không đổi.
+
+**SP-07 có / không telemetry (6 lượt, 13:13–15:28).** Chênh lệch p95 dưới 2 ms ở Đọc, Đặt sân, Đăng nhập, Ghi; Thanh toán IPN 46,7 so với 40,5 ms. Kết luận **giới hạn**: mỗi bên chỉ có 961 và 907 mẫu IPN, dưới 1.000 mẫu cần để kết luận p99 của nhóm này; mọi nhóm khác đạt. Tối 18/12 chạy thêm 4 lượt (A B B A, 22:54–00:23) để đủ mẫu; ghép 5 lượt mỗi bên, cả hai bên **đạt** mọi p95 lẫn p99:
+
+| Nhóm | Có telemetry p95 / p99 | Không telemetry p95 / p99 |
+| :--- | :--- | :--- |
+| Đọc | 15,1 / 25,5 | 14,5 / 22,9 |
+| Đặt sân | 94,1 / 136,7 | 93,1 / 128,3 |
+| Đăng nhập | 199,1 / 242,2 | 199,6 / 236,3 |
+| Thanh toán IPN | 45,6 / 84,7 (1.627 mẫu) | 43,1 / 77,6 (1.432 mẫu) |
+| Ghi | 38,5 / 66,9 | 38,8 / 63,2 |
+
+Chênh lệch p95 dưới 3 ms ở mọi nhóm: telemetry không làm méo kết quả. Đăng nhập không còn chậm hơn khi bật telemetry như lần đo tháng 11 (Mục 6.7).
+
+**SP-04 soak 90 phút (15:31–17:06).** Bộ nhớ BE tăng **7,9 %** từ đầu tới cuối (ngưỡng 10 %, **đạt**; lần đo trước +15,5 %, Mục 6.4); số kết nối DB giảm; p95 của Đọc giữ trong khoảng 14,7–16,0 ms suốt 9 cửa sổ 10 phút (hệ số lệch lớn nhất 1,06, ngưỡng 1,2); 0 lỗi trên 282.033 request; mọi SLO p95 / p99 đạt. Kết luận chung **giới hạn** chỉ vì Thanh toán IPN có 662 mẫu (thiếu mẫu cho p99).
+
+**SP-04 lượt thứ hai (21:16–22:52).** Chạy thêm một lượt 90 phút để đủ mẫu Thanh toán IPN. Mọi SLO p95 đạt, 0 lỗi trên 278.210 request, p95 Đọc 14,7 ms. Luật bộ nhớ **không đạt** ở lượt này: working set của BE tăng **14,9 %** (đỉnh 411 MB rồi giảm về 373 MB trước khi hết lượt), trong khi heap .NET dao động 168–232 MB, không có xu hướng tăng; nghĩa là phần tăng nằm ở bộ nhớ hệ điều hành giữ cho tiến trình, không phải rò rỉ đối tượng. Ghép hai lượt (1.280 mẫu IPN) thì mọi SLO p95 / p99 **đạt**. Người dùng chốt (P6-97, 18/12): mức tăng bộ nhớ này không phải vấn đề lớn, SP-04 **coi là đạt**, ngưỡng 10 % giữ nguyên để lần đo sau vẫn so cùng thước.
+
+**LT-04 20 người đặt sân cùng lúc (17:06–17:18) — không đạt.** Kịch bản riêng `tests/load/scenarios/lt04.js` (20 tài khoản STANDARD mới, 11 phút, phút đầu là khởi động), kỳ vọng cọc 50 % hoặc 30 % (giờ thấp điểm). 4.241 đơn, 0 lỗi HTTP, tạo đơn p95 102 ms, p50 60 ms. Mức cọc đúng 3.863 / 4.241 đơn (91,1 %). 378 đơn còn lại đều bị cọc 100 % và đều rơi vào 61 giây đầu: lượt chạy ngay sau khi stack vừa khởi động lại, 14 lần gọi TADSS đầu tiên quá thời gian chờ, mạch ngắt của BE mở 60 giây (mọi đơn online cọc 100 % theo đúng thiết kế an toàn), tới 17:08:08 đơn thử đi qua được và mạch đóng lại; từ đó tới hết lượt không còn đơn sai. Nghĩa là: TADSS vừa khởi động chưa chịu được loạt yêu cầu đồng thời đầu tiên. Trên bản deploy TADSS chạy liên tục nên chỉ gặp ngay sau khi khởi động lại (cập nhật phiên bản); cách xử lý (ví dụ gọi làm nóng trước khi nhận đơn) để người dùng quyết định.
+
+**LT-04 chạy lại có làm nóng (00:23–00:37, 19/12) — đạt.** Cách xử lý chọn: làm nóng trước khi nhận tải (một lượt thử ngắn rồi chờ 2 phút sau khi stack khởi động), không đổi mã vì đang đóng băng; RUNBOOK mục 3 thêm hướng dẫn làm nóng sau khi khởi động lại bản deploy. Kết quả: 4.244 đơn, 0 lỗi HTTP, tạo đơn p95 96 ms, p50 60 ms, **4.244 / 4.244 đơn đúng mức cọc**, 25.464 / 25.464 phép kiểm đạt. Giới hạn còn lại: ngay sau khi khởi động lại mà chưa làm nóng thì loạt yêu cầu đầu tiên vẫn có thể bị cọc 100 % trong khoảng một phút (an toàn cho chi nhánh, chỉ bất lợi cho khách).
+
+**Chế độ nguồn khi đo tối 18/12.** Máy vẫn ở chế độ "Best power efficiency" như các ngày đo khác (Mục 12, Hạn chế); các lượt tối được so với lượt cùng điều kiện và không thấy đợt nghẽn do xung nhịp.
 
 ## 7. Client và server: hai góc nhìn trên p95 / p99
 
@@ -335,6 +413,8 @@ So với tối 07/11 cũng ra cùng kết luận: Đăng nhập p50 / p95 / p99 
 3. Đưa TADSS vào luồng đặt sân tốn **15–30 ms** p95; TADSS ra quyết định p95 khoảng 15 ms; khi TADSS dừng, chậm hay mất kết nối, khách **vẫn đặt được** (cọc 100 %), 0 lỗi, dữ liệu đúng (SC6).
 4. Nút cổ chai hiện tại là **CPU của BE**, gần một nửa dành cho bcrypt khi đăng nhập; đã xử lý bằng P6-55: Đăng nhập nhanh khoảng 2 lần (p95 khoảng 190 ms), CPU BE giảm khoảng 20 %, đuôi Đọc / Ghi / Đặt sân cũng giảm.
 5. Telemetry không làm méo kết quả ở các nhóm chính.
+6. Đo lại trên image cuối (17/12): mọi p95 vẫn đạt, tắt cờ TADSS có hiệu lực sau 0,45 s; riêng chạy strategy rủi ro kèm shadow ba strategy làm p95 của TADSS tăng 16,8 ms (ngưỡng 5 ms, SP-11 không đạt), vẫn xa ngân sách 500 ms.
+7. Đo lại ban ngày (18/12): SP-01 đạt cả p95 lẫn p99 mọi nhóm; soak 90 phút không còn tăng bộ nhớ quá ngưỡng (+7,9 %); 20 người đặt cùng lúc đều được nhận nhanh, nhưng trong khoảng một phút đầu ngay sau khi vừa khởi động lại, TADSS chưa kịp sẵn sàng nên đơn bị cọc 100 % (lượt đầu LT-04 không đạt); chạy lại sau khi làm nóng thì 4.244 / 4.244 đơn đúng mức cọc. Đo bổ sung tối 18/12: SP-07 đủ mẫu và đạt (telemetry tốn dưới 3 ms); soak lượt thứ hai tăng bộ nhớ 14,9 % nhưng không có dấu hiệu rò rỉ, người dùng chốt SP-04 đạt (P6-97).
 
 **Hạn chế.**
 
@@ -365,6 +445,9 @@ Danh sách đầy đủ, SHA-256 và kích thước của mọi file ở [`perf/
 | SP-07 | `SP07-A1` (loại), `B2`, `B3`, `A4`, `A5`, `B6`, `B8`, `A7` + bản gộp |
 | SP-09 | `SP09-stop-tadss`, `SP09-latency`, `SP09-reset` (có `faults.json`, `sc6.json`); sau P6-57: `SP09-p657-stop-tadss-off`, `-on`, `-latency-on`, `-off`, `-reset-on` (gói [`PERF-6C-20261113-SP09`](../../perf/evidence/PERF-6C-20261113-SP09/manifest.json), có `fault-latency.json`); FI-13: `20261120-223153-load-SP09-FI13` |
 | SP-10 | `ai-SP-10-A`, `ai-B` |
+| Bản cuối 17/12 | SP-01: `20261217-205202-load-SP-01-d1217-r1`, `-211428-…-r2`, `-213633-…-r3` + bản gộp `pooled-20261217-205202-load-SP-01-d1217-r1-3runs.json`; FI-13: `20261217-215855-load-SP09-FI13-d1217`; SP-11: `perf/results/sp11/20261217-*` (A1, B1, B2, A2 hỗn hợp thật; A/B mọi khách có thiệt hại; A/B 20 sự kiện). Chưa đóng gói thành gói bằng chứng; mẫu thô giữ trên máy đo |
+| Bản cuối 18/12 (ban ngày) | SP-01: `pooled-20261218-095523-load-SP-01-d1218-r1-3runs.json`; SP-06: `pooled-20261218-110155-load-SP06-d1218-A1-3runs.json`, `pooled-20261218-112421-load-SP06-d1218-B2-3runs.json`; SP-07: `pooled-20261218-131614-load-SP07-d1218-A1-3runs.json`, `pooled-20261218-133850-load-SP07-d1218-B2-3runs.json`; SP-04: `20261218-153121-soak-SP-04-d1218`; LT-04: `20261218-170651-LT-04-full-d1218` (`lt04.json`, `k6.log`). Nhật ký buổi: `perf/results/session-20261218.log` |
+| Bản cuối tối 18/12 – 19/12 | SP-04: `20261218-211615-soak-SP-04-d1218n` + bản gộp `pooled-20261218-153121-soak-SP-04-d1218-2runs.json`; SP-07: `…-load-SP07-d1218-A7`, `-B8`, `-B9`, `-A10` + bản gộp `pooled-20261218-131614-load-SP07-d1218-A1-5runs.json`, `pooled-20261218-133850-load-SP07-d1218-B2-5runs.json`; LT-04: `20261219-002344-LT-04-smoke-d1218w` (làm nóng), `20261219-002559-LT-04-full-d1218w`. Nhật ký: `perf/results/session-20261218-night.log`, `session-20261218-lt04.log` |
 | Phân tích 2.27 | `20261111-014033-load-trace-2.27` (có `bottleneck.json`) |
 | Đối chứng auto-prepare 07/11 | `CTRL-r1…r5`, `AP50-r1…r3` |
 

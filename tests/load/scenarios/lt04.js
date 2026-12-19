@@ -5,7 +5,7 @@
 // Biến môi trường:
 //   BE_URL (mặc định http://localhost:8080), MAILPIT_URL (mặc định http://localhost:8025), LT04_BRANCH_ID (bắt buộc)
 //   LT04_PROFILE = smoke (1 VU × 3 lượt) | full (20 VU, 11 phút, phút đầu là warm-up loại khỏi thống kê)
-//   LT04_EXPECT  = fallback (cờ tắt: cọc 100 %) | tadss (bắt buộc LT04_EXPECTED_RATE, LT04_STRATEGY, LT04_EXPECTED_RATE_SOURCE)
+//   LT04_EXPECT  = fallback (cờ tắt: cọc 100 %) | tadss (bắt buộc LT04_EXPECTED_RATE — một tỷ lệ hoặc nhiều tỷ lệ cách nhau dấu phẩy khi bật giảm cọc giờ thấp điểm —, LT04_STRATEGY, LT04_EXPECTED_RATE_SOURCE)
 //   LT04_ACCOUNTS = "email:password,…" (tài khoản có sẵn); vắng thì đăng ký lt04-{runId}-{i}@lt04.test qua Mailpit
 //   LT04_RUN_ID (mặc định thời điểm chạy), SUMMARY_PATH (file summary JSON, lib/output.js)
 //   LT04_DRY_RESPONSE = file JSON mẫu: chỉ chạy logic kiểm mức cọc trên dữ liệu giả, không gọi BE
@@ -194,7 +194,7 @@ export function handleSummary(data) {
     profile: DRY ? 'dry' : PROFILE,
     expect: expectation.mode || null,
     strategy: expectation.strategy || null,
-    expectedRate: expectation.rate === undefined ? null : expectation.rate,
+    expectedRates: expectation.rates === undefined ? null : expectation.rates,
     expectedRateSource: expectation.rateSource || null,
     customerAssumption: 'hạng STANDARD, tài khoản mới, không lịch sử; đơn đặt rồi hủy ngay, chưa trả tiền',
     accounts: (setupData.accounts || []).length,

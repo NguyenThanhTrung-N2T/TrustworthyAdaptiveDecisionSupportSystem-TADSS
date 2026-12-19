@@ -22,15 +22,17 @@ REQUIRED_CELLS = {
 }
 
 
-def _generate_samples(count: int) -> list[dict]:
+def _generate_samples(count: int, script: str = "lt01.js", env: dict[str, str] | None = None) -> list[dict]:
+    """Sinh `count` payload bằng kịch bản `script` (SAMPLE_ONLY: chỉ in, không gửi); `env` là biến môi trường thêm cho k6 (ví dụ VARIANT của sp11.js)."""
+    flags = [arg for key, value in {"SAMPLE_ONLY": str(count), **(env or {})}.items() for arg in ("-e", f"{key}={value}")]
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "samples.log"
         if shutil.which("k6"):
-            command = ["k6", "run", "-e", f"SAMPLE_ONLY={count}", "--console-output", str(out), "--quiet", str(LOAD_DIR / "scenarios" / "lt01.js")]
+            command = ["k6", "run", *flags, "--console-output", str(out), "--quiet", str(LOAD_DIR / "scenarios" / script)]
         elif shutil.which("docker"):
             command = [
                 "docker", "run", "--rm", "-v", f"{LOAD_DIR}:/load:ro", "-v", f"{tmp}:/out", "-w", "/load", K6_IMAGE,
-                "run", "-e", f"SAMPLE_ONLY={count}", "--console-output", "/out/samples.log", "--quiet", "scenarios/lt01.js",
+                "run", *flags, "--console-output", "/out/samples.log", "--quiet", f"scenarios/{script}",
             ]
         else:
             pytest.skip("cần k6 (binary hoặc docker) để sinh mẫu payload")
@@ -81,3 +83,69 @@ def test_payload_mix_covers_every_cell(samples: list[dict]) -> None:
         local_start = datetime.fromisoformat(body["items"][0]["startTime"])
         weekend = local_start.weekday() >= 5
         assert ("PEAK_WEEKEND" in sample["cells"] or "OFFPEAK_WEEKEND" in sample["cells"]) == weekend, "nhãn ô khớp thứ trong tuần theo giờ chi nhánh"
+
+
+# ── SP-11 (tests/load/scenarios/sp11.js): ba biến thể lịch sử khách trên cùng bộ sinh ─────────────────
+SP11_SAMPLES = 400
+ADVERSE_COUNTERS = ("noShowCount", "lateCancelledCount")
+EVENT_COUNTERS = {
+    "COMPLETED": "completedCount", "NO_SHOW": "noShowCount", "LATE_CANCELLED": "lateCancelledCount",
+    "CANCELLED": "cancelledCount", "PAYMENT_EXPIRED": "paymentExpiredCount",
+}
+
+
+@pytest.fixture(scope="module", params=["real", "all-adverse", "events20"])
+def sp11_samples(request: pytest.FixtureRequest) -> tuple[str, list[dict]]:
+    return request.param, _generate_samples(SP11_SAMPLES, "sp11.js", {"VARIANT": request.param})
+
+
+def _adverse(customer: dict) -> bool:
+    return not customer["isGuest"] and sum(customer["history"].get(counter) or 0 for counter in ADVERSE_COUNTERS) > 0
+
+
+def test_sp11_samples_valid_schema_and_fresh(sp11_samples: tuple[str, list[dict]]) -> None:
+    variant, samples = sp11_samples
+    assert len(samples) == SP11_SAMPLES
+    validator = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
+    invalid = [(index, [error.message for error in validator.iter_errors(sample["body"])][:2]) for index, sample in enumerate(samples)]
+    assert [item for item in invalid if item[1]] == [], f"mọi mẫu {variant} phải hợp lệ schema v3"
+    assert len({sample["body"]["reservationId"] for sample in samples}) == SP11_SAMPLES, "mỗi payload một đơn mới"
+    for sample in samples:
+        body = sample["body"]
+        assert body["channel"] == ("WALK_IN" if body["customer"]["isGuest"] else "ONLINE")
+
+
+def test_sp11_adverse_label_matches_history(sp11_samples: tuple[str, list[dict]]) -> None:
+    variant, samples = sp11_samples
+    for sample in samples:
+        customer = sample["body"]["customer"]
+        label = sample["cells"][-1]
+        expected = "GUEST" if customer["isGuest"] else ("ADVERSE" if _adverse(customer) else "CLEAN")
+        assert label == expected, f"{variant}: nhãn {label} lệch lịch sử"
+    labels = [sample["cells"][-1] for sample in samples]
+    if variant == "real":
+        members = [label for label in labels if label != "GUEST"]
+        share = members.count("ADVERSE") / len(members)
+        assert 0.19 <= share <= 0.35, f"tỷ lệ khách có thiệt hại {share:.2f} lệch xa 0,27"
+        assert "GUEST" in labels, "hỗn hợp thật giữ khách vãng lai của bảng trộn LT-01"
+    else:
+        assert set(labels) == {"ADVERSE"}, f"{variant}: mọi khách phải có thiệt hại"
+
+
+def test_sp11_events20_respects_runtime_rules(sp11_samples: tuple[str, list[dict]]) -> None:
+    variant, samples = sp11_samples
+    for sample in samples:
+        body = sample["body"]
+        events = body["customer"].get("history", {}).get("events")
+        if variant != "events20":
+            assert events is None, f"{variant} không gửi sự kiện"
+            continue
+        assert len(events) == 20, "đủ 20 sự kiện (tối đa của contract)"
+        requested = datetime.fromisoformat(body["requestedAt"])
+        times = [datetime.fromisoformat(event["occurredAt"]) for event in events]
+        assert times == sorted(times, reverse=True), "mới nhất trước"
+        assert all(time < requested for time in times), "mọi sự kiện trước lúc gửi"
+        assert datetime.fromisoformat(body["customer"]["memberSince"]) < times[-1]
+        history = body["customer"]["history"]
+        for kind, counter in EVENT_COUNTERS.items():
+            assert sum(event["type"] == kind for event in events) <= history[counter], f"số sự kiện {kind} vượt {counter}"

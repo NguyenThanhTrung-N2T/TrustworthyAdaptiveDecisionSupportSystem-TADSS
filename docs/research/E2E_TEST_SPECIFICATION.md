@@ -148,7 +148,7 @@ DB của bản deploy chép từ `tadss-dev`, nên có cả dữ liệu thật c
 4. Kiểm giới hạn tốc độ `booking` của BE (vượt ngưỡng trả 429 `OTP_LIMIT_EXCEEDED`, DEPOSIT_APPROVAL_API 3.1) đủ cho số booking của đợt chạy.
 5. Ghi mốc bắt đầu `t_start` của đợt; cuối đợt ghi `t_end`. Bộ truy vấn SC6 chỉ xét dữ liệu trong `[t_start; t_end]`.
 5a. **LT-04** (methodology 4.6; plan 6A-6 Task 14; chạy ở đợt đo hiệu năng P6-71, **không** thuộc đợt Playwright): BE bật kèm Mailpit. Lượt chính thức (cờ bật) trước khi chạy đối chiếu strategy bằng `GET /api/v3/decisions/{id}` của một đơn thử (`execution.strategyName`, `execution.strategyVersion`), lấy tỷ lệ kỳ vọng của hạng STANDARD từ cấu hình strategy của lượt chạy. Lệnh trong `TADSS-Runtime/tests/load` (k6 2.3.0 cùng image của evaluator, container nối mạng `smashcourt-network`):
-   `docker run --rm --network smashcourt-network -v "<tests/load>:/load" -v "<thư mục kết quả>:/out" -w /load/scenarios -e BE_URL=http://smashcourt-be:8080 -e MAILPIT_URL=http://smashcourt-mailpit:8025 -e LT04_BRANCH_ID=<id> -e LT04_PROFILE=full -e LT04_EXPECT=tadss -e LT04_EXPECTED_RATE=<tỷ lệ> -e LT04_STRATEGY="<tên phiên bản>" -e LT04_EXPECTED_RATE_SOURCE="<file@commit khóa>" -e SUMMARY_PATH=/out/lt04.json grafana/k6:2.3.0 run --quiet lt04.js`
+   `docker run --rm --network smashcourt-network -v "<tests/load>:/load" -v "<thư mục kết quả>:/out" -w /load/scenarios -e BE_URL=http://smashcourt-be:8080 -e MAILPIT_URL=http://smashcourt-mailpit:8025 -e LT04_BRANCH_ID=<id> -e LT04_PROFILE=full -e LT04_EXPECT=tadss -e LT04_EXPECTED_RATE=<tỷ lệ, hoặc danh sách như 0.5,0.3 khi bật giảm cọc giờ thấp điểm> -e LT04_STRATEGY="<tên phiên bản>" -e LT04_EXPECTED_RATE_SOURCE="<file@commit khóa>" -e SUMMARY_PATH=/out/lt04.json grafana/k6:2.3.0 run --quiet lt04.js`
    (chạy thử cờ tắt: `LT04_PROFILE=smoke LT04_EXPECT=fallback`; tài khoản có sẵn qua `LT04_ACCOUNTS`). Đạt khi k6 thoát 0 (ngưỡng check), rồi chạy K-SC6 (bước 6) cho khoảng của lượt.
 6. **Chạy bộ kiểm SC6 (K-SC6) sau đợt** (BE-IT-20; plan 6A-6 Task 11): trong `SmashCourt-BE`, đặt biến môi trường rồi chạy `dotnet test SmashCourt-BE.Tests --filter "Category=Staging"`.
    - `SC6_CONNECTION_STRING`: chuỗi kết nối Npgsql tới database `smashcourt` của bản deploy (`127.0.0.1:15432`), nên dùng role chỉ đọc. Cần quyền đọc `public` của BE; quyền đọc `tadss.decision_executions` chỉ phục vụ phần chẩn đoán "quyết định mồ côi", thiếu quyền **hoặc schema `tadss` nằm ở database khác** (trường hợp của bản deploy: schema `tadss` ở database `tadss`) thì báo cáo ghi `orphanCheckError` và các điều SC6 vẫn được kiểm.
@@ -796,9 +796,9 @@ Người thua có thể bị chặn ở bước kiểm DB của BE, ở TADSS (`
 
 ### Nhóm R — chiến lược cọc theo rủi ro (E2E-26…E2E-38)
 
-Thêm 11/12/2026 cho Epic 6D-C (P6-84, P6-87; nội dung tóm tắt từng ca ở [plan 6D-C](../../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md) Mục 6.2 dòng "E2E nhóm R", R1…R13 ứng với E2E-26…E2E-38 theo thứ tự). **Chưa viết bằng Playwright** (task T19).
+Thêm 11/12/2026 cho Epic 6D-C (P6-84, P6-87; nội dung tóm tắt từng ca ở [plan 6D-C](../../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md) Mục 6.2 dòng "E2E nhóm R", R1…R13 ứng với E2E-26…E2E-38 theo thứ tự). Viết bằng Playwright 17/12 (task T19) ở `smashcourt-fe/e2e/specs/risk.spec.ts`; số kỳ vọng tính bằng `e2e/helpers/risk.ts` (mức cọc, `riskAssessment`, câu giải thích viết lại độc lập theo quy tắc của BE, unit test lấy đúng các ca của bộ test BE).
 
-- **Cấu hình TADSS:** giai đoạn **PRIMARY** của [RUNBOOK mục 2.7](../guides/RUNBOOK.md#27-đổi-giai-đoạn-chiến-lược-cọc-shadow--primary): khách có lần không đến hoặc hủy muộn (`HasAdverseHistory`) đi `RiskAdjustedDecisionStrategy` 1.0.0, khách còn lại đi `DefaultDecisionStrategy`, shadow là Default. Bảng `smashcourt-v1`, tham số của `appsettings.json` (bộ S01, P6-93). Kịch bản nhận biến giai đoạn (`shadow` / `primary`): chạy thử dưới giai đoạn shadow thì mọi kỳ vọng mức cọc là của Default (chỉ kiểm dữ liệu dựng, đường đi, thanh toán).
+- **Cấu hình TADSS:** giai đoạn **PRIMARY** của [RUNBOOK mục 2.7](../guides/RUNBOOK.md#27-đổi-giai-đoạn-chiến-lược-cọc-shadow--primary): khách có lần không đến hoặc hủy muộn (`HasAdverseHistory`) đi `RiskAdjustedDecisionStrategy` 1.0.0, khách còn lại đi `DefaultDecisionStrategy`; từ P6-95 cả ba strategy chạy trên mọi đơn: hai strategy không phải strategy chính chạy shadow (Default và MockAlternative khi `RiskAdjusted` là chính, `RiskAdjusted` và MockAlternative khi Default là chính), nên mỗi đơn có một dòng `PRIMARY` và hai dòng `SHADOW` cùng `correlation_id`. Bảng `smashcourt-v1`, tham số của `appsettings.json` (bộ S01, P6-93). Kịch bản nhận biến giai đoạn (`shadow` / `primary`): chạy thử dưới giai đoạn shadow thì mọi kỳ vọng mức cọc là của Default (chỉ kiểm dữ liệu dựng, đường đi, thanh toán).
 - **Khách:** chân dung của plan 6D-C Mục 6.1 (Mục 3.1: `CUS-P*`, `CUS-R*`; `CUS-STD` là khách sạch P0; `CUS-REVIEW` có hai lần không đến như P8). Khách chỉ đọc dọn đơn bằng quyền nhân viên (Mục 4.6).
 - **Số kỳ vọng** tính độc lập bằng helper TypeScript `expectedDepositRate` (T16, sửa 15/12 sau review cuối) từ bảng đóng băng, cho đúng thời gian đặt trước, hạng và giờ chơi của slot, **kể cả suy giảm theo thời gian**: BE luôn gửi sự kiện có ngày cho khách có lịch sử, nên `k` là tổng trọng số `0,5^(tuổi / 180 ngày)` của các sự kiện thiệt hại, tuổi = lúc đặt trừ lúc xảy ra (tối đa 20 sự kiện gần nhất; thiệt hại ngoài danh sách lấy trọng số của sự kiện cũ nhất trong danh sách; `n` không suy giảm). Helper hiện thực trọng số bằng BigInt, khớp từng chữ số với `RiskEventWeightVectors.json` và các ca `time-*` của `RiskAdjustedVectors.json`; kịch bản truyền vào ngày đặt thật (`requestedAt`) và danh sách sự kiện của đơn seed (`historyEvents`). Số phần trăm trong bảng dưới là của file vector **không có sự kiện** (P0…P10, không suy giảm), chỉ để người đọc hình dung: số kỳ vọng thật của lượt chạy thấp hơn một chút tùy tuổi sự kiện lúc đặt (ví dụ không đến cách 3 ngày: 79,48 % thay vì 79,86 %, ca `time-no-show-3d`); Playwright không viết tay số.
 - **Ngày giờ chơi:** kịch bản kỳ vọng mức cao điểm đặt slot ngày thường 17:00–21:00 (thứ Bảy, Chủ nhật cả ngày là cao điểm nên không dùng được cho ca cần giờ thấp điểm).
@@ -807,8 +807,8 @@ Hai kiểm tra đặt tên thêm cho nhóm R (bổ sung Mục 4.3):
 
 | Mã | Kiểm tra |
 | :--- | :--- |
-| **K-RISK(r)** | K-DEC với `strategy_name = RiskAdjustedDecisionStrategy`, `reason_code = RISK_ADJUSTED_DEPOSIT`, `deposit_rate = r`, `deposit_amount = round(F × r)`; `reasons` có id và SHA-256 bảng; có đúng một dòng `role = 'SHADOW'` của Default cùng `correlation_id` với mức cọc thấp hơn; booking có `deposit_explanation` khác `null`, khớp câu khách thấy |
-| **K-BASE(s)** | K-DEC với `strategy_name = s` và `reason_code` của Default (không phải `RISK_ADJUSTED_DEPOSIT`); booking có `deposit_explanation = null`; khi `s` là Default thì không có dòng `SHADOW` (shadow trùng strategy chính được bỏ qua) |
+| **K-RISK(r)** | K-DEC với `strategy_name = RiskAdjustedDecisionStrategy`, `reason_code = RISK_ADJUSTED_DEPOSIT`, `deposit_rate = r`, `deposit_amount = round(F × r)`; `reasons` có id và SHA-256 bảng; `riskAssessment` khớp số kỳ vọng (mức nền, số lần thiệt hại, số đơn đã kết thúc, ngày thiệt hại gần nhất, số lần còn lại); request đã lưu có đúng bộ đếm và danh sách sự kiện có ngày của lịch sử kỳ vọng; có đúng hai dòng `role = 'SHADOW'` (Default với mức cọc thấp hơn, đúng mức và mã lý do nền; MockAlternative) cùng `correlation_id`; booking có `deposit_explanation` khác `null`, khớp câu khách thấy |
+| **K-BASE(s)** | K-DEC với `strategy_name = s` và `reason_code` của Default (không phải `RISK_ADJUSTED_DEPOSIT`); booking có `deposit_explanation = null`; `riskAssessment = null`; có đúng hai dòng `SHADOW` của hai strategy còn lại cùng `correlation_id` (P6-95), dòng của `RiskAdjusted` (chính hay shadow) trùng quyết định nền |
 
 **Câu giải thích** (P6-88, BE soạn từ `riskAssessment`) có dạng "Cọc 79,86 % (mức thường 50 %) vì bạn có 1 lần không đến hoặc hủy sát giờ, gần nhất ngày dd/MM/yyyy. Đến chơi đầy đủ thêm 4 lần nữa thì cọc về mức thường."; kịch bản kiểm phần trăm, mức thường, số lần thiệt hại, ngày (giờ Việt Nam) và số lần còn lại theo `riskAssessment` của quyết định ([DEPOSIT_APPROVAL_API](../../../SmashCourt-BE/docs/api/DEPOSIT_APPROVAL_API.md), trường `depositExplanation`).
 
@@ -828,7 +828,7 @@ Hai kiểm tra đặt tên thêm cho nhóm R (bổ sung Mục 4.3):
 
 **Minh chứng:** ảnh trang kết quả hai đơn; K-DEC.
 
-**Tiêu chí đạt:** hai đơn đúng mức của Default, không có câu giải thích, không có bản `SHADOW`; K-SC6 đạt.
+**Tiêu chí đạt:** hai đơn đúng mức của Default, không có câu giải thích, hai bản `SHADOW` (`RiskAdjusted` trùng nền, MockAlternative); K-SC6 đạt.
 
 **Liên quan:** KPI SC6 · P6-59, P6-80, P6-81 · UT-18 (P0), IT-17 · câu hỏi mở: không.
 
@@ -1069,7 +1069,7 @@ Hai kiểm tra đặt tên thêm cho nhóm R (bổ sung Mục 4.3):
 | :---: | :--- | :--- |
 | 1 | `STAFF-A1` mở chi tiết đơn | Mức cọc, tiền cọc và câu giải thích giống màn của khách |
 | 2 | `MGR-A1` mở chi tiết đơn | Như bước 1 |
-| 3 | `MGR-B1` tìm đơn (danh sách, `GET /api/bookings/{id}`) | Không thấy; API từ chối theo phạm vi chi nhánh |
+| 3 | `MGR-B1` tìm đơn (danh sách theo mã, kể cả truyền chi nhánh của đơn; `GET /api/bookings/{id}`, `GET /api/bookings/details/{id}`) | Danh sách không có đơn (BE thay bộ lọc chi nhánh bằng chi nhánh của người gọi); hai API chi tiết trả 403 `FORBIDDEN` |
 | 4 | Dọn bằng quyền nhân viên; kiểm K-SC6 | 0 vi phạm |
 
 **Minh chứng:** ảnh chi tiết đơn ở ba màn (khách, nhân viên, Quản lý).
@@ -1109,8 +1109,8 @@ Endpoint TADSS là endpoint BE gọi (FE không bao giờ gọi TADSS). Use case
 | E2E-23 | `POST /api/bookings/{bookingId}/approve` (0.0715); VNPay; `POST /api/me/bookings/{id}/cancel`; `/confirm-refund` | `BookingApprovalResolved`, `PaymentSuccess` | `.../override` | BE-UT-10, BE-IT-06, BE-IT-07 | FE-05, FE-09 | UC-BOOKING-03 |
 | E2E-24 | `POST /api/prices/calculate`; `POST /api/bookings/online` (giờ biên, mốc lẻ, quá 12 giờ) | — | `POST /api/v3/decisions` | BE-UT-12, BE-IT-02, BE-IT-12 | FE-12 | UC-BOOKING-01 |
 | E2E-25 | `GET /api/bookings/dashboard-summary`; `GET /api/bookings`; `GET /api/bookings/pending-approval` | mọi sự kiện booking của chi nhánh | — | BE-IT-20 | FE-08, FE-10 | — |
-| E2E-26 | `POST /api/bookings/online` (giờ cao điểm, giờ thấp điểm) | `BookingCreated` | `POST /api/v3/decisions` (Default, không shadow) | BE (T27) | FE-04 | UC-BOOKING-01 |
-| E2E-27 | `POST /api/bookings/online`; `GET /api/me/bookings/{id}` (`depositExplanation`) | `BookingCreated` | `POST /api/v3/decisions` (`RiskAdjusted`, `riskAssessment`; shadow Default) | BE (T25), BE (T27) | FE-04, FE-09 | UC-BOOKING-01 |
+| E2E-26 | `POST /api/bookings/online` (giờ cao điểm, giờ thấp điểm) | `BookingCreated` | `POST /api/v3/decisions` (Default; shadow `RiskAdjusted`, MockAlternative) | BE (T27) | FE-04 | UC-BOOKING-01 |
+| E2E-27 | `POST /api/bookings/online`; `GET /api/me/bookings/{id}` (`depositExplanation`) | `BookingCreated` | `POST /api/v3/decisions` (`RiskAdjusted`, `riskAssessment`; shadow Default, MockAlternative) | BE (T25), BE (T27) | FE-04, FE-09 | UC-BOOKING-01 |
 | E2E-28 | `POST /api/bookings/online` (hai giờ) | `BookingCreated` | `POST /api/v3/decisions` (`RiskAdjusted`) | BE (T25), BE (T27) | FE-04 | UC-BOOKING-01 |
 | E2E-29 | `POST /api/bookings/online` | `BookingCreated` | `POST /api/v3/decisions` (Default) | BE (T25) | FE-04 | UC-BOOKING-01 |
 | E2E-30 | `POST /api/bookings/online`; `POST /api/bookings/{bookingId}/approve`; VNPay | `BookingPendingApproval`, `BookingApprovalResolved`, `PaymentSuccess` | `POST /api/v3/decisions` (`NEED_APPROVAL` của nền); `.../override` | BE-IT-06, BE-IT-07 | FE-05, FE-06 | UC-BOOKING-01, UC-BOOKING-03 |
