@@ -1,8 +1,9 @@
 # plan 6C B4: lệnh nạp mới của `python perf/board.py` chạy trọn (đọc ⇒ state.json ⇒ bản gốc), không đẩy Pushgateway
 import json
+from pathlib import Path
 
 from testboard import board, cli
-from testboard.model import LIMITED, PASSED
+from testboard.model import FAILED, LIMITED, PASSED, CodeResult, SourceResult
 
 
 def _fault_run(path, kind):
@@ -74,3 +75,41 @@ def test_update_loads_three_ci_repos_and_manual_then_writes_one_report(tmp_path,
     assert (isolated_results / "BAO_CAO_MOI_NHAT.html").is_file()
     assert len(list((isolated_results / "reports").iterdir())) == 1
     assert (paths_manual := board.paths.MANUAL_FILE).is_file()   # file ghi nhận tay của repo không bị xóa như thư mục tải CI
+
+
+def _playwright_run(tmp_path, name, files, marker):
+    """Một lượt E2E như reporter của FE: results.json (suite cấp cao = file kịch bản) + BAO_CAO_E2E_MOI_NHAT.html luôn cùng tên."""
+    run = tmp_path / name
+    run.mkdir()
+    suites = [{"title": f"specs/{file}", "file": f"specs/{file}",
+               "specs": [{"title": f"{code} kịch bản", "tests": [{"results": [{"status": status}]}]} for code, status in specs]}
+              for file, specs in files.items()]
+    (run / "results.json").write_text(json.dumps({"suites": suites}), encoding="utf-8")
+    report = tmp_path / "BAO_CAO_E2E_MOI_NHAT.html"
+    report.write_text(marker, encoding="utf-8")
+    return [str(run / "results.json"), "--report", str(report)]
+
+
+def test_playwright_group_run_keeps_other_groups_and_their_own_reports(tmp_path, isolated_results):
+    # 05/12 người dùng: "phần test C ngày mai chạy và ghi phần mới thôi, đừng ghi đè phần A-B"
+    board.save_state({"playwright": SourceResult("playwright", codes={"E2E-02": CodeResult(PASSED)})})   # nguồn gộp trước 05/12
+    (isolated_results / "20261204-171040-playwright").mkdir()
+
+    assert cli.main(["--no-push", "playwright", *_playwright_run(tmp_path, "ab", {
+        "smoke.spec.ts": [("E2E-01", "passed")], "approval.spec.ts": [("E2E-07", "passed")]}, "lượt A+B")]) == 0
+    assert cli.main(["--no-push", "playwright", *_playwright_run(tmp_path, "c", {"today.spec.ts": [("E2E-15", "failed")]}, "lượt C")]) == 0
+
+    state = board.load_state()
+    assert sorted(state) == ["playwright-approval", "playwright-smoke", "playwright-today"]   # nguồn gộp cũ đã bỏ
+    assert state["playwright-smoke"].codes["E2E-01"].state == PASSED
+    assert state["playwright-approval"].codes["E2E-07"].state == PASSED
+    assert state["playwright-today"].codes["E2E-15"].state == FAILED
+    reports = {name: Path(source.report).read_text(encoding="utf-8") for name, source in state.items()}
+    assert reports == {"playwright-approval": "lượt A+B", "playwright-smoke": "lượt A+B", "playwright-today": "lượt C"}
+    assert not (isolated_results / "20261204-171040-playwright").exists()
+
+
+def test_playwright_run_without_codes_changes_nothing(tmp_path, isolated_results, capsys):
+    assert cli.main(["--no-push", "playwright", *_playwright_run(tmp_path, "home", {"home.spec.ts": [("Khung", "passed")]}, "x")]) == 0
+    assert board.load_state() == {}
+    assert "không đổi kết quả" in capsys.readouterr().out

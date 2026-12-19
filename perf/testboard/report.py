@@ -199,9 +199,13 @@ def _href(target: Path, base_dir: Path) -> str:
 def detail_links(sources: dict[str, SourceResult], results_dir: Path) -> list[tuple[str, str, str]]:
     """Báo cáo chi tiết tách riêng (P6-73): (tên, giải thích, link). Chỉ liệt kê file đang có trên máy."""
     links = []
-    e2e = sources.get("playwright")
-    if e2e and e2e.report and Path(e2e.report).is_file():
-        links.append(("Kiểm thử giao diện (E2E)", "từng kịch bản người dùng thao tác trên trang web, từng bước kèm ảnh màn hình",
+    # Mỗi nhóm kịch bản E2E (nguồn playwright-<file>) một link tới báo cáo của lượt đã chạy nhóm đó
+    for name, e2e in sorted(sources.items()):
+        if not name.startswith("playwright-") or not e2e.report or not Path(e2e.report).is_file():
+            continue
+        when = f", kết quả nạp lúc {_vn_time(datetime.fromisoformat(e2e.loaded_at))}" if e2e.loaded_at else ""
+        links.append((f"Kiểm thử giao diện (E2E) {', '.join(sorted(e2e.codes))}",
+                      f"từng kịch bản người dùng thao tác trên trang web, từng bước kèm ảnh màn hình{when}",
                       _href(Path(e2e.report), results_dir)))
     perf = results_dir / PERF_LATEST_NAME
     if perf.is_file():

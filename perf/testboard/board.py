@@ -147,10 +147,16 @@ def push(body: str, url: str = PUSHGATEWAY_URL) -> None:
             raise RuntimeError(f"Pushgateway trả {response.status}")
 
 
-def record(source: SourceResult, raw_files: list[Path], catalog: dict[str, CatalogEntry], push_url: str | None = PUSHGATEWAY_URL) -> tuple[Path, list[MergedCode]]:
-    """Một lượt nạp: đóng dấu thời gian, lưu bản gốc, cập nhật state.json, đẩy bảng (bỏ qua đẩy khi push_url=None)."""
+def record(source: SourceResult, raw_files: list[Path], catalog: dict[str, CatalogEntry], push_url: str | None = PUSHGATEWAY_URL,
+           report_file: Path | None = None) -> tuple[Path, list[MergedCode]]:
+    """Một lượt nạp: đóng dấu thời gian, lưu bản gốc, cập nhật state.json, đẩy bảng (bỏ qua đẩy khi push_url=None).
+    `report_file` (phải nằm trong `raw_files`): báo cáo HTML tự chứa của lượt; nguồn trỏ tới bản đã chép vào thư mục bản gốc, nên lượt sau
+    ghi đè file gốc (vd BAO_CAO_E2E_MOI_NHAT.html của nhóm khác) thì link của nguồn này vẫn đúng lượt của nó."""
     source.loaded_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     target = archive(source, raw_files)
+    if report_file is not None and (target / report_file.name).is_file():
+        source.report = str((target / report_file.name).resolve())
+        (target / "summary.json").write_text(json.dumps(source.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
     if not source.report:
         source.report = target.relative_to(paths.REPO_ROOT).as_posix() if target.is_relative_to(paths.REPO_ROOT) else str(target)
         (target / "summary.json").write_text(json.dumps(source.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
@@ -167,10 +173,24 @@ def record(source: SourceResult, raw_files: list[Path], catalog: dict[str, Catal
     return target, merged
 
 
-def _remove_replaced_archives(source: str, current: Path) -> None:
+def forget(source: str) -> bool:
+    """Bỏ hẳn một nguồn khỏi state.json và xóa bản gốc của nó (vd nguồn `playwright` gộp cũ, từ 05/12 tách theo file kịch bản).
+    Trả True nếu nguồn có trong state."""
+    sources = load_state()
+    if sources.pop(source, None) is None:
+        return False
+    save_state(sources)
+    _remove_replaced_archives(source, None)
+    return True
+
+
+def _remove_replaced_archives(source: str, current: Path | None) -> None:
     """Nạp lại một nguồn thì các bản gốc lần trước của nguồn đó (thư mục `<thời điểm>-<nguồn>`) không còn ai trỏ tới: xóa để perf/results
-    không phình. Dữ liệu đo thô của k6 nằm ở perf/results/k6/, không bị đụng."""
+    không phình. Dữ liệu đo thô của k6 nằm ở perf/results/k6/, không bị đụng. `current=None`: xóa mọi bản gốc của nguồn."""
+    results_dir = current.parent if current is not None else paths.RESULTS_DIR
+    if not results_dir.is_dir():
+        return
     pattern = re.compile(rf"^\d{{8}}-\d{{6}}-{re.escape(source)}$")
-    for old in current.parent.iterdir():
+    for old in results_dir.iterdir():
         if old.is_dir() and old != current and pattern.match(old.name):
             shutil.rmtree(old, ignore_errors=True)

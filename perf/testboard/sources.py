@@ -189,8 +189,8 @@ def read_sc6(path: Path, known: set[str], source: SourceResult) -> SourceResult:
     return source
 
 
-def read_playwright(path: Path, known: set[str], source: SourceResult) -> SourceResult:
-    """Báo cáo JSON của Playwright (E2E-xx, FE-xx): mã lấy từ tên test hoặc tag (vd `E2E-03 đặt sân cọc 30 %`)."""
+def _playwright_source(suites: list[dict], known: set[str], source: SourceResult) -> SourceResult:
+    """Các suite của báo cáo JSON Playwright ⇒ mã lấy từ tên test hoặc tag (vd `E2E-03 đặt sân cọc 30 %`), kết quả lấy lần thử cuối."""
     cases = []
 
     def walk(suite: dict, prefix: str) -> None:
@@ -204,9 +204,35 @@ def read_playwright(path: Path, known: set[str], source: SourceResult) -> Source
         for child in suite.get("suites", []):
             walk(child, f"{prefix} {child.get('title', '')}".strip())
 
-    for suite in json.loads(path.read_text(encoding="utf-8")).get("suites", []):
+    for suite in suites:
         walk(suite, suite.get("title", ""))
     return _codes_from_cases(cases, known, source)
+
+
+def read_playwright(path: Path, known: set[str], source: SourceResult) -> SourceResult:
+    """Cả báo cáo JSON của Playwright (E2E-xx, FE-xx) vào một nguồn."""
+    return _playwright_source(json.loads(path.read_text(encoding="utf-8")).get("suites", []), known, source)
+
+
+def playwright_file_key(suite: dict) -> str:
+    """`specs/approval.spec.ts` ⇒ `approval` (suite cấp cao nhất của báo cáo JSON là một file kịch bản)."""
+    name = Path(str(suite.get("file") or suite.get("title", "")).replace("\\", "/")).name
+    for suffix in (".spec.ts", ".spec.js", ".setup.ts", ".setup.js", ".ts", ".js"):
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
+
+
+def read_playwright_files(path: Path, known: set[str], run: str = "", report: str = "") -> list[SourceResult]:
+    """Mỗi file kịch bản một nguồn `playwright-<file>` (nhóm A `smoke`, nhóm B `approval`…): lượt chỉ chạy một nhóm (vd nhóm C ban ngày)
+    chỉ thay kết quả của nhóm đó, nhóm khác giữ kết quả và báo cáo của lượt đã chạy nó. File không có mã nào (dựng / dọn dữ liệu,
+    kiểm khung) bỏ qua."""
+    sources = []
+    for suite in json.loads(path.read_text(encoding="utf-8")).get("suites", []):
+        source = _playwright_source([suite], known, SourceResult(f"playwright-{playwright_file_key(suite)}", run=run, report=report))
+        if source.codes:
+            sources.append(source)
+    return sources
 
 
 def mark_limited(source: SourceResult, reason: str) -> SourceResult:

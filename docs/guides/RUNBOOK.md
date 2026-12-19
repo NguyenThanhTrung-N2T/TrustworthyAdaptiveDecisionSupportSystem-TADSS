@@ -386,7 +386,7 @@ Trong `TADSS-Runtime/` (một lần: `pip install -r perf/requirements.txt`; t�
 | Evidence Pack | `python perf/board.py evidence evidence/<run_id>` |
 | k6 | `python perf/board.py k6 SP-01 <summary.json \| thư mục lượt \| pooled-*.json> …` (kết luận chính thức theo bản gộp ≥ 3 lượt của B.7.2; nhiều file cho cùng mã giữ trạng thái xấu nhất; lượt hạn chế thêm `--limited "lý do"`) |
 | FI-11…14 dưới tải | `python perf/board.py faults <thư mục lượt SP-09> …`: truyền **mọi** lượt SP-09 cùng lúc (`$(ls -d perf/results/k6/*SP09*)`), vì nạp lại thay cả nguồn |
-| SC6 / Playwright | `python perf/board.py sc6 <file.json>` · `python perf/board.py playwright <report.json> [--report <báo cáo HTML>]` (mã lấy từ tên test, vd `E2E-03 …`; reporter E2E của FE tự gọi lệnh này) |
+| SC6 / Playwright | `python perf/board.py sc6 <file.json>` · `python perf/board.py playwright <report.json> [--report <báo cáo HTML>]` (mã lấy từ tên test, vd `E2E-03 …`; reporter E2E của FE tự gọi lệnh này; mỗi file kịch bản một nguồn `playwright-<file>` nên lượt chỉ chạy một nhóm, vd nhóm C ban ngày, không xóa kết quả nhóm khác; báo cáo HTML được chép theo từng nguồn, bản tổng có một link cho mỗi nhóm) |
 | Chỉ xuất lại báo cáo | `python perf/board.py report` |
 | Sinh lại danh mục / dashboard; kiểm (= CI) | `python perf/board.py catalog` · `dashboards` · `check`. Sửa bảng mã trong methodology thì **phải** chạy `catalog` rồi `check` |
 
