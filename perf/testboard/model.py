@@ -27,7 +27,7 @@ class KpiResult:
 
 @dataclass
 class SourceResult:
-    source: str  # ci-be | ci-tadss | ci-ai | evidence | k6-<mã> | faults | manual | sc6 | playwright
+    source: str  # ci-be | ci-tadss | ci-ai | evidence | k6-<mã> | faults | manual | sc6 | playwright-<file kịch bản>
     commit: str = ""
     run: str = ""
     report: str = ""  # URL lượt CI hoặc thư mục kết quả gốc

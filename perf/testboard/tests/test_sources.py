@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from testboard.model import FAILED, LIMITED, PASSED, CodeResult, SourceResult
-from testboard.sources import mark_limited, read_evidence, read_junit, read_k6, read_playwright, read_sc6, read_trx
+from testboard.sources import mark_limited, read_evidence, read_junit, read_k6, read_playwright, read_playwright_files, read_sc6, read_trx
 
 _TRX_NS = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
 
@@ -159,3 +159,25 @@ def test_playwright_takes_codes_from_titles_and_last_retry(tmp_path, known):
 
     assert source.codes["E2E-01"].state == PASSED  # đạt ở lần thử lại cuối
     assert source.codes["E2E-02"].state == FAILED
+
+
+def _pw_spec(title, *statuses):
+    return {"title": title, "tests": [{"results": [{"status": status} for status in statuses]}]}
+
+
+def test_playwright_files_make_one_source_per_spec_file_and_skip_files_without_codes(tmp_path, known):
+    # 05/12 người dùng: nhóm C chạy riêng (ban ngày) không được ghi đè kết quả nhóm A, B ⇒ mỗi file kịch bản một nguồn
+    path = tmp_path / "results.json"
+    path.write_text(json.dumps({"suites": [
+        {"title": r"setup\seed.setup.ts", "file": "setup/seed.setup.ts", "specs": [_pw_spec("Chuẩn bị: dựng dữ liệu thử", "passed")]},
+        {"title": r"specs\smoke.spec.ts", "file": "specs/smoke.spec.ts", "specs": [_pw_spec("E2E-01 @smoke — đặt sân", "passed")]},
+        {"title": r"specs\approval.spec.ts", "specs": [_pw_spec("E2E-07 — duyệt đồng thời", "failed")]},  # không có "file": lấy từ tiêu đề kiểu Windows
+        {"title": r"specs\home.spec.ts", "file": "specs/home.spec.ts", "specs": [_pw_spec("Khung kiểm thử: trang chủ", "passed")]},
+    ]}), encoding="utf-8")
+
+    sources = read_playwright_files(path, known, run="results", report="r.html")
+
+    assert [source.source for source in sources] == ["playwright-smoke", "playwright-approval"]
+    assert sources[0].codes["E2E-01"].state == PASSED and list(sources[0].codes) == ["E2E-01"]
+    assert sources[1].codes["E2E-07"].state == FAILED
+    assert all(source.run == "results" and source.report == "r.html" for source in sources)

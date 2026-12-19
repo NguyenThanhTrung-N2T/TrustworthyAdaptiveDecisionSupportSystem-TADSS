@@ -8,7 +8,7 @@ from pathlib import Path
 
 from testboard import board, catalog, ci, dashboards, paths, report
 from testboard.model import STATE_NAMES, SourceResult
-from testboard.sources import manual_errors, mark_limited, read_evidence, read_faults, read_junit, read_k6, read_manual, read_playwright, read_sc6, read_trx
+from testboard.sources import manual_errors, mark_limited, read_evidence, read_faults, read_junit, read_k6, read_manual, read_playwright_files, read_sc6, read_trx
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -42,7 +42,7 @@ def _parser() -> argparse.ArgumentParser:
     manual.add_argument("file", type=Path, nargs="?", default=None)
     sc6 = sub.add_parser("sc6", help="nạp báo cáo bất biến booking SC6 của BE (SC6_OUTPUT)")
     sc6.add_argument("file", type=Path)
-    playwright = sub.add_parser("playwright", help="nạp báo cáo JSON của Playwright (E2E, FE)")
+    playwright = sub.add_parser("playwright", help="nạp báo cáo JSON của Playwright (E2E, FE): mỗi file kịch bản một nguồn, nhóm không chạy giữ kết quả cũ")
     playwright.add_argument("file", type=Path)
     playwright.add_argument("--report", type=Path, help="báo cáo HTML có ảnh của lượt (P6-73); bản tổng có link sang")
     return parser
@@ -117,11 +117,18 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "sc6":
         loads.append((read_sc6(args.file, codes, SourceResult("sc6", run=args.file.stem)), [args.file]))
     elif args.command == "playwright":
-        source = SourceResult("playwright", run=args.file.stem, report=str(args.report.resolve()) if args.report else "")
-        loads.append((read_playwright(args.file, codes, source), [args.file]))
+        if board.forget("playwright"):
+            print("playwright: bỏ nguồn gộp cũ (từ 05/12 mỗi file kịch bản một nguồn playwright-<file>)")
+        sources = read_playwright_files(args.file, codes, run=args.file.stem)
+        if not sources:
+            print(f"playwright: {args.file} không có test nào mang mã trong danh mục, không đổi kết quả")
+        raw = [args.file] + ([args.report] if args.report else [])
+        loads.extend((source, raw) for source in sources)
 
     for source, raw in loads:
-        target, merged = board.record(source, raw, known, push_url)
+        # Báo cáo HTML của lượt Playwright được chép theo từng nguồn: lượt sau của nhóm khác ghi đè file gốc mà link không lệch lượt
+        report_file = args.report if args.command == "playwright" else None
+        target, merged = board.record(source, raw, known, push_url, report_file=report_file)
         _report(source, target, merged)
         if source.source.startswith("ci-"):   # bản tải CI nằm trong thư mục tạm của hệ thống, đã chép vào perf/results: xóa để không tồn đọng
             for directory in raw:

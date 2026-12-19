@@ -124,16 +124,18 @@ def test_detail_links_point_at_existing_e2e_and_perf_reports(entries, tmp_path):
     results = tmp_path / "results"
     results.mkdir()
     (results / report.PERF_LATEST_NAME).write_text("x", encoding="utf-8")
-    sources = {"playwright": SourceResult("playwright", report=str(e2e))}
+    sources = {"playwright-approval": SourceResult("playwright-approval", report=str(e2e), loaded_at="2026-12-04T17:35:55+00:00",
+                                                   codes={"E2E-08": CodeResult(PASSED), "E2E-07": CodeResult(PASSED)})}
 
     page = report.render(entries, sources, _NOW, results)
 
     assert "Báo cáo chi tiết" in page
     assert "href='../fe/BAO_CAO_E2E_MOI_NHAT.html'" in page
+    assert "Kiểm thử giao diện (E2E) E2E-07, E2E-08" in page and "kết quả nạp lúc 00:35 05/12/2026" in page
     assert f"href='{report.PERF_LATEST_NAME}'" in page
 
 
 def test_detail_links_skip_missing_files(entries, tmp_path):
-    sources = {"playwright": SourceResult("playwright", report=str(tmp_path / "khong-co.html"))}
+    sources = {"playwright-smoke": SourceResult("playwright-smoke", report=str(tmp_path / "khong-co.html"))}
     assert report.detail_links(sources, tmp_path) == []
     assert "Báo cáo chi tiết" not in report.render(entries, sources, _NOW, tmp_path)
