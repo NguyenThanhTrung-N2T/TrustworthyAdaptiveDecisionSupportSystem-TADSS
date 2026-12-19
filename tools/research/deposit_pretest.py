@@ -13,7 +13,7 @@ Cách đo (giống nhau cho mọi chiến lược):
 - Mọi tham số học (trọng số hồi quy, tỷ lệ của bảng tra, hệ số k) chỉ lấy từ tập huấn luyện. Tham số cố định chọn trước khi chạy, không chỉnh theo kết quả.
 
 Chạy: `python -I tools/research/deposit_pretest.py` (tải dữ liệu nếu thiếu, ghi `tools/research/results/deposit_pretest.json`);
-`--check` chạy lại và so với tệp kết quả đã commit. Hướng dẫn và giới hạn: `tools/research/README.md`.
+`--check` chạy lại và so với tệp kết quả đã commit. Hướng dẫn và giới hạn: `docs/planning/PROPOSAL_KHOA_LUAN.md` Phụ lục C.
 """
 from __future__ import annotations
 

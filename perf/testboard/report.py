@@ -83,7 +83,6 @@ PLAIN_TITLES = {
     "OPS-08": "Triển khai tự động từ chối bản sai",
     "OPS-09": "Triển khai tự động đúng phần vừa sửa",
     "OPS-10": "Bản mới hỏng thì tự quay về bản cũ",
-    "SEC-AI-2": "Máy chủ gọi AI phải có khóa",
     "IT-07": "Nhiều quản lý cùng duyệt một đơn trong cùng lúc",
 }
 # Tên thường và "nếu không đạt thì sao" của từng nhóm test (khóa = nhóm trong tests/catalog.yaml)

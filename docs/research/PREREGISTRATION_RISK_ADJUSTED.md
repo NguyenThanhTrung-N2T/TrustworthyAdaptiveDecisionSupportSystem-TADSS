@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Trạng thái** | Đăng ký trước của Epic 6D-C (T11, 13/12/2026). **Tập kiểm tra chưa được mở.** T12 mở đúng một lần bằng script ở Mục 7, sau khi tài liệu này và script đã được commit (commit hash điền ở Mục 9). Không sửa tài liệu này sau khi mở tập kiểm tra; mọi sai lệch ghi thành phụ lục có ngày. |
 | **Sở hữu** | Tham số đã chọn và quy tắc chọn, luật kết luận viết thành điều kiện kiểm được, phiên bản dữ liệu, nhóm so sánh, script mở tập kiểm tra và mã băm, bảng độ nhạy `HalfLifeDays` với tham số đã chọn (P6-93) |
-| **Không sở hữu** | Thiết kế strategy, cổng G-A…G-F và lịch: [plan 6D-C](../../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md) Mục 3, 4, 5; danh mục mã test: [methodology](EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md) |
+| **Không sở hữu** | Thiết kế strategy, cổng G-A…G-F và lịch: plan 6D-C (`spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md`) Mục 3, 4, 5; danh mục mã test: [methodology](EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md) |
 
 ## 1. Câu hỏi
 

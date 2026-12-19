@@ -1,9 +1,9 @@
 # ADR-015: Strategy C# `RiskAdjusted` chọn theo định tuyến, PRIMARY bắt buộc cho khách có thiệt hại
 
-> Epic 6D-C (Phase 6). Thay hướng của [ADR-014](ADR-014-policy-as-data.md) (bộ máy chính sách dạng dữ liệu, **thu hồi** 10/12/2026). Các mã P6-xx dưới đây là quyết định trong [`spec/PHASE6_DESIGN_SPEC.md`](../../../spec/PHASE6_DESIGN_SPEC.md) Mục quyết định; thiết kế, cổng và task ở [plan 6D-C](../../../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md).
+> Epic 6D-C (Phase 6). Thay hướng của [ADR-014](ADR-014-policy-as-data.md) (bộ máy chính sách dạng dữ liệu, **thu hồi** 10/12/2026). Các mã P6-xx dưới đây là quyết định trong [`spec/PHASE6_DESIGN_SPEC.md`](../../../spec/PHASE6_DESIGN_SPEC.md) Mục quyết định; thiết kế, cổng và task ở plan 6D-C (đã gộp vào spec tổng ngày 19/12/2026; bản cũ `spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md` tra bằng `git show eb00df3:<đường dẫn>`).
 
 ## Trạng thái
-**Đã duyệt, đã hiện thực trong mã (13/12/2026); chưa chạy trên bản deploy.** `RiskAdjustedDecisionStrategy` 1.0.0, điều kiện định tuyến `HasAdverseHistory` và contract v3.0.0 đã có trong mã (nhánh `feat/phase-6d-risk-strategy`). Bản deploy vẫn chỉ dùng Default; giai đoạn shadow (task T17) và PRIMARY (task T20) theo [RUNBOOK mục 2.7](../../guides/RUNBOOK.md#27-đổi-giai-đoạn-chiến-lược-cọc-shadow--primary).
+**Đã duyệt, đã hiện thực (13/12/2026) và đang chạy trên bản deploy (từ 16/12/2026).** `RiskAdjustedDecisionStrategy` 1.0.0, điều kiện định tuyến `HasAdverseHistory` và contract v3.0.0 nằm trên `develop` (PR #22, gộp 19/12). Giai đoạn shadow chạy 15/12 (OPS-13 lần 1, cổng G-F đạt); từ 16/12 luật `adverse-history` đưa `RiskAdjusted` lên PRIMARY cho khách có thiệt hại, khách còn lại dùng Default, cả ba strategy chạy song song (MockAlternative chỉ ở shadow, P6-95). Diễn tập quay về shadow rồi trở lại PRIMARY trên deploy đạt 19/12 (OPS-13), lượt đánh giá đầy đủ `EV-20261218-EVAL-full-r1` đạt; chi phí hiệu năng của shadow (SP-11) chấp nhận đạt theo P6-98. Cách đổi giai đoạn: [RUNBOOK mục 2.7](../../guides/RUNBOOK.md#27-đổi-giai-đoạn-chiến-lược-cọc-shadow--primary).
 
 ## Bối cảnh
 - **Mức cọc không phân biệt rủi ro.** `DefaultDecisionStrategy` 2.2.0 là bảng tra tĩnh theo hạng khách và giờ; trên 118.674 đơn khách sạn của lượt đánh giá thực tế mọi đơn được duyệt ra đúng một mức cọc 50 % (bằng chứng ở ADR-014 Mục Bối cảnh). Khách đã từng không đến hay hủy sát giờ trả cùng mức cọc với khách sạch, trừ khi đủ nhiều lần để bị chờ duyệt / từ chối.
@@ -25,7 +25,7 @@
 | P6-86, P6-89 | **Contract v3.0.0 thay hẳn v2** (phiên bản lớn theo INTEGRATION_SPEC Mục 6): request thêm `customer.history.events` (tối đa 20 sự kiện có ngày), phản hồi thêm `riskAssessment` (chỉ `RiskAdjusted` điền, chỉ khi nâng cọc); request dạng v2 cũ vẫn hợp lệ trên `/api/v3` và cho cùng quyết định |
 | P6-88 | **Giải thích và theo dõi:** BE soạn câu tiếng Việt từ `riskAssessment`, lưu `bookings.deposit_explanation`, khách và nhân viên thấy; TADSS xuất metric so song song (`tadss.shadow.comparisons`, `tadss.shadow.deposit_rate_delta`, `tadss.decision.deposit_rate`), dashboard Vận hành có nhóm "Chiến lược cọc" và cảnh báo "Strategy khác cọc thấp hơn Default" tính theo vai của Default |
 
-Chi tiết công thức, tham số và bảng: [SAS Mục 4.3](../SOFTWARE_ARCHITECTURE_SPECIFICATION.md#43-strategy-v2-tham-số-mặc-định-chỉnh-qua-cấu-hình), [`CONFIGURATION_REFERENCE.md`](../../guides/CONFIGURATION_REFERENCE.md#tadssstrategiesriskadjusted), plan 6D-C Mục 3.
+Chi tiết công thức, tham số và bảng: [SAS Mục 4.3](../SOFTWARE_ARCHITECTURE_SPECIFICATION.md#43-strategy-v2-tham-số-mặc-định-chỉnh-qua-cấu-hình), [`CONFIGURATION_REFERENCE.md`](../../guides/CONFIGURATION_REFERENCE.md#tadssstrategiesriskadjusted), plan 6D-C Mục 3 (đã gộp).
 
 ## Hệ quả
 **Tích cực**

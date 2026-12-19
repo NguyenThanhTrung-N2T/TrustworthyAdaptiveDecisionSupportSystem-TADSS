@@ -252,7 +252,7 @@ Pha warm-up 1 phút bị loại khỏi thống kê. Kết quả kèm dashboard G
 
 ### 4.8. FE & E2E (smashcourt-fe, Playwright)
 
-**Bỏ MSW (02/12/2026, P6-69):** không dựng MSW; FE-02 bỏ; các ca ghi *MSW (P6)* chạy trên *E-STAGING* bằng Playwright cùng đợt E2E (Phase 7, T7.3). E2E-15…E2E-25 (kịch bản nặng nghiệp vụ) thêm cùng ngày. E2E-26…E2E-38 (nhóm R, chiến lược cọc theo rủi ro của Epic 6D-C, cấu hình PRIMARY; [plan 6D-C](../../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md) Mục 6.2) thêm 11/12/2026.
+**Bỏ MSW (02/12/2026, P6-69):** không dựng MSW; FE-02 bỏ; các ca ghi *MSW (P6)* chạy trên *E-STAGING* bằng Playwright cùng đợt E2E (Phase 7, T7.3). E2E-15…E2E-25 (kịch bản nặng nghiệp vụ) thêm cùng ngày. E2E-26…E2E-38 (nhóm R, chiến lược cọc theo rủi ro của Epic 6D-C, cấu hình PRIMARY; plan 6D-C (`spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md`) Mục 6.2) thêm 11/12/2026.
 
 **Môi trường:** *CI* là pipeline của `smashcourt-fe`; *MSW (P6)* là FE chạy với Mock Service Worker chặn mọi request tới BE theo `DEPOSIT_APPROVAL_API.md`, không có BE, TADSS hay VNPay thật (Phase 6, T6.15); *E-STAGING* như Mục 2 (W13–W15). Hiện trạng 12/10/2026: `smashcourt-fe` chưa có test tự động (CI chạy `npm run lint` và `npm run build`); Playwright và MSW được thêm ở T5.25/T6.15. Các ca FE-03…FE-10 là luồng giao diện chạy bằng Playwright trên MSW. Ca nào phụ thuộc câu hỏi mở gắn nhãn **(Qn)** như Mục 4.7. Cột *Task* theo [`BACKLOG_SPRINTS.md`](../planning/BACKLOG_SPRINTS.md) Epic 6B (SV2).
 
@@ -323,7 +323,7 @@ Mỗi kịch bản E2E lưu video, trace Playwright và correlation id để tra
 | RP-01 | Xuất booking từ DB SmashCourt của bản deploy bằng truy vấn chỉ đọc, ẩn danh hóa, dựng request v3, chạy qua TADSS với cấu hình định tuyến chuẩn | Phân bố trạng thái, mức cọc theo hạng/khung giờ; 0 lỗi contract |
 | RP-02 | So sánh chính sách cọc 100% tĩnh với chính sách của TADSS trên cùng tập booking | Cọc trung bình, tỷ lệ cần duyệt, số tiền giữ được trên các booking có nhãn NO_SHOW (chỉ mang tính mô tả, xem Mục 8) |
 | RP-03 | Epic 6D-C, trước khi `RiskAdjusted` ra quyết định thật: phát lại 255 quyết định thật của `DefaultDecisionStrategy` 2.2.0 (PRIMARY không fallback, tạo trước 08/12/2026, `correlation_id NOT LIKE '6d-%'`) qua `/api/v3` trên bản deploy (`perf/evidence/6D-R1-20261211/replay.py`) | 255/255 trùng trạng thái, tỷ lệ cọc, `reasonCode` và `strategyName` với quyết định đã lưu (request dạng v2 cũ cho cùng quyết định trên v3) |
-| RP-04 | Epic 6D-C, giai đoạn shadow (T17): phát lại cùng tập cộng E2E và đơn thật, ≥ 300 quyết định, `RiskAdjusted` chạy shadow; tính lại offline bằng `tools/evidence/risk_table.py` trên cùng request | Cổng G-F của [plan 6D-C](../../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md) Mục 4.1: bản `SHADOW` trùng 100 % tính lại offline, 0 lỗi strategy, 0 bản bị bỏ (`dropped`), ghép cặp PRIMARY / SHADOW ≥ 99 %, số đơn bị nâng > 0 và đúng dự báo offline |
+| RP-04 | Epic 6D-C, giai đoạn shadow (T17): phát lại cùng tập cộng E2E và đơn thật, ≥ 300 quyết định, `RiskAdjusted` chạy shadow; tính lại offline bằng `tools/evidence/risk_table.py` trên cùng request | Cổng G-F của plan 6D-C (`spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md`) Mục 4.1: bản `SHADOW` trùng 100 % tính lại offline, 0 lỗi strategy, 0 bản bị bỏ (`dropped`), ghép cặp PRIMARY / SHADOW ≥ 99 %, số đơn bị nâng > 0 và đúng dự báo offline |
 
 **Cách chạy (bước (e) của chế độ đánh giá, Mục 6.1; gói 5.6):**
 
@@ -398,14 +398,14 @@ Mỗi kịch bản E2E lưu video, trace Playwright và correlation id để tra
 
 | ID | Kiểm chứng | Ai chạy | Xây dựng |
 | :--- | :--- | :--- | :--- |
-| DOC-1 | Mọi file trong `docs/**` và các README/CLAUDE.md của repo có đúng một dòng trong bảng kiểm kê ở `docs/README.md` (mục lục tài liệu; trước 20/11/2026 nằm ở `README.md` gốc), nhóm `hiện hành` hoặc `lịch sử`; file lịch sử dạng markdown mở đầu bằng banner `> **Tài liệu lịch sử**` | tự động (`tools/docs/check_docs.py`: CI, bước (a)) | P5 |
+| DOC-1 | Mọi file trong `docs/**` và các README/CLAUDE.md của repo có đúng một dòng trong bảng kiểm kê ở `README.md` gốc (mục "Bảng kiểm kê"; 20/11 – 19/12/2026 nằm ở `docs/README.md`, nay đã gộp), nhóm `hiện hành` hoặc `lịch sử`; file lịch sử dạng markdown mở đầu bằng banner `> **Tài liệu lịch sử**` | tự động (`tools/docs/check_docs.py`: CI, bước (a)) | P5 |
 | DOC-2 | Tài liệu hiện hành không mô tả như hiện tại những thứ đã gỡ (danh sách `REMOVED_TERMS`): mỗi lần xuất hiện phải nằm trong file lịch sử hoặc trên dòng nói về quá khứ/cấm (`gỡ`, `đã bỏ`, `thay cho`, `thay bằng`, `không còn`, `không dùng`, `cấm`, `phase4-baseline`, `lịch sử`). Đoạn văn kể lại một quyết định cũ mà không có dấu hiệu quá khứ (ví dụ "MediatR cung cấp pipeline…" trong một ADR) là vi phạm, trừ khi cả file là tài liệu lịch sử; cách xử lý là phân loại lại file hoặc viết lại câu, không thêm từ khóa cho lọt | tự động (như DOC-1) | P5 |
 | DOC-3 | Mọi link nội bộ tương đối trong markdown của repo trỏ tới file tồn tại; `#anchor` khớp tiêu đề (slug GitHub); link ra ngoài repo và link http không kiểm | tự động (như DOC-1) | P5 |
 | DOC-4 | Bảng `docs/guides/CONFIGURATION_REFERENCE.md` khớp hai chiều với các `Options` có `SectionName` `Tadss:*` trong mã | tự động (unit test) | P5 |
 
 ### 4.16. Epic 6C — đóng gói, CD, quan sát, bảo mật và hiệu năng cả hệ thống (Phase 6)
 
-Các mã của [plan 6C](../../spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md) (Mục 4). Phạm vi là SmashCourt-BE, TADSS-Runtime và SmashCourt-AI chạy cùng nhau, không thuộc lượt đánh giá TADSS đơn lẻ. Danh mục máy đọc sinh từ các bảng của Mục 4: [`tests/catalog.yaml`](../../tests/catalog.yaml); kết quả xem ở dashboard "Kiểm thử" (`perf/`).
+Các mã của plan 6C (`spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md`) (Mục 4). Phạm vi là SmashCourt-BE, TADSS-Runtime và SmashCourt-AI chạy cùng nhau, không thuộc lượt đánh giá TADSS đơn lẻ. Danh mục máy đọc sinh từ các bảng của Mục 4: [`tests/catalog.yaml`](../../tests/catalog.yaml); kết quả xem ở dashboard "Kiểm thử" (`perf/`).
 
 **OPS — Đóng gói và CD**
 
@@ -421,7 +421,7 @@ Các mã của [plan 6C](../../spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md)
 | OPS-08 | CD từ chối khi sha sai dạng, image `sha-<7>` không có trên GHCR hoặc nhãn revision lệch sha | CD (`deploy/cd.sh`, thoát 3) | P6 |
 | OPS-09 | CD triển khai đúng service vừa push (service khác không khởi động lại), kiểm health + smoke chỉ đọc | CD | P6 |
 | OPS-10 | Bản mới hỏng ⇒ tự quay về bản trước và kiểm lại (thoát 1); quay về cũng hỏng ⇒ `UNSAFE` (thoát 2) | CD (diễn tập) | P6 |
-| OPS-12 | Deploy R1 hai bước (Epic 6D-C, P6-83): bước 1 mã R1 với `ApplyMigrationsOnStartup` `"false"` chạy trên schema cũ, phát lại 255 quyết định trùng; bước 2 `pg_dump` + thử khôi phục, áp script Up của `RemovePolicyEngineSchema`, kiểm `__EFMigrationsHistory` và bảng `decision_executions` | thủ công ([plan 6D-C](../../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md) Mục 9) | P6 |
+| OPS-12 | Deploy R1 hai bước (Epic 6D-C, P6-83): bước 1 mã R1 với `ApplyMigrationsOnStartup` `"false"` chạy trên schema cũ, phát lại 255 quyết định trùng; bước 2 `pg_dump` + thử khôi phục, áp script Up của `RemovePolicyEngineSchema`, kiểm `__EFMigrationsHistory` và bảng `decision_executions` | thủ công (plan 6D-C (`spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md`) Mục 9) | P6 |
 | OPS-13 | Đổi giai đoạn chiến lược cọc (chỉ Default ⇒ shadow ⇒ PRIMARY) chỉ bằng biến môi trường `Tadss__Routing__*`, `Tadss__Shadow__*` và tạo lại container cùng image (`deploy/cd.sh tadss <sha>`), cờ `EnableTadssDecision` tắt trong lúc đổi; sau khi đổi khách sạch đi Default, khách có thiệt hại đi `RiskAdjusted`; quay về giai đoạn trước được | thủ công ([RUNBOOK mục 2.7](../guides/RUNBOOK.md#27-đổi-giai-đoạn-chiến-lược-cọc-shadow--primary)) | P6 |
 
 Mã OPS-11 (bật bộ máy chính sách dạng dữ liệu trên bản deploy, 08/12/2026) đã thu hồi khi gỡ bộ máy đó (P6-79); không dùng lại mã này. Kết quả lượt chạy cũ giữ ở `perf/evidence/6D-DEPLOY-20261208/` làm lịch sử.
@@ -446,9 +446,10 @@ Mã OPS-11 (bật bộ máy chính sách dạng dữ liệu trên bản deploy, 
 | :--- | :--- | :--- | :--- |
 | SEC-BE-7 | CI BE quét gói NuGet có lỗ hổng High/Critical (kể cả gói kéo theo); có ⇒ đỏ | CI BE | P6 |
 | SEC-AI-1 | AI không lộ ra ngoài: không ngrok, cổng host chỉ `127.0.0.1` | thủ công (compose) | P6 |
-| SEC-AI-2 | BE gọi AI phải có khóa xác thực | tự động (làm sau) | P6 |
 | SEC-AI-3 | Khóa Gemini không nằm trong image hay log | CI AI (`check-image.sh`) | P6 |
 | SEC-AI-4 | CI AI quét gói Python có lỗ hổng (`pip-audit`); có ⇒ đỏ | CI AI | P6 |
+
+SEC-AI-2 (BE gọi AI phải có khóa xác thực) đã bỏ khỏi phạm vi ngày 19/12/2026 theo quyết định của người dùng: không làm và không tính vào kết quả. AI chỉ mở trong mạng nội bộ của bản deploy (SEC-AI-1), không ra Internet.
 
 **AI-UT, AI-CT — Kiểm thử SmashCourt-AI**
 

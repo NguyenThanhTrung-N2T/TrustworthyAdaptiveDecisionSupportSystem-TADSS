@@ -31,7 +31,7 @@ Tài liệu này không chọn selector, tên file test hay câu SQL cụ thể;
 
 ### 2.2. Môi trường chạy (bản deploy, P6-70)
 
-> **Từ 03/12/2026 (P6-70):** bản cũ của mục này (ba repo dựng bằng Docker Compose, DB trên Neon `tadss-dev`, Mailpit, VNPay sandbox nhận callback qua ngrok) không còn dùng. Đợt Playwright chạy như dưới đây; cách chạy chi tiết: [plan F17](../../spec/PHASE6_PLAN_6B-F17_PLAYWRIGHT_E2E.md).
+> **Từ 03/12/2026 (P6-70):** bản cũ của mục này (ba repo dựng bằng Docker Compose, DB trên Neon `tadss-dev`, Mailpit, VNPay sandbox nhận callback qua ngrok) không còn dùng. Đợt Playwright chạy như dưới đây; cách chạy chi tiết: plan F17 (`spec/PHASE6_PLAN_6B-F17_PLAYWRIGHT_E2E.md`).
 
 - **FE:** bản production trên Vercel (`https://smashcourt-ai.vercel.app`); trước mỗi đợt ghi commit FE đang chạy.
 - **BE, TADSS, AI:** bản deploy trên máy nhóm (`SmashCourt-BE/deploy/docker-compose.yml`), container `smashcourt-be`, `tadss-runtime`, `smashcourt-ai`. Trình duyệt gọi BE qua ngrok; công cụ test gọi thẳng BE `http://127.0.0.1:8080`, TADSS `http://127.0.0.1:8081`.
@@ -127,7 +127,7 @@ Số cọc kỳ vọng: `depositAmount = round(F × rate)`, VND không có chữ
 
 ### 3.4. Dựng và dọn dữ liệu
 
-1. Dữ liệu thử dựng trên DB của bản deploy bằng lệnh dựng của bộ Playwright ([plan F17](../../spec/PHASE6_PLAN_6B-F17_PLAYWRIGHT_E2E.md) Mục 2): tài khoản theo Mục 3.1 (khách tạo mới mỗi lượt), chi nhánh, sân, giá, dịch vụ, khuyến mãi theo Mục 3.2; lịch sử không tạo được qua giao diện (hạng, `NO_SHOW` cho N2 và `CUS-NOSHOW`, hết hạn thanh toán cho `CUS-EXPIRY`, chân dung `CUS-P*` gồm đơn hoàn tất, không đến, hủy muộn và hủy sớm có hóa đơn, thanh toán, khoản hoàn khớp sổ cái) tạo bằng SQL. Lệnh dựng chạy lại được nhiều lần.
+1. Dữ liệu thử dựng trên DB của bản deploy bằng lệnh dựng của bộ Playwright (plan F17 (`spec/PHASE6_PLAN_6B-F17_PLAYWRIGHT_E2E.md`) Mục 2): tài khoản theo Mục 3.1 (khách tạo mới mỗi lượt), chi nhánh, sân, giá, dịch vụ, khuyến mãi theo Mục 3.2; lịch sử không tạo được qua giao diện (hạng, `NO_SHOW` cho N2 và `CUS-NOSHOW`, hết hạn thanh toán cho `CUS-EXPIRY`, chân dung `CUS-P*` gồm đơn hoàn tất, không đến, hủy muộn và hủy sớm có hóa đơn, thanh toán, khoản hoàn khớp sổ cái) tạo bằng SQL. Lệnh dựng chạy lại được nhiều lần.
 2. Sau đợt: hủy đơn còn mở, khóa tài khoản thử (`INACTIVE`), chuyển chi nhánh thử `INACTIVE`.
 3. Không bao giờ sửa dữ liệu của Neon `main` hay `tadss-dev`; migration mới của DB TADSS không được tự áp (D-05).
 
@@ -796,7 +796,7 @@ Người thua có thể bị chặn ở bước kiểm DB của BE, ở TADSS (`
 
 ### Nhóm R — chiến lược cọc theo rủi ro (E2E-26…E2E-38)
 
-Thêm 11/12/2026 cho Epic 6D-C (P6-84, P6-87; nội dung tóm tắt từng ca ở [plan 6D-C](../../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md) Mục 6.2 dòng "E2E nhóm R", R1…R13 ứng với E2E-26…E2E-38 theo thứ tự). Viết bằng Playwright 17/12 (task T19) ở `smashcourt-fe/e2e/specs/risk.spec.ts`; số kỳ vọng tính bằng `e2e/helpers/risk.ts` (mức cọc, `riskAssessment`, câu giải thích viết lại độc lập theo quy tắc của BE, unit test lấy đúng các ca của bộ test BE).
+Thêm 11/12/2026 cho Epic 6D-C (P6-84, P6-87; nội dung tóm tắt từng ca ở plan 6D-C (`spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md`) Mục 6.2 dòng "E2E nhóm R", R1…R13 ứng với E2E-26…E2E-38 theo thứ tự). Viết bằng Playwright 17/12 (task T19) ở `smashcourt-fe/e2e/specs/risk.spec.ts`; số kỳ vọng tính bằng `e2e/helpers/risk.ts` (mức cọc, `riskAssessment`, câu giải thích viết lại độc lập theo quy tắc của BE, unit test lấy đúng các ca của bộ test BE).
 
 - **Cấu hình TADSS:** giai đoạn **PRIMARY** của [RUNBOOK mục 2.7](../guides/RUNBOOK.md#27-đổi-giai-đoạn-chiến-lược-cọc-shadow--primary): khách có lần không đến hoặc hủy muộn (`HasAdverseHistory`) đi `RiskAdjustedDecisionStrategy` 1.0.0, khách còn lại đi `DefaultDecisionStrategy`; từ P6-95 cả ba strategy chạy trên mọi đơn: hai strategy không phải strategy chính chạy shadow (Default và MockAlternative khi `RiskAdjusted` là chính, `RiskAdjusted` và MockAlternative khi Default là chính), nên mỗi đơn có một dòng `PRIMARY` và hai dòng `SHADOW` cùng `correlation_id`. Bảng `smashcourt-v1`, tham số của `appsettings.json` (bộ S01, P6-93). Kịch bản nhận biến giai đoạn (`shadow` / `primary`): chạy thử dưới giai đoạn shadow thì mọi kỳ vọng mức cọc là của Default (chỉ kiểm dữ liệu dựng, đường đi, thanh toán).
 - **Khách:** chân dung của plan 6D-C Mục 6.1 (Mục 3.1: `CUS-P*`, `CUS-R*`; `CUS-STD` là khách sạch P0; `CUS-REVIEW` có hai lần không đến như P8). Khách chỉ đọc dọn đơn bằng quyền nhân viên (Mục 4.6).
@@ -1154,4 +1154,4 @@ KPI: mọi dòng liên quan SC6; E2E-05 thêm SC5 (minh họa, số đo ở FI-1
 | ~~Cách giả lập SignalR và trang VNPay trên MSW~~ | Bỏ (P6-69); thanh toán giả theo Mục 4.6 | SV2 |
 | ~~Chỉ báo trạng thái kết nối SignalR trên UI~~; cách làm đứt kết nối ở E2E-10 bước 4 | Chỉ báo đã có trong ngăn Thông báo; cách làm đứt chốt khi code F17 | SV2 |
 | Cập nhật tài liệu này theo kết luận Q1–Q11 của SV2 | T5.29 | SV2, SV1 |
-| Hiệu năng E-STAGING không đạt vì nghẽn `LWLock: LockManager` ⇒ xét bật auto-prepare của BE (P6-54, mặc định tắt): chỉ sau khi đạt đủ 5 bước kiểm (kết nối không qua pooler hoặc `No Reset On Close`, bộ test BE với `SMASHCOURT_TEST_DB_MAX_AUTO_PREPARE=50`, E2E-01…14 + K-SC6, LT-04 trước/sau, khởi động lại BE sau mỗi script schema) ở [plan 6C Mục 10.1](../../spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md#101-phương-án-dự-phòng-bật-auto-prepare-p6-54-cho-môi-trường-chạy-e2e-phase-7) | T7.2–T7.4 (khi cần) | SV1 |
+| Hiệu năng E-STAGING không đạt vì nghẽn `LWLock: LockManager` ⇒ xét bật auto-prepare của BE (P6-54, mặc định tắt): chỉ sau khi đạt đủ 5 bước kiểm (kết nối không qua pooler hoặc `No Reset On Close`, bộ test BE với `SMASHCOURT_TEST_DB_MAX_AUTO_PREPARE=50`, E2E-01…14 + K-SC6, LT-04 trước/sau, khởi động lại BE sau mỗi script schema) ở plan 6C Mục 10.1 (`spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md`) | T7.2–T7.4 (khi cần) | SV1 |

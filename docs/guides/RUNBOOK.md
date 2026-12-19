@@ -163,7 +163,7 @@ Muốn sửa FE trên máy mà không dựng BE, TADSS, AI: dùng luôn bản de
 
 ### 2.7. Đổi giai đoạn chiến lược cọc (shadow ⇄ PRIMARY)
 
-TADSS có ba strategy (Default, MockAlternative, RiskAdjusted; [ADR-015](../architecture/adr/ADR-015-risk-adjusted-strategy.md)); strategy nào ra quyết định thật cho đơn nào chỉ do `Tadss:Routing` quyết định, strategy nào chạy thêm ở nền để so do `Tadss:Shadow`. Bản deploy đi qua ba giai đoạn theo [plan 6D-C](../../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md) Mục 3.5 (shadow là T17, PRIMARY là T20; lên PRIMARY chỉ sau khi cổng an toàn G-A, G-E, G-F của plan Mục 4.1 đạt):
+TADSS có ba strategy (Default, MockAlternative, RiskAdjusted; [ADR-015](../architecture/adr/ADR-015-risk-adjusted-strategy.md)); strategy nào ra quyết định thật cho đơn nào chỉ do `Tadss:Routing` quyết định, strategy nào chạy thêm ở nền để so do `Tadss:Shadow`. Bản deploy đi qua ba giai đoạn theo plan 6D-C (`spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md`) Mục 3.5 (shadow là T17, PRIMARY là T20; lên PRIMARY chỉ sau khi cổng an toàn G-A, G-E, G-F của plan Mục 4.1 đạt):
 
 | Giai đoạn | Biến môi trường của `tadss-runtime` trong `SmashCourt-BE/deploy/docker-compose.yml` | Quyết định khách thấy |
 | :--- | :--- | :--- |

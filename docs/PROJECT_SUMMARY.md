@@ -5,7 +5,7 @@
 | **Vai trò** | **File tổng duy nhất** để review, trình bày với hội đồng và bàn giao: Phase 6 (tích hợp cọc TADSS vào SmashCourt, DevOps, hiệu năng) ở Mục 0, Phase 5 (TADSS v2 và hạ tầng kiểm thử) ở Mục 1–9. Chỉ **tóm tắt và dẫn link**; thông số chi tiết nằm ở tài liệu sở hữu (quy tắc "tài liệu sở hữu thắng", [README mục Tài liệu](../README.md#tài-liệu)) |
 | **Phạm vi** | Phase 5 (W05–W08) và Phase 6 (W09–W12) theo kế hoạch v2.1, 4 repo của workspace; Phase 7–9 ở [MASTER_EXECUTION_PLAN](planning/MASTER_EXECUTION_PLAN.md) |
 | **Số liệu tính đến** | Mục 0: 11/11/2026. Mục 1–9: 18/10/2026 (Gate M5), giữ nguyên làm ảnh chụp của Phase 5 |
-| **Nguồn chính** | Phase 6: [`PHASE6_DESIGN_SPEC.md`](../spec/PHASE6_DESIGN_SPEC.md) (P6-01…P6-31), [plan 6C](../spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md) (P6-32…P6-55), [hướng dẫn FE](../spec/PHASE6_FE_HANDOFF.md). Phase 5: [`PHASE5_DESIGN_SPEC.md`](../spec/archive/phase5/PHASE5_DESIGN_SPEC.md) (D-xx, P-xx, R-xx), plan và báo cáo gói ở `spec/archive/phase5/`. Chung: [`MASTER_EXECUTION_PLAN.md`](planning/MASTER_EXECUTION_PLAN.md), [`BACKLOG_SPRINTS.md`](planning/BACKLOG_SPRINTS.md); lệnh chạy: [`RUNBOOK.md`](guides/RUNBOOK.md) |
+| **Nguồn chính** | Phase 6: [`PHASE6_DESIGN_SPEC.md`](../spec/PHASE6_DESIGN_SPEC.md) (P6-01…P6-31), plan 6C (`spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md`) (P6-32…P6-55), hướng dẫn FE (`spec/PHASE6_FE_HANDOFF.md`). Phase 5: `spec/archive/phase5/PHASE5_DESIGN_SPEC.md` (D-xx, P-xx, R-xx), plan và báo cáo gói ở `spec/archive/phase5/`. Chung: [`MASTER_EXECUTION_PLAN.md`](planning/MASTER_EXECUTION_PLAN.md), [`BACKLOG_SPRINTS.md`](planning/BACKLOG_SPRINTS.md); lệnh chạy: [`RUNBOOK.md`](guides/RUNBOOK.md) |
 
 Khi tài liệu này khác tài liệu sở hữu, tài liệu sở hữu đúng; sửa file này theo. Spec, plan và báo cáo của các gói **đã xong** nằm ở `spec/archive/phase5/` (Phase 5) và `spec/archive/phase6/` (gói 6A, 6C-1); `spec/` chỉ còn tài liệu của việc đang làm.
 
@@ -18,9 +18,9 @@ Khi tài liệu này khác tài liệu sở hữu, tài liệu sở hữu đúng
 | Epic | Trạng thái 11/11/2026 | Nội dung | Tài liệu |
 | :--- | :--- | :--- | :--- |
 | **6A** BE (6A-1…6A-6) | ✅ 31/10 | Trạng thái `PENDING_APPROVAL`, đặt online hai transaction (TADSS ngoài transaction), duyệt / từ chối (override), thanh toán thất bại không hủy đơn, hoàn tiền mặt tại chi nhánh, job hết hạn thanh toán / hết hạn duyệt / báo outcome, bộ kiểm bất biến SC6 sau mỗi test HTTP; sau đó P6-31 (ai hủy), N-38…N-42 (đọc lại sau khóa), SC6-7; 6A-7 (P6-68, 30/11): bốn lỗi đua làm lệch sổ tiền (thanh toán lại giữa hai transaction, hủy / xác nhận hoàn đúng lúc IPN của link cũ, ghi đè Payment), cột `bookings.cancel_refund_percent`, luật sổ cái SC6-8…15 | Plan và kết quả từng gói: `spec/archive/phase6/PHASE6_PLAN_6A-*.md`; API BE ↔ FE: `SmashCourt-BE/docs/api/DEPOSIT_APPROVAL_API.md` |
-| **6B** FE | ⏳ đang làm (người làm FE; `develop` `345e89e`, 23/11 còn 14 việc) | Type, API, sự kiện SignalR mới; màn khách, hàng chờ duyệt, nhân viên; lỗi giờ T-7, T-8 đã sửa kèm unit test `node:test` trong CI; còn MSW, Playwright E2E-01…14, nhãn và tiền ở màn nhân viên, hoàn tiền, mã lỗi | [`PHASE6_FE_HANDOFF.md`](../spec/PHASE6_FE_HANDOFF.md) (việc còn lại V1…V14 Mục 4, đã xong Mục 5, hợp đồng chính xác Mục 7) |
-| **6C** DevOps, quan sát, hiệu năng | Phần lớn ✅ (runbook 1.42 xong 17/11; 19/11 báo cáo tổng kết chất lượng cho người đọc không chuyên); 20/11 diễn tập CD 1.41 (OPS-08…10, cả 3 service) và FI-13 dưới tải (cờ có hiệu lực 0,39 s) xong | Image không bí mật trên GHCR, CI ba repo, CD tự triển khai + quay về (`deploy/cd.sh`, runner trong Docker), một bản deploy trên máy nhóm (PostgreSQL cục bộ, ngrok), Grafana Cloud "Vận hành" + cảnh báo email, báo cáo tổng kết `perf/results/BAO_CAO_MOI_NHAT.html` + dashboard "Kiểm thử" local, môi trường đo `perf`, SP-01…SP-10 | [plan 6C](../spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md), [báo cáo hiệu năng](report/PERFORMANCE_REPORT.md), [runbook](guides/RUNBOOK.md) |
-| **6D-C** strategy rủi ro | ⏳ đang làm (mã strategy xong 13/12, chưa chạy shadow / PRIMARY trên deploy) | Thu hồi bộ máy chính sách đợt A (P6-79); `RiskAdjustedDecisionStrategy` 1.0.0 (bảng rủi ro học offline, chỉ nâng cọc so với Default, mã lý do `RISK_ADJUSTED_DEPOSIT`); contract v3.0.0 thay hẳn v2 (P6-89, lịch sử khách có ngày, `riskAssessment`); định tuyến `HasAdverseHistory` ⇒ RiskAdjusted PRIMARY bắt buộc cho khách có thiệt hại (P6-82), triển khai qua giai đoạn shadow; khách thấy giải thích mức cọc, Grafana nhóm "Chiến lược cọc" (P6-88) | [plan 6D-C](../spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md), [ADR-015](architecture/adr/ADR-015-risk-adjusted-strategy.md), [runbook mục 2.7](guides/RUNBOOK.md#27-đổi-giai-đoạn-chiến-lược-cọc-shadow--primary) |
+| **6B** FE | ⏳ đang làm (người làm FE; `develop` `345e89e`, 23/11 còn 14 việc) | Type, API, sự kiện SignalR mới; màn khách, hàng chờ duyệt, nhân viên; lỗi giờ T-7, T-8 đã sửa kèm unit test `node:test` trong CI; còn MSW, Playwright E2E-01…14, nhãn và tiền ở màn nhân viên, hoàn tiền, mã lỗi | `spec/PHASE6_FE_HANDOFF.md` (việc còn lại V1…V14 Mục 4, đã xong Mục 5, hợp đồng chính xác Mục 7) |
+| **6C** DevOps, quan sát, hiệu năng | Phần lớn ✅ (runbook 1.42 xong 17/11; 19/11 báo cáo tổng kết chất lượng cho người đọc không chuyên); 20/11 diễn tập CD 1.41 (OPS-08…10, cả 3 service) và FI-13 dưới tải (cờ có hiệu lực 0,39 s) xong | Image không bí mật trên GHCR, CI ba repo, CD tự triển khai + quay về (`deploy/cd.sh`, runner trong Docker), một bản deploy trên máy nhóm (PostgreSQL cục bộ, ngrok), Grafana Cloud "Vận hành" + cảnh báo email, báo cáo tổng kết `perf/results/BAO_CAO_MOI_NHAT.html` + dashboard "Kiểm thử" local, môi trường đo `perf`, SP-01…SP-10 | plan 6C (`spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md`), [báo cáo hiệu năng](report/PERFORMANCE_REPORT.md), [runbook](guides/RUNBOOK.md) |
+| **6D-C** strategy rủi ro | ⏳ đang làm (mã strategy xong 13/12, chưa chạy shadow / PRIMARY trên deploy) | Thu hồi bộ máy chính sách đợt A (P6-79); `RiskAdjustedDecisionStrategy` 1.0.0 (bảng rủi ro học offline, chỉ nâng cọc so với Default, mã lý do `RISK_ADJUSTED_DEPOSIT`); contract v3.0.0 thay hẳn v2 (P6-89, lịch sử khách có ngày, `riskAssessment`); định tuyến `HasAdverseHistory` ⇒ RiskAdjusted PRIMARY bắt buộc cho khách có thiệt hại (P6-82), triển khai qua giai đoạn shadow; khách thấy giải thích mức cọc, Grafana nhóm "Chiến lược cọc" (P6-88) | plan 6D-C (`spec/PHASE6_PLAN_6D-C_RISK_STRATEGY.md`), [ADR-015](architecture/adr/ADR-015-risk-adjusted-strategy.md), [runbook mục 2.7](guides/RUNBOOK.md#27-đổi-giai-đoạn-chiến-lược-cọc-shadow--primary) |
 
 **Kết quả hiệu năng chính** ([báo cáo](report/PERFORMANCE_REPORT.md)): ở tải danh nghĩa (khoảng 51 request/s) hệ thống đạt mọi SLO p95, 0 % lỗi khi máy ở trạng thái bình thường; gãy ở 2,5 lần tải danh nghĩa (nút cổ chai CPU BE); hồi phục sau spike ×5 trong 30 s; TADSS thêm 15–30 ms vào Đặt sân p95, ra quyết định p95 khoảng 15 ms; khi TADSS dừng / chậm / mất kết nối khách vẫn đặt được (cọc 100 %), dữ liệu đúng (SC6). Năng lực tăng khoảng 2,4 lần so với đầu Phase 6 (P6-53 bỏ index trùng, nút cổ chai chuyển từ khóa PostgreSQL sang CPU BE); P6-55 hạ bcrypt 12 ⇒ 11.
 
@@ -62,10 +62,10 @@ Khi tài liệu này khác tài liệu sở hữu, tài liệu sở hữu đúng
 | Chỉ số                                                   | Giá trị                                                                                                                        | Nguồn                                                          |
 | :------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------- |
 | Unit test                                                | 1874 đạt                                                                                                                       | [README](../README.md) (12/10/2026)                            |
-| Integration test                                         | 240, đạt ở bước (a) của `EV-20261015-EVAL-quick-r2` (15/10/2026, sau các thay đổi của gói 5.7)                                | README, [`PHASE5_REPORT_5.6.md`](../spec/archive/phase5/PHASE5_REPORT_5.6.md) |
+| Integration test                                         | 240, đạt ở bước (a) của `EV-20261015-EVAL-quick-r2` (15/10/2026, sau các thay đổi của gói 5.7)                                | README, `spec/archive/phase5/PHASE5_REPORT_5.6.md` |
 | Pytest                                                   | `tools/evaluation` 257 đạt + 3 bỏ qua (260 khi có Docker/k6); `tools/evidence` 355; `tools/docs` 34 (15/10/2026, sau gói 5.7b) | [Runbook mục 1](guides/RUNBOOK.md)                  |
 | Lượt bản nhanh                                           | `EV-20261015-EVAL-quick-r2` (sau 5.7b): mã thoát 0, đạt mọi tiêu chí áp dụng được, ~30 phút. Lượt `quick-r1` cùng ngày trượt SC7 (kiểm mã báo oan, đã sửa) và SC1 (instance lạnh treo, Mục 8)                                               | Báo cáo 5.6 Mục 3                                              |
-| Mutation (bước d bản đầy đủ, `EV-20261008-EVAL-full-r4`) | MT-01 84,73 %, MT-02 98,32 %, MT-03 74,43 % (ngưỡng 70 %)                                                                      | [`PHASE5_REPORT_5.5.md`](../spec/archive/phase5/PHASE5_REPORT_5.5.md) 3k      |
+| Mutation (bước d bản đầy đủ, `EV-20261008-EVAL-full-r4`) | MT-01 84,73 %, MT-02 98,32 %, MT-03 74,43 % (ngưỡng 70 %)                                                                      | `spec/archive/phase5/PHASE5_REPORT_5.5.md` 3k      |
 | Schemathesis CT-03 bản đầy đủ                            | 6905 ca, 0 lỗi                                                                                                                 | Báo cáo 5.5 3k                                                 |
 | Coverage gộp (unit + integration)                        | dòng 98,4 %, nhánh 89,8 %                                                                                                      | Báo cáo 5.5 3k, 5.6 Mục 3                                      |
 
@@ -73,12 +73,12 @@ Khi tài liệu này khác tài liệu sở hữu, tài liệu sở hữu đúng
 
 | Tiêu chí                                                                                                                      | Trạng thái 18/10/2026                                                                                                                                                                        |
 | :---------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Toàn bộ test case TADSS (UT, IT, CT, FI, LT mức TADSS, MT) đạt trên hạ tầng thật; không còn EF InMemory (đã gỡ ở gói 5.1–5.2) | ✅ kèm một sai lệch đã giải thích: lượt đầy đủ `EV-20261017-EVAL-full-r1` đạt SC1–SC4, SC7, SC8 (73 mã danh mục đạt, 0 trượt); bước (b) có 0,04 % / 0,11 % response 504 ở LT-02 / LT-05 do máy bận (thí nghiệm A/B, [báo cáo 5.7](../spec/archive/phase5/PHASE5_REPORT_5.7.md) Mục 3); chạy lại khi máy rảnh, không nới tiêu chí |
+| Toàn bộ test case TADSS (UT, IT, CT, FI, LT mức TADSS, MT) đạt trên hạ tầng thật; không còn EF InMemory (đã gỡ ở gói 5.1–5.2) | ✅ kèm một sai lệch đã giải thích: lượt đầy đủ `EV-20261017-EVAL-full-r1` đạt SC1–SC4, SC7, SC8 (73 mã danh mục đạt, 0 trượt); bước (b) có 0,04 % / 0,11 % response 504 ở LT-02 / LT-05 do máy bận (thí nghiệm A/B, báo cáo 5.7 (`spec/archive/phase5/PHASE5_REPORT_5.7.md`) Mục 3); chạy lại khi máy rảnh, không nới tiêu chí |
 | Contract v2 đóng băng                                                                                                         | ✅ 11/10/2026 (`2.0.0`, M-07)                                                                                                                                                                |
 | Dashboard, Toxiproxy, k6, Schemathesis, Stryker, bộ sinh báo cáo chạy bằng một lệnh và **đã có lượt đầy đủ**                  | ✅ `EV-20261017-EVAL-full-r1` (17/10/2026, ≈ 3 giờ 25 phút); Evidence Pack chính thức chép vào repo ở lượt đầy đủ cuối trên strategy 2.1.0 |
 | Danh mục kiểm thử toàn hệ thống (BE, FE, E2E) viết xong; API BE ↔ FE đã chốt                                                  | ✅ Danh mục BE-UT-01…07, BE-IT-01…20, FE-01…10, E2E-01…14 (số tại Gate M5; Phase 6 mở rộng thành BE-UT-01…14, BE-IT-01…27, FE-01…12, Mục 5.1); `DEPOSIT_APPROVAL_API.md` review 18/10 (T5.29): R-1…R-8 đã sửa, Q1…Q12 đã chốt |
 
-Task 10 của plan 5.7 đã làm (18/10/2026): phân tích lượt đầy đủ, báo cáo Gate M5 ở [`spec/archive/phase5/PHASE5_REPORT_5.7.md`](../spec/archive/phase5/PHASE5_REPORT_5.7.md). Theo quyết định của người dùng, Evidence Pack chính thức (M-10) chỉ chép vào `docs/research/evidence-packs/{run_id}/` cho lượt đầy đủ cuối cùng trên strategy 2.1.0. Sau Gate: `DefaultDecisionStrategy` 2.1.0 từ chối khách lặp lại việc giữ chỗ không thanh toán (T5.31); review API BE ↔ FE (T5.29).
+Task 10 của plan 5.7 đã làm (18/10/2026): phân tích lượt đầy đủ, báo cáo Gate M5 ở `spec/archive/phase5/PHASE5_REPORT_5.7.md`. Theo quyết định của người dùng, Evidence Pack chính thức (M-10) chỉ chép vào `docs/research/evidence-packs/{run_id}/` cho lượt đầy đủ cuối cùng trên strategy 2.1.0. Sau Gate: `DefaultDecisionStrategy` 2.1.0 từ chối khách lặp lại việc giữ chỗ không thanh toán (T5.31); review API BE ↔ FE (T5.29).
 
 ---
 
@@ -93,66 +93,66 @@ Thứ tự phụ thuộc 5.1 → 5.2 → 5.3 → 5.4 → 5.5 → 5.6 → 5.7 (sp
 - **Làm gì:** chuyển integration test sang Testcontainers (PostgreSQL 16, Redis 7, Toxiproxy); fixture một lượt chạy, mỗi test một database nhân bản từ template; CI tách unit và integration.
 - **Vì sao:** minh chứng phải chạy trên hạ tầng thật, tái lập được trên CI (D-04); EF InMemory bị gỡ khỏi integration test.
 - **Sửa lỗi (phát hiện khi phân tích, sửa ở 5.1):** V-1 (compose truyền sai tên khóa Redis nên container chưa từng dùng Redis) và V-8 (mất kết nối PostgreSQL bị ánh xạ thành 400, nay là 503 `PERSISTENCE_UNAVAILABLE`). Cả hai tìm ra khi đọc mã (spec Mục 2), không phải do hạ tầng thật làm lộ; FI-08 qua Toxiproxy chỉ xác nhận chuỗi exception thật mà bản sửa V-8 xử lý (ghi chú gói 5.1 trong BACKLOG).
-- **Minh chứng:** [plan 5.1](../spec/archive/phase5/PHASE5_PLAN_5.1_TEST_FOUNDATION.md), ghi chú gói 5.1 trong BACKLOG.
+- **Minh chứng:** plan 5.1 (`spec/archive/phase5/PHASE5_PLAN_5.1_TEST_FOUNDATION.md`), ghi chú gói 5.1 trong BACKLOG.
 
 ### 2.2. Gói 5.2a — SDK v2 và strategies v2
 
 - **Làm gì:** kiểu domain v2 (`Reservation` nhiều item, khách vãng lai, lịch sử, `DateTimeOffset` + múi giờ chi nhánh), DTO wire, JSON schema v2, `DefaultDecisionStrategy` 2.0.0 và `MockAlternativeDecisionStrategy` 2.0.0.
 - **Vì sao:** strategy chỉ trả `StrategyDecision`; runtime lo định danh, thời gian, quy đổi tiền, approval window (D-03). SDK chỉ giữ bất biến `endTime > startTime`, giới hạn thời lượng item thành chính sách runtime cấu hình được (P-01, hiện thực ở 5.2b) để PT chạy được mà không sửa SDK; P-02 chốt `channel` = `ONLINE` | `WALK_IN`.
-- **Minh chứng:** [plan 5.2a](../spec/archive/phase5/PHASE5_PLAN_5.2a_SDK_STRATEGIES_V2.md); điểm dừng người dùng review bề mặt SDK (D-06).
+- **Minh chứng:** plan 5.2a (`spec/archive/phase5/PHASE5_PLAN_5.2a_SDK_STRATEGIES_V2.md`); điểm dừng người dùng review bề mặt SDK (D-06).
 
 ### 2.3. Gói 5.2b — Lõi runtime v2
 
 - **Làm gì:** `ApprovalWindowPolicy`, `DepositCalculator`, `RequestHasher` v2, cache `StrategyDecision`, port audit, `DecisionService` v2, phân loại lỗi.
 - **Vì sao:** cache response v1 sai khi response có `approvalExpiresAt` (V-3); map lỗi v1 sai (V-4): `InvalidOperationException` → 400, lỗi PostgreSQL → 500 thay vì 503, mọi `OperationCanceledException` → 504, message của exception 4xx trả thẳng cho client (ca "mất PostgreSQL → 400" là V-8, sửa ở 5.1).
-- **Minh chứng:** [plan 5.2b](../spec/archive/phase5/PHASE5_PLAN_5.2b_RUNTIME_CORE_V2.md); UT-06, UT-10…UT-13.
+- **Minh chứng:** plan 5.2b (`spec/archive/phase5/PHASE5_PLAN_5.2b_RUNTIME_CORE_V2.md`); UT-06, UT-10…UT-13.
 
 ### 2.4. Gói 5.2c — Chuyển hẳn sang v2
 
 - **Làm gì:** migration `20261002101457_DecisionPersistenceV2` (xóa bảng v1, tạo 3 bảng + 6 trigger), `EfDecisionAuditStore`, mở `POST`/`GET /api/v2/decisions`, gỡ toàn bộ v1 (gỡ cả MediatR, BenchmarkRunner theo D-02, D-09), `openapi-v2.yaml` sinh từ mã, baseline public API nháp v2.
 - **Vì sao:** thay thế tại chỗ vì v1 chưa có consumer (D-01); migration nối tiếp để lịch sử trên Neon khớp (D-05); nhận diện tranh chấp idempotency theo `SqlState` + tên constraint (V-5).
-- **Minh chứng:** [plan 5.2c](../spec/archive/phase5/PHASE5_PLAN_5.2c_CUTOVER_TO_V2.md); IT-01…05, IT-15, CT-01, CT-02, FI-08.
+- **Minh chứng:** plan 5.2c (`spec/archive/phase5/PHASE5_PLAN_5.2c_CUTOVER_TO_V2.md`); IT-01…05, IT-15, CT-01, CT-02, FI-08.
 
 ### 2.5. Gói 5.2d — Clean Architecture và SOLID
 
 - **Làm gì:** tách `TADSS.Runtime.Api` thành `TADSS.Application`, `TADSS.Infrastructure`, `TADSS.Runtime.Api`; port tách theo consumer; bỏ hardcode vào Options có validator; bộ test kiến trúc UT-14.
 - **Vì sao:** ranh giới tầng do compiler cưỡng chế, không chỉ dựa vào quy ước (P-03); sửa phụ thuộc ngược (port nằm trong hạ tầng, exception nghiệp vụ nằm ở tầng HTTP).
 - **Ràng buộc:** không đổi hành vi, wire, schema, mã lỗi, ID migration, bề mặt SDK.
-- **Minh chứng:** [plan 5.2d](../spec/archive/phase5/PHASE5_PLAN_5.2d_CLEAN_ARCHITECTURE.md), ADR-013 trong [ARCHITECTURE_DECISION_RECORDS](architecture/ARCHITECTURE_DECISION_RECORDS.md).
+- **Minh chứng:** plan 5.2d (`spec/archive/phase5/PHASE5_PLAN_5.2d_CLEAN_ARCHITECTURE.md`), ADR-013 trong [ARCHITECTURE_DECISION_RECORDS](architecture/ARCHITECTURE_DECISION_RECORDS.md).
 
 ### 2.6. Gói 5.3 — Quản trị và bảo mật
 
 - **Làm gì:** override (APPROVE kèm mức cọc / REJECT, `X-Actor-Id`), outcome, hàng chờ duyệt theo chi nhánh; `X-Api-Key`; gói SEC-1…SEC-7; expose qua ngrok (NG-1…NG-5, `verify-expose.sh`).
 - **Vì sao:** TADSS phải đủ an toàn trước khi expose (P-04); tranh chấp hai Manager giải bằng `UNIQUE(decision_id)`.
 - **Thay đổi contract:** thêm hai mã lỗi `RATE_LIMITED` (429), `PAYLOAD_TOO_LARGE` (413) khi contract còn là bản nháp (người dùng duyệt ở P-04).
-- **Minh chứng:** [`PHASE5_REPORT_5.3.md`](../spec/archive/phase5/PHASE5_REPORT_5.3.md); IT-06…11, SEC-1…7.
+- **Minh chứng:** `spec/archive/phase5/PHASE5_REPORT_5.3.md`; IT-06…11, SEC-1…7.
 
 ### 2.7. Gói 5.4 — Runtime thích ứng
 
 - **Làm gì:** định tuyến strategy theo request (`Tadss:Routing`, nạp lại nóng), shadow mode, pipeline Polly riêng từng strategy (sửa V-2), `IsolatedStrategyInvoker` cho strategy không hợp tác (FI-05), breaker Redis, decorator tiêm lỗi chỉ ở môi trường `Testing`.
 - **Vì sao:** một breaker chung làm strategy này lỗi kéo strategy khác fast-fail; cần chứng minh idempotency và cache đúng khi nhiều instance (SCALE-1).
-- **Minh chứng:** [`PHASE5_REPORT_5.4.md`](../spec/archive/phase5/PHASE5_REPORT_5.4.md); IT-12 (shadow lỗi không ảnh hưởng `PRIMARY`), SCALE-1 (50 request song song hai host → đúng 1 bản ghi).
+- **Minh chứng:** `spec/archive/phase5/PHASE5_REPORT_5.4.md`; IT-12 (shadow lỗi không ảnh hưởng `PRIMARY`), SCALE-1 (50 request song song hai host → đúng 1 bản ghi).
 
 ### 2.8. Gói 5.5 — Observability và chế độ đánh giá
 
 - **Làm gì:** OpenTelemetry (trace, metric, log) tới `grafana/otel-lgtm`; meter `TADSS.Runtime` 13 instrument; dashboard 29 panel hiển thị (21 timeseries, 6 stat, 1 logs, 1 table) trong 7 nhóm; ma trận FI-01…FI-10 đủ; stack đánh giá cô lập + evaluator; k6 LT-01/02/03/05, SCALE-2; Schemathesis; Stryker; bộ sinh `report.html`.
 - **Vì sao:** hội đồng cần một lệnh tái lập toàn bộ minh chứng trên hạ tầng không chạm Neon (D-12); dashboard bắt buộc (P-04).
 - **Phát hiện thật:** SCALE-1 bắt một lỗi đua khi dựng pipeline đồng thời (sửa bằng `Lazy`); Schemathesis bắt 404 thân rỗng khi `decisionId` không phải GUID (sửa thành problem+json); LT-03 lộ ca "cam kết không chắc chắn" khi cắt PostgreSQL (mục 7.1).
-- **Minh chứng:** [`PHASE5_REPORT_5.5.md`](../spec/archive/phase5/PHASE5_REPORT_5.5.md).
+- **Minh chứng:** `spec/archive/phase5/PHASE5_REPORT_5.5.md`.
 
 ### 2.9. Gói 5.6 — Minh chứng dữ liệu
 
 - **Làm gì:** replay booking SmashCourt (RP-01/02, truy vấn chỉ đọc, ẩn danh HMAC), adapter Hotel Booking Demand (PT-01/02, instance riêng `eval-tadss-portability`, chỉ đổi cấu hình), bước (e) "dữ liệu thực tế" (Q-01), hướng dẫn chạy từng bước.
 - **Vì sao:** không pilot nên chất lượng quyết định đánh giá bằng dữ liệu có hình dạng thực tế; PT chứng minh độc lập domain (SC7).
 - **Kết quả:** PT bản nhanh 10.000/10.000 request, 0 lỗi contract, SC7 `PASS`; RP chờ CSV của người dùng (U-3). D-14 (10/10) gộp vận hành và đánh giá vào một lệnh `up`.
-- **Minh chứng:** [`PHASE5_REPORT_5.6.md`](../spec/archive/phase5/PHASE5_REPORT_5.6.md), [`RUNBOOK.md`](guides/RUNBOOK.md).
+- **Minh chứng:** `spec/archive/phase5/PHASE5_REPORT_5.6.md`, [`RUNBOOK.md`](guides/RUNBOOK.md).
 
 ### 2.10. Gói 5.7 — Đóng băng M5
 
 - **Làm gì (đã xong):** M-01 (bỏ log ERR giả cho 404), M-09 (k6 báo lượt bỏ theo pha, LT-02 400 VU), DOC-1…DOC-4 tự động (`tools/docs/check_docs.py`, bảng [`CONFIGURATION_REFERENCE.md`](guides/CONFIGURATION_REFERENCE.md)), đóng băng `2.0.0` (M-07), đặc tả API BE ↔ FE (T5.22, M-08), E-STAGING (T5.23), danh mục BE/FE/E2E và [đặc tả E2E](research/E2E_TEST_SPECIFICATION.md) (T5.27).
 - **Quyết định:** R-01…R-07 (spec Mục 4.7): đóng băng trước lượt đầy đủ (R-03), lượt chính thức có RP (R-04), API duyệt định danh bằng `bookingId` (R-05), Manager nhập cọc dạng % (R-06), E-STAGING trên nhánh Neon `staging` (R-07; thay 19/10: staging là nhánh `tadss-dev`).
 - **Đã xong 18/10:** lượt đầy đủ `full-r1`, báo cáo Gate M5. **Còn chờ:** lượt đầy đủ trên strategy 2.1.0 khi máy rảnh, rồi M-10 (lưu Evidence Pack).
-- **Minh chứng:** [plan 5.7](../spec/archive/phase5/PHASE5_PLAN_5.7_M5_FREEZE.md).
+- **Minh chứng:** plan 5.7 (`spec/archive/phase5/PHASE5_PLAN_5.7_M5_FREEZE.md`).
 
 ### 2.11. Gói phụ 5.7b — Kinh tế mô phỏng chính sách cọc và shadow trong đánh giá
 
@@ -163,7 +163,7 @@ Thứ tự phụ thuộc 5.1 → 5.2 → 5.3 → 5.4 → 5.5 → 5.6 → 5.7 (sp
 - **Vì sao:** Đồ án 2 chứng minh runtime bền, kiểm toán được, tích hợp được, nhưng chưa có số liệu cho câu hỏi chính sách cọc nào cân bằng tốt hơn; shadow mode có từ gói 5.4 nhưng chưa được trình diễn trong lượt đánh giá. Đây là **minh họa phương pháp đo trên dữ liệu proxy**, không phải tuyên bố strategy hiện tại là mô hình dự báo rủi ro tốt (việc của khóa luận).
 - **Kết quả:** lượt bản nhanh `EV-20261015-EVAL-quick-r2` qua cổng quyết định (tỷ lệ `PAIRED` ≥ 99 % là ngưỡng vận hành, không phải ngưỡng thống kê): `PAIRED` 10.000/10.000, 0 `UNPAIRED`/`SHADOW_FALLBACK`, nhãn `RECONCILED` (counter `tadss_shadow_executions_total{instance="tadss-pt"}` khớp số bản `SHADOW`, phần dư 0), SC1…SC8 không đổi kết luận; bước (e) 92 s. Cùng đợt sửa kiểm mã SC7: commit merge chỉ bị xét file do chính nó sửa (`git diff-tree --cc`), không còn báo oan merge PR. Số liệu chính thức lấy từ lượt đầy đủ.
 - **Giới hạn đã nêu:** giờ đến 14:00 `Europe/Lisbon` là giả định; chính sách hủy giữ ổn định trong Đồ án 2 và khóa luận; `AS_IS_BE` chỉ tính với `NEED_APPROVAL = 1`; tên metric Prometheus của shadow chỉ xác nhận trên lượt bản nhanh (tên sai thì nhãn `UNKNOWN`, không mất pack).
-- **Minh chứng:** [plan 5.7b](../spec/archive/phase5/PHASE5_PLAN_5.7b_TASKS.md), [methodology §4.10](research/EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md), [DATASET_SCHEMA D5](research/DATASET_SCHEMA_SPECIFICATION.md).
+- **Minh chứng:** plan 5.7b (`spec/archive/phase5/PHASE5_PLAN_5.7b_TASKS.md`), [methodology §4.10](research/EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY.md), [DATASET_SCHEMA D5](research/DATASET_SCHEMA_SPECIFICATION.md).
 
 ---
 
@@ -334,7 +334,7 @@ Nguồn sở hữu: [EXPERIMENTAL_DESIGN_AND_BENCHMARK_METHODOLOGY](research/EXP
 | SC7 | PT ≥ 10.000 bản ghi, 0 lỗi contract, 0 thay đổi mã runtime/SDK                                                     | `PASS` (`quick-r2`)                                                                                                     |
 | SC8 | 100 % test case đạt; mutation ≥ 70 %                                                                               | `INSUFFICIENT_DATA` ở bản nhanh (không chạy Stryker); bước (d) bản đầy đủ riêng đã đạt MT-01…03 ≥ 70 %                  |
 
-Số liệu bản nhanh chỉ để diễn tập; số liệu chính thức lấy từ lượt đầy đủ (methodology Mục 4.6). Lượt đầy đủ `EV-20261017-EVAL-full-r1` (17/10/2026, strategy 2.0.0): SC1–SC4, SC7, SC8 `PASS` (SC1: p95 phía client lớn nhất 56,2 ms; SC7: 118.674 bản ghi PT, 0 lỗi contract; SC8: MT-01 85,0 %, MT-02 98,3 %, MT-03 73,9 %), chi tiết ở [báo cáo 5.7](../spec/archive/phase5/PHASE5_REPORT_5.7.md) Mục 2. Sau bảng này (Phase 6): SC6 đã kiểm bằng bộ kiểm bất biến của SmashCourt-BE sau mỗi test HTTP và sau ba kịch bản lỗi dưới tải SP-09 ([báo cáo hiệu năng](report/PERFORMANCE_REPORT.md) Mục 6.8); SC5 (FI-13) chưa có số đo chính thức.
+Số liệu bản nhanh chỉ để diễn tập; số liệu chính thức lấy từ lượt đầy đủ (methodology Mục 4.6). Lượt đầy đủ `EV-20261017-EVAL-full-r1` (17/10/2026, strategy 2.0.0): SC1–SC4, SC7, SC8 `PASS` (SC1: p95 phía client lớn nhất 56,2 ms; SC7: 118.674 bản ghi PT, 0 lỗi contract; SC8: MT-01 85,0 %, MT-02 98,3 %, MT-03 73,9 %), chi tiết ở báo cáo 5.7 (`spec/archive/phase5/PHASE5_REPORT_5.7.md`) Mục 2. Sau bảng này (Phase 6): SC6 đã kiểm bằng bộ kiểm bất biến của SmashCourt-BE sau mỗi test HTTP và sau ba kịch bản lỗi dưới tải SP-09 ([báo cáo hiệu năng](report/PERFORMANCE_REPORT.md) Mục 6.8); SC5 (FI-13) chưa có số đo chính thức.
 
 ### 5.3. Sáu bước của evaluator
 
@@ -387,7 +387,7 @@ Mọi lệnh (dev 4 repo, bản deploy, CD, Grafana Cloud, lượt đánh giá T
 
 | Câu hỏi                                                    | Trả lời ngắn (nguồn)                                                                                                                                                                                                                                                                                                                                                                                                         |
 | :--------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Đã có lượt đánh giá đầy đủ chưa? | Có: `EV-20261017-EVAL-full-r1` (17/10/2026, ≈ 3 giờ 25 phút) đạt SC1–SC4, SC7, SC8; bước tải có 0,04–0,11 % response 504 do máy bận, đã giải thích bằng thí nghiệm A/B ([báo cáo 5.7](../spec/archive/phase5/PHASE5_REPORT_5.7.md)); sẽ chạy lại trên strategy 2.1.0 khi máy rảnh |
+| Đã có lượt đánh giá đầy đủ chưa? | Có: `EV-20261017-EVAL-full-r1` (17/10/2026, ≈ 3 giờ 25 phút) đạt SC1–SC4, SC7, SC8; bước tải có 0,04–0,11 % response 504 do máy bận, đã giải thích bằng thí nghiệm A/B (báo cáo 5.7 (`spec/archive/phase5/PHASE5_REPORT_5.7.md`)); sẽ chạy lại trên strategy 2.1.0 khi máy rảnh |
 | Số đo trên một máy có tin được không?                      | Là số liệu phòng lab: k6, TADSS và DB tranh CPU; báo cáo ghi cấu hình máy, chỉ so sánh tương đối giữa kịch bản cùng máy (methodology Mục 8)                                                                                                                                                                                                                                                                                  |
 | Không có pilot thì đánh giá chất lượng quyết định thế nào? | Bằng dữ liệu import (RP, PT) và chỉ báo cáo mô tả; mức độ dễ dùng và hành vi thật để Khóa luận (methodology Mục 8)                                                                                                                                                                                                                                                                                                           |
 | Replay chứng minh được giảm no-show không?                 | Không: replay là phân tích phản thực tế, mức cọc có thể đổi chính hành vi khách; không kết luận nhân quả (methodology Mục 8)                                                                                                                                                                                                                                                                                                 |
@@ -412,7 +412,7 @@ Mọi lệnh (dev 4 repo, bản deploy, CD, Grafana Cloud, lượt đánh giá T
 | B-2: nghi lệch +7 giờ trong `CalculateRefundPercentAsync` của BE                                                                                                       | SV1                            | ⏳ trace sau         | Người dùng báo vận hành đang đúng; chưa sửa, mô phỏng tính đúng múi giờ                                                                                         |
 | U-3: xuất CSV SmashCourt vào `data/private/` | Người dùng (SV1) | ✅ 16/10 (215 booking) | Lần xuất đầu lộ lỗi câu SQL (gói 5.6): BE tắt `is_active` của mọi sân khi booking kết thúc (NO_SHOW, COMPLETED, PENDING_PAYMENT, không chỉ khi hủy) nên 118/215 booking bị loại, gồm mọi NO_SHOW; đã sửa (booking không còn sân hoạt động thì xuất mọi sân; dữ liệu mẫu `verify-export` theo đúng BE), RP 215/215, 0 lỗi contract. Cùng đợt: đối soát shadow PT báo `FAILED` oan khi `run.sh --steps e,f` tạo lại instance PT (truy vấn tức thời thấy số của tiến trình cũ) → truy vấn chỉ lấy series còn được xuất 15 s |
 | U-4: commit, chạy lượt đầy đủ, gửi `logs --tail 60 evaluator` + `ps -a` | Người dùng (SV1) | ✅ 17/10 (`full-r1`) | Chạy lại trên 2.1.0 khi máy rảnh |
-| Task 10 plan 5.7: phân tích lượt đầy đủ, chốt Evidence Pack (M-10), báo cáo Gate M5 | SV1 | ✅ 18/10 (báo cáo); M-10 chờ lượt cuối | [`spec/archive/phase5/PHASE5_REPORT_5.7.md`](../spec/archive/phase5/PHASE5_REPORT_5.7.md) |
+| Task 10 plan 5.7: phân tích lượt đầy đủ, chốt Evidence Pack (M-10), báo cáo Gate M5 | SV1 | ✅ 18/10 (báo cáo); M-10 chờ lượt cuối | `spec/archive/phase5/PHASE5_REPORT_5.7.md` |
 | NG-4: thử qua tunnel ngrok thật với Neon thật                                                                                                                          | Người dùng (SV1)               | ⏳                   | BACKLOG T5.30                                                                                                                                                   |
 | T5.24 review contract v2; T5.29 review API BE ↔ FE | SV2 / SV1 | T5.29 ✅ 18/10; T5.24 ⏳ | T5.29: R-1…R-8 sửa, Q1…Q12 chốt trong `DEPOSIT_APPROVAL_API.md` Mục 9–10 |
 | T5.27 đặc tả E2E (bản đầu của SV1)                                                                                                                                     | SV2 review                     | ⏳                   | Bàn lại sau Phase 5                                                                                                                                             |
@@ -424,7 +424,7 @@ Ghi chú cho Phase 6: SmashCourt-BE gặp 503/timeout phải thử lại với *
 
 ## 9. Bản đồ tài liệu
 
-Danh sách đầy đủ và nhóm của từng tài liệu: [mục lục tài liệu docs/README.md](README.md#bảng-kiểm-kê).
+Danh sách đầy đủ và nhóm của từng tài liệu: [mục lục tài liệu docs/README.md](../README.md#bảng-kiểm-kê).
 
 | Cần gì                                                | Đọc                                                                                                                                                                                                                                  |
 | :---------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -440,11 +440,11 @@ Danh sách đầy đủ và nhóm của từng tài liệu: [mục lục tài li
 | Khóa cấu hình `Tadss:*`                               | [CONFIGURATION_REFERENCE](guides/CONFIGURATION_REFERENCE.md)                                                                                                                                                                         |
 | Lịch, gate, E-STAGING                                 | [MASTER_EXECUTION_PLAN](planning/MASTER_EXECUTION_PLAN.md)                                                                                                                                                                           |
 | Trạng thái task T5.x                                  | [BACKLOG_SPRINTS](planning/BACKLOG_SPRINTS.md)                                                                                                                                                                                       |
-| Lý do từng quyết định D-xx, P-xx, R-xx                | [PHASE5_DESIGN_SPEC](../spec/archive/phase5/PHASE5_DESIGN_SPEC.md)                                                                                                                                                                                  |
+| Lý do từng quyết định D-xx, P-xx, R-xx                | `spec/archive/phase5/PHASE5_DESIGN_SPEC.md`                                                                                                                                                                                  |
 | Hợp đồng BE ↔ FE (Phase 6)                            | [`SmashCourt-BE/docs/api/DEPOSIT_APPROVAL_API.md`](../../SmashCourt-BE/docs/api/DEPOSIT_APPROVAL_API.md) (link sang repo khác chỉ mở được khi xem trong workspace chứa cả `SmashCourt-BE/`; trên GitHub thì mở repo `SmashCourt-BE`) |
 | Spec Phase 6: quyết định P6-01…P6-31, thiết kế BE / FE, truy vết | [PHASE6_DESIGN_SPEC](../spec/PHASE6_DESIGN_SPEC.md) |
-| Epic 6C: CI/CD, quan sát, môi trường đo, nhật ký đo, P6-32…P6-58 | [plan 6C](../spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md) |
-| Việc FE theo từng file, hợp đồng chính xác BE ↔ FE | [PHASE6_FE_HANDOFF](../spec/PHASE6_FE_HANDOFF.md) |
+| Epic 6C: CI/CD, quan sát, môi trường đo, nhật ký đo, P6-32…P6-58 | plan 6C (`spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md`) |
+| Việc FE theo từng file, hợp đồng chính xác BE ↔ FE | `spec/PHASE6_FE_HANDOFF.md` |
 | Kết quả hiệu năng (SP-01…10, nút cổ chai, trước / sau) | [PERFORMANCE_REPORT](report/PERFORMANCE_REPORT.md) |
 | Lệnh chạy mọi thứ, sự cố, dọn Docker | [RUNBOOK](guides/RUNBOOK.md) |
 | Spec, plan, báo cáo gói đã xong | `spec/archive/phase5/`, `spec/archive/phase6/` |

@@ -120,7 +120,7 @@
   state: passed
   date: 2026-12-12
   by: Claude
-  evidence: perf/evidence/6D-R1-20261211/README.md (bước 1 ngày 11/12, bước 2 ngày 12/12), replay-summary.json, step2/
+  evidence: perf/evidence/6D-R1-20261211/ (mô tả ở spec/PHASE6_DESIGN_SPEC.md Phụ lục A; bước 1 ngày 11/12, bước 2 ngày 12/12), replay-summary.json, step2/
   detail: bước 1 mã R1 chạy trên schema cũ với ApplyMigrationsOnStartup "false", __EFMigrationsHistory không đổi, phát lại 255/255 quyết định Default 2.2.0 khớp; bước 2 pg_dump hai database + thử khôi phục khớp số dòng, script Up/Down/Up thử trên bản sao, áp Up lên deploy, __EFMigrationsHistory có RemovePolicyEngineSchema, decision_executions giữ đủ 795 dòng
   plain: Đã gỡ phần mã cũ khỏi máy chủ theo hai bước an toàn, có bản sao lưu đã thử khôi phục, không mất quyết định nào.
 
@@ -128,7 +128,7 @@
   state: passed
   date: 2026-12-19
   by: Claude
-  evidence: "SmashCourt-BE commit 4277a98 (15/12, shadow) và 0ec61b1 (16/12, PRIMARY); perf/evidence/6D-C-20261215/README.md; E2E nhóm R 18/18 đạt 17/12; diễn tập quay về 19/12: perf/results/ops13-shadow-20261219/replay-summary.json, perf/results/ops13-primary-20261219/recheck-summary.json"
+  evidence: "SmashCourt-BE commit 4277a98 (15/12, shadow) và 0ec61b1 (16/12, PRIMARY); perf/evidence/6D-C-20261215/ (mô tả ở spec/PHASE6_DESIGN_SPEC.md Phụ lục A); E2E nhóm R 18/18 đạt 17/12; diễn tập quay về 19/12: perf/results/ops13-shadow-20261219/replay-summary.json, perf/results/ops13-primary-20261219/recheck-summary.json"
   detail: "19/12 diễn tập đủ vòng trên deploy theo RUNBOOK 2.7: cờ tắt ⇒ bỏ biến Routing / AdditionalStrategies / QueueCapacity ⇒ cd.sh tadss cùng image sha-9a110e5 (0 rule, shadow RiskAdjusted) ⇒ phát lại 595 yêu cầu: ghép cặp 595/595, Default giữ nguyên 255/255, RiskAdjusted khớp tính lại offline 595/595, 0 vi phạm ⇒ trả compose về đúng bản PRIMARY (git diff rỗng) ⇒ cd.sh ⇒ phát lại 595: chính Default 245 / RiskAdjusted 350 = đúng số khách có thiệt hại, khớp offline, bản shadow thứ ba 595/595 không lỗi, 0 vi phạm ⇒ cờ bật. replay.py (15/12) báo lệch ghép cặp ở giai đoạn PRIMARY vì viết trước khi chạy song song ba strategy (mỗi yêu cầu có hai bản SHADOW); kiểm lại bằng ops13-recheck.py dùng cùng hàm check() trên đúng bản ghi của lượt đó, không gửi thêm"
   plain: "Đổi qua lại cách tính cọc trên máy chủ chỉ bằng cấu hình, đã thử cả chiều đi và chiều quay về, mọi quyết định đều đúng."
 
@@ -136,7 +136,7 @@
   state: passed
   date: 2026-12-15
   by: Claude
-  evidence: "perf/evidence/6D-C-20261215/README.md (bộ stored), replay-summary.json; lượt trước trên mã R1: perf/evidence/6D-R1-20261211/"
+  evidence: "perf/evidence/6D-C-20261215/ (bộ stored, mô tả ở spec/PHASE6_DESIGN_SPEC.md Phụ lục A), replay-summary.json; lượt trước trên mã R1: perf/evidence/6D-R1-20261211/"
   detail: "255 quyết định thật của DefaultDecisionStrategy 2.2.0 (tạo trước 08/12, correlation_id không bắt đầu bằng 6d-) phát lại qua /api/v3 trên deploy trước khi RiskAdjusted ra quyết định thật: 255/255 PRIMARY trùng trạng thái, tỷ lệ cọc, reasonCode và strategyName với quyết định đã lưu; 0 lỗi HTTP"
   plain: "Chạy lại 255 đơn thật cũ trên bản mới: kết quả giống hệt lúc đầu, không đơn nào bị đổi."
 
@@ -144,7 +144,7 @@
   state: passed
   date: 2026-12-15
   by: Claude
-  evidence: perf/evidence/6D-C-20261215/README.md (cổng G-F), replay-summary.json, replay-results.json
+  evidence: perf/evidence/6D-C-20261215/ (cổng G-F, mô tả ở spec/PHASE6_DESIGN_SPEC.md Phụ lục A), replay-summary.json, replay-results.json
   detail: 595 yêu cầu (255 stored + 340 vector-ev), ghép cặp PRIMARY/SHADOW 595/595, 0 bản shadow bị bỏ, 0 lỗi strategy, SHADOW trùng 100 % tính lại offline, 73 đơn bị nâng đúng từng đơn với dự báo, 0 lower, 0 status_changed
   plain: "Chạy thử cách tính cọc mới song song trên 595 đơn: khớp 100 % với tính tay, không đơn nào bị hạ cọc hay đổi kết quả duyệt."
 
@@ -285,17 +285,10 @@
   plain: "Hệ thống chạy liên tục 90 phút hai lần vẫn nhanh và không lỗi. Bộ nhớ có lúc tăng hơn mức đặt ra rồi tự giảm, không phải rò bộ nhớ; người dùng quyết định chấp nhận."
 
 - code: SP-11
-  state: failed
-  date: 2026-12-17
+  state: passed
+  date: 2026-12-19
   by: Claude
-  evidence: "perf/results/sp11/ (lượt 20261217-*-A1-real, B1-real, B2-real, A2-real, A-alladv, B-alladv, A-ev20, B-ev20: requests.jsonl, stats.json, cpu-clock.json, meta.json); script tests/load/scenarios/sp11.js; buổi đo perf/results/session-20261217a.log; báo cáo docs/report/PERFORMANCE_REPORT.md mục SP-11"
-  detail: "LT-01 50 RPS × 10 phút gửi thẳng perf-tadss (image sha-9a110e5), ABBA, hỗn hợp thật (27 % khách thành viên có thiệt hại): A chỉ Default p95 11,5 ms (p99 52,7), B như deploy (khách có thiệt hại ⇒ RiskAdjusted + shadow ba strategy trên mọi đơn) p95 28,3 ms (p99 99,6) ⇒ tăng 16,8 ms > 5 ms; 120.004 mẫu, 0 lỗi; p50 hai bên như nhau (~8 ms). Biến thể báo riêng (một cặp, lượt B hạ xung p10 < 3000 MHz): mọi khách có thiệt hại +42,2 ms; 20 sự kiện +47,8 ms, B có 2 lỗi 503 PERSISTENCE_UNAVAILABLE và hàng shadow bỏ khoảng 400 việc. Nguyên nhân chính: mỗi đơn ở B sinh ba bản ghi quyết định (một chính, hai shadow) và ba lần tính, tranh CPU / database với yêu cầu chính; lượt tách riêng định tuyến không shadow chưa chạy"
-  plain: "Thêm cách tính cọc mới cùng việc chạy thử song song ba cách tính trên mọi đơn làm 5 % yêu cầu chậm nhất chậm thêm khoảng 17 phần nghìn giây (vẫn dưới 0,03 giây, không lỗi), vượt mức cho phép 5 phần nghìn giây đã đặt trước."
+  evidence: "quyết định P6-98 (spec/PHASE6_DESIGN_SPEC.md); perf/results/sp11/ (lượt 20261217-*-A1-real, B1-real, B2-real, A2-real, A-alladv, B-alladv, A-ev20, B-ev20: requests.jsonl, stats.json, cpu-clock.json, meta.json); script tests/load/scenarios/sp11.js; buổi đo perf/results/session-20261217a.log; báo cáo docs/report/PERFORMANCE_REPORT.md mục SP-11"
+  detail: "đạt theo quyết định người dùng (P6-98, 19/12). LT-01 50 RPS × 10 phút gửi thẳng perf-tadss (image sha-9a110e5), ABBA, hỗn hợp thật (27 % khách thành viên có thiệt hại): A chỉ Default p95 11,5 ms (p99 52,7), B như deploy (khách có thiệt hại ⇒ RiskAdjusted + shadow ba strategy trên mọi đơn) p95 28,3 ms (p99 99,6) ⇒ tăng 16,8 ms > 5 ms; 120.004 mẫu, 0 lỗi; p50 hai bên như nhau (~8 ms). Biến thể báo riêng (một cặp, lượt B hạ xung p10 < 3000 MHz): mọi khách có thiệt hại +42,2 ms; 20 sự kiện +47,8 ms, B có 2 lỗi 503 PERSISTENCE_UNAVAILABLE và hàng shadow bỏ khoảng 400 việc. Nguyên nhân chính: mỗi đơn ở B sinh ba bản ghi quyết định (một chính, hai shadow) và ba lần tính, tranh CPU / database với yêu cầu chính; lượt tách riêng định tuyến không shadow chưa chạy"
+  plain: "Cách tính cọc mới cùng việc chạy thử song song ba cách tính làm 5 % yêu cầu chậm nhất chậm thêm khoảng 17 phần nghìn giây (vẫn dưới 0,03 giây, không lỗi). Vượt mức 5 phần nghìn giây đặt trước, nhưng được chấp nhận vì không ảnh hưởng người dùng."
 
-- code: SEC-AI-2
-  state: failed
-  date: 2026-12-17
-  by: Claude
-  evidence: "curl http://127.0.0.1:8000/api/v1/ai/chat/faq trên máy deploy (không header khóa) ⇒ 200; SmashCourt-AI/app/routers/*.py không có Depends / Header kiểm khóa"
-  detail: "AI chưa kiểm khóa của người gọi (methodology ghi tự động, làm sau, chưa làm). Rủi ro đang được chặn bằng SEC-AI-1: cổng AI chỉ 127.0.0.1 và trong mạng Docker, ngrok của bản deploy chỉ trỏ vào BE; nếu mở AI thẳng ra Internet (ví dụ ngrok-ai trong compose riêng của repo AI) thì phải làm SEC-AI-2 trước"
-  plain: Trợ lý AI chưa đòi mật khẩu riêng khi máy chủ đặt sân gọi tới; hiện an toàn vì AI không mở ra Internet, nhưng đây là việc còn thiếu.

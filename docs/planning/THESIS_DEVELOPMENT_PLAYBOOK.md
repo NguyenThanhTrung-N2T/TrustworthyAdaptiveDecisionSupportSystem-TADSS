@@ -92,8 +92,8 @@ Câu hỏi nghiên cứu của Khóa luận (RQ1–RQ6): xem [`PROPOSAL_KHOA_LUA
 | Sơ đồ và use case cho báo cáo | [`docs/report/`](../report/): `ARCHITECTURE_DIAGRAMS.md`, `USE_CASES.md`, `SEQUENCE_DIAGRAMS.md`, `ACTIVITY_AND_STATE_DIAGRAMS.md` | Chỉ tóm tắt, tài liệu sở hữu thắng |
 | Kết quả đo hiệu năng SmashCourt + TADSS (Epic 6C) | [`PERFORMANCE_REPORT.md`](../report/PERFORMANCE_REPORT.md) | |
 | Đặc tả từng bước kịch bản E2E | [`E2E_TEST_SPECIFICATION.md`](../research/E2E_TEST_SPECIFICATION.md) | |
-| Phase 6: quyết định P6-xx, thiết kế tích hợp cọc, việc của FE | [`spec/PHASE6_DESIGN_SPEC.md`](../../spec/PHASE6_DESIGN_SPEC.md), [`spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md`](../../spec/PHASE6_PLAN_6C_DEVOPS_OBSERVABILITY_PERF.md), [`spec/PHASE6_FE_HANDOFF.md`](../../spec/PHASE6_FE_HANDOFF.md) | Spec và plan đã xong ở `spec/archive/` |
-| Kiểm kê tài liệu hiện hành / lịch sử | [`docs/README.md`](../README.md#bảng-kiểm-kê) | Mục "Bảng kiểm kê" (chuyển khỏi README gốc 20/11/2026); DOC-1 kiểm đủ file |
+| Phase 6: quyết định P6-xx, thiết kế tích hợp cọc, việc của FE | [`spec/PHASE6_DESIGN_SPEC.md`](../../spec/PHASE6_DESIGN_SPEC.md) | File duy nhất của `spec/`: plan gói, hướng dẫn FE và `spec/archive/` đã gộp vào đây 19/12/2026 |
+| Kiểm kê tài liệu hiện hành / lịch sử | [`README.md`](../../README.md#bảng-kiểm-kê) | Mục "Bảng kiểm kê" của README gốc (README duy nhất của repo từ 19/12/2026); DOC-1 kiểm đủ file |
 
 **Quy tắc cập nhật:** khi một thông số thay đổi (thời gian, tham số pipeline, endpoint, KPI…), chỉ sửa ở file sở hữu; các file khác dẫn link thay vì chép lại con số.
 
