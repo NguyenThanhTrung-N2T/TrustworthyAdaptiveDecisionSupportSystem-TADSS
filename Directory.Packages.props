@@ -48,7 +48,7 @@
     <PackageVersion Include="Testcontainers.Toxiproxy" Version="4.15.0" />
     <PackageVersion Include="JsonSchema.Net" Version="9.4.0" />
     <PackageVersion Include="OpenTelemetry.Exporter.InMemory" Version="1.15.3" />
-    <PackageVersion Include="YamlDotNet" Version="16.3.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
 
     <!-- Ghim bắc cầu (SEC-7): xunit 2.5.3 -> NETStandard.Library 1.6.1 kéo 2 package có lỗ hổng High; chỉ ảnh hưởng project test, không vào image runtime.
          Dùng bản vá thấp nhất; gỡ khi nâng xunit lên bản không còn phụ thuộc NETStandard.Library 1.x. -->
