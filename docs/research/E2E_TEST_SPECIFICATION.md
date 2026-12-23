@@ -226,8 +226,8 @@ Một kịch bản **đạt** khi mọi kỳ vọng của mọi bước đúng, 
 
 | # | Tác nhân → thao tác | Kỳ vọng |
 | :---: | :--- | :--- |
-| V1 | IPN và trang quay về báo thất bại | UI: trang kết quả thất bại có "Thanh toán lại" và "Hủy đơn". DB: booking vẫn `PENDING`, Payment `FAILED`, `expiresAt` ≤ thời điểm IPN + 5 phút. Sự kiện `PaymentFailed` |
-| V2 | `CUS-STD` bấm "Thanh toán lại", thanh toán thành công | API: `POST /api/me/bookings/{id}/retry-payment` → 200 với số tiền = `depositAmount`. DB: booking `PAID_ONLINE`; hai Payment (`FAILED`, `SUCCESS`) |
+| V1 | IPN và trang quay về báo thất bại | UI: trang kết quả thất bại có "Thanh toán lại" và "Hủy đơn". DB: booking và Payment vẫn `PENDING`, `expiresAt` không đổi (P6-100) |
+| V2 | `CUS-STD` bấm "Thanh toán lại", thanh toán thành công | API: `POST /api/me/bookings/{id}/retry-payment` → 200 với số tiền = `depositAmount`. DB: booking `PAID_ONLINE`; đúng một Payment, `SUCCESS` |
 | V3 | (booking khác) lặp V1 rồi bấm "Hủy đơn" | DB: booking `CANCELLED`, `cancel_reason = CUSTOMER_CANCELLED`, slot nhả ngay, không Refund |
 
 **Bản ghi TADSS kỳ vọng:** một quyết định `APPROVED`; không override; chưa có outcome (outcome `COMPLETED` kiểm ở E2E-09).
@@ -619,23 +619,23 @@ Người thua có thể bị chặn ở bước kiểm DB của BE, ở TADSS (`
 
 ### E2E-18 — Thanh toán hỏng rồi thanh toán lại
 
-**Mục tiêu:** sau một giao dịch hỏng, khách trả lại bằng link mới; hạn giữ chỗ hiện đúng theo P6-02; link cũ không tạo thêm khoản thu.
+**Mục tiêu:** khách hủy ở VNPay rồi thanh toán lại vẫn dùng đúng giao dịch cũ (link đó còn trả được), nên không thể bị trừ tiền hai lần. *Sửa 24/12/2026 theo P6-100.*
 
 **Điều kiện trước:** `CUS-STD` vừa đặt một đơn `PENDING`.
 
 | # | Tác nhân → thao tác | Kỳ vọng |
 | :---: | :--- | :--- |
-| 1 | Bấm "Thanh toán cọc ngay"; gửi kết quả hủy giao dịch giả (`vnp_ResponseCode = 24`, Mục 4.6) | Trang kết quả mã 24 "Bạn đã hủy giao dịch"; đơn vẫn `PENDING` (P6-03); hạn giữ chỗ rút về `min(hạn, now + 5')`, đồng hồ hiện đúng hạn mới |
-| 2 | Bấm "Thanh toán lại" | API: `POST /api/me/bookings/{id}/retry-payment` → URL mới (`vnp_TxnRef` khác lần 1); hạn = `min(hạn tuyệt đối, max(hạn, now + 10'))` |
-| 3 | Thanh toán giả thành công cho link lần 2 | Booking `PAID_ONLINE`; đúng một Payment `SUCCESS`, Payment lần 1 `FAILED` |
-| 4 | Kiểm link lần 1 | `vnp_ExpireDate` của link lần 1 ≤ hạn giữ chỗ lúc cấp link − 2 phút (P6-27), nên VNPay thật không nhận trả bằng link này sau khi đơn hết hạn; không gửi IPN cho link lần 1 (ca tiền về muộn kiểm ở E2E-19) |
+| 1 | Bấm "Thanh toán cọc ngay"; gửi kết quả hủy giao dịch giả (`vnp_ResponseCode = 24`, Mục 4.6) | Trang kết quả mã 24 "Bạn đã hủy giao dịch"; đơn vẫn `PENDING` (P6-03); Payment vẫn `PENDING`, hạn giữ chỗ không đổi |
+| 2 | Bấm "Thanh toán lại" | API: `POST /api/me/bookings/{id}/retry-payment` → cùng `vnp_TxnRef` với lần 1; hạn không đổi |
+| 3 | Thanh toán giả thành công | Booking `PAID_ONLINE`; cả đơn chỉ có một Payment, `SUCCESS` |
+| 4 | Kiểm hạn link | `vnp_ExpireDate` ≤ hạn giữ chỗ − 2 phút (P6-27), nên VNPay thật không nhận trả bằng link này sau khi đơn hết hạn |
 | 5 | Kiểm K-SC6 | 0 vi phạm |
 
-**Minh chứng:** ảnh trang kết quả bước 1 và 3; hai `vnp_TxnRef`.
+**Minh chứng:** ảnh trang kết quả bước 1 và 3; `vnp_TxnRef` hai lần bấm.
 
-**Tiêu chí đạt:** hai `vnp_TxnRef` khác nhau; một khoản thu; hạn giữ chỗ đúng ở bước 1 và 2; hạn link lần 1 đúng; K-SC6 đạt.
+**Tiêu chí đạt:** hai lần bấm cùng `vnp_TxnRef`; một khoản thu; hạn giữ chỗ không đổi ở bước 1 và 2; hạn link đúng; K-SC6 đạt.
 
-**Liên quan:** KPI SC6 · P6-02, P6-03, P6-27 · BE-UT-08, BE-UT-13, BE-IT-21, BE-IT-28 · FE-11 · use case: UC-PAYMENT-01 · câu hỏi mở: không.
+**Liên quan:** KPI SC6 · P6-02, P6-03, P6-27, P6-100 · BE-UT-08, BE-UT-13, BE-IT-21, BE-IT-28 · FE-11 · use case: UC-PAYMENT-01 · câu hỏi mở: không.
 
 ---
 
@@ -643,7 +643,7 @@ Người thua có thể bị chặn ở bước kiểm DB của BE, ở TADSS (`
 
 **Mục tiêu:** khoản tiền về sau khi đơn đã hoàn xong chỉ tạo một khoản hoàn mới; nhân viên không đưa thừa tiền.
 
-**Điều kiện trước:** `CUS-STD` có đơn đã trả cọc bằng link thứ hai, link thứ nhất chưa trả (như T1, handoff FE Mục 4.4).
+**Điều kiện trước:** `CUS-STD` có đơn mà link thứ nhất báo thẻ lỗi (mã 51), đã trả cọc bằng link thứ hai (P6-100: giao dịch trước hỏng mới có link thứ hai).
 
 | # | Tác nhân → thao tác | Kỳ vọng |
 | :---: | :--- | :--- |

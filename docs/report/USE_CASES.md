@@ -262,10 +262,10 @@ flowchart LR
 
 #### Luồng thay thế
 
-- **(a) Thanh toán lại** (`retry-payment`): chỉ cho booking `PENDING` chưa quá hạn; số tiền vẫn là `depositAmount`; hạn được gia hạn nhưng không vượt **hạn giữ chỗ tuyệt đối** (15 phút từ lúc đặt hoặc lúc duyệt); link mới hết hạn trước hạn thanh toán 2 phút. Còn dưới 3 phút ⇒ hệ thống từ chối "Không còn đủ thời gian thanh toán, vui lòng đặt lại" (`PAYMENT_HOLD_EXPIRED`), không gia hạn, không tạo link (P6-27). Booking `PENDING_APPROVAL` gọi chức năng này nhận lỗi "Chỉ có thể thanh toán lại cho đơn đang chờ thanh toán".
+- **(a) Thanh toán lại** (`retry-payment`): chỉ cho booking `PENDING` chưa quá hạn; số tiền vẫn là `depositAmount`; giao dịch trước chưa có kết quả thì hệ thống đưa lại **đúng link cũ**, không gia hạn; giao dịch trước đã hỏng mới tạo link mới, hạn được gia hạn nhưng không vượt **hạn giữ chỗ tuyệt đối** (15 phút từ lúc đặt hoặc lúc duyệt) (P6-100); link hết hạn trước hạn thanh toán 2 phút. Còn dưới 3 phút ⇒ hệ thống từ chối "Không còn đủ thời gian thanh toán, vui lòng đặt lại" (`PAYMENT_HOLD_EXPIRED`), không gia hạn, không tạo link (P6-27). Booking `PENDING_APPROVAL` gọi chức năng này nhận lỗi "Chỉ có thể thanh toán lại cho đơn đang chờ thanh toán".
 - **(b) Thanh toán sau khi được duyệt**: hạn thanh toán là 15 phút sau khi duyệt (cấu hình `TadssConfig:ApprovedPaymentWindowMinutes`), không vượt giờ chơi (Q2); link VNPay sinh khi khách bấm "Thanh toán cọc".
-- **(c) Thanh toán thất bại** (thẻ lỗi, khách hủy trên VNPay): booking vẫn chờ thanh toán thêm tối đa 5 phút; trang kết quả cho "Thanh toán lại" hoặc "Hủy đơn".
-- **(d) Link quá hạn** (khách để trang VNPay quá lâu): VNPay báo hết thời gian chờ thanh toán (mã `15`), không trừ tiền và không gửi IPN; đơn giữ hạn cũ; trang kết quả báo link quá hạn, khách bấm "Thanh toán lại" nếu còn thời gian (a), không thì job hủy khi hết hạn.
+- **(c) Thanh toán thất bại** (thẻ lỗi, sai OTP): booking vẫn chờ thanh toán thêm tối đa 5 phút; khách bấm hủy trên VNPay thì booking và hạn giữ nguyên; trang kết quả cho "Thanh toán lại" hoặc "Hủy đơn".
+- **(d) Link quá hạn** (khách để trang VNPay quá lâu): VNPay báo hết thời gian chờ thanh toán (mã `15`), không trừ tiền và không gửi IPN; đơn giữ hạn cũ; trang kết quả báo link quá hạn, khách đặt lại, job hủy đơn cũ khi hết hạn (không tạo link mới vì khách có thể đã trả sát giờ, P6-100).
 - **Trang kết quả** đọc `bookingStatus` do hệ thống trả (P6-28): tiêu đề theo trạng thái đơn, không theo riêng kết quả của VNPay; tiền về sau khi đơn đã hủy hiển thị đơn đã hủy kèm hoàn tiền tại chi nhánh.
 
 **Luồng ngoại lệ.** Hết hạn thanh toán: job hủy booking `PENDING` và nhả slot, lý do hủy `PAYMENT_EXPIRED`. Tiền về sau khi đơn đã hủy: hệ thống tạo yêu cầu hoàn 100 %, nhân viên xử lý ở hàng "Chờ hoàn tiền".

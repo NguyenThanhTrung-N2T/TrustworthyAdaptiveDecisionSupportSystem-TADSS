@@ -988,7 +988,7 @@ codes:
     group_label: "Integration BE"
     systems: ["BE"]
     title: "Thanh toán thất bại, ân hạn, hạn giữ chỗ tuyệt đối"
-    criteria: "IPN thất bại: Payment FAILED, booking vẫn PENDING, hạn và slot lock rút về tối đa 5 phút; thanh toán lại trong ân hạn thành công → PAID_ONLINE; bỏ đi → job hủy với cancel_reason =…"
+    criteria: "IPN thất bại (thẻ lỗi): Payment FAILED, booking vẫn PENDING, hạn và slot lock rút về tối đa 5 phút; khách hủy ở VNPay (mã 24): Payment, booking và hạn không đổi (P6-100); thanh to…"
     runner: ""
     tool: "xUnit + Testcontainers + WireMock.Net"
     section: "4.7. BE — SmashCourt-BE (Testcontainers + WireMock.Net)"

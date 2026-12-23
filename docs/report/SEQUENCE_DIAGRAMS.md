@@ -243,7 +243,7 @@ sequenceDiagram
 
 ## 5. Thanh toán cọc, thanh toán thất bại và thanh toán lại (UC-DEPOSIT-02)
 
-*Thiết kế Phase 6.* Thanh toán thất bại **không** hủy đơn: khách có tối đa 5 phút để thanh toán lại hoặc tự hủy. Mọi lần thanh toán lại không kéo dài quá hạn giữ chỗ tuyệt đối (15 phút từ lúc đặt, hoặc từ lúc duyệt với đơn cần duyệt). Sau khi duyệt, link VNPay chỉ sinh khi khách bấm "Thanh toán cọc".
+*Thiết kế Phase 6.* Thanh toán thất bại **không** hủy đơn: khách có tối đa 5 phút để thanh toán lại hoặc tự hủy. Mỗi đơn chỉ có một link trả được tại một thời điểm (P6-100). Mọi lần thanh toán lại không kéo dài quá hạn giữ chỗ tuyệt đối (15 phút từ lúc đặt, hoặc từ lúc duyệt với đơn cần duyệt). Sau khi duyệt, link VNPay chỉ sinh khi khách bấm "Thanh toán cọc".
 
 ```mermaid
 sequenceDiagram
@@ -261,7 +261,12 @@ sequenceDiagram
         BE-->>FE: 400 PAYMENT_HOLD_EXPIRED
         FE->>C: Không còn đủ thời gian thanh toán, mời đặt lại
     else Còn hạn
-        BE->>DB: Payment cũ đang chờ ⇒ FAILED, tạo Payment mới = depositAmount,<br/>hạn = min(hạn tuyệt đối, max(hạn hiện tại, now + 10'))
+        alt Giao dịch trước chưa có kết quả
+            BE->>DB: Khóa đơn, đọc Payment đang chờ (không ghi, giữ nguyên hạn)
+            Note over BE: Dựng lại đúng link cũ
+        else Chưa có giao dịch, hoặc giao dịch trước đã hỏng
+            BE->>DB: Khóa đơn, tạo Payment mới = depositAmount,<br/>hạn = min(hạn tuyệt đối, max(hạn hiện tại, now + 10'))
+        end
         BE-->>FE: paymentUrl (link VNPay hết hạn = hạn thanh toán − 2', paymentLinkExpiresAt)
         FE->>V: Chuyển khách tới VNPay
         Note over V: Quá hạn link: VNPay báo hết thời gian (mã 15), không trừ tiền, không gửi IPN
@@ -269,13 +274,15 @@ sequenceDiagram
         alt Thành công, đơn còn PENDING
             BE->>DB: PENDING → PAID_ONLINE (có điều kiện), Payment SUCCESS,<br/>hóa đơn PARTIALLY_PAID, xóa slot lock
             BE-)H: PaymentSuccess
-        else Thất bại (thẻ lỗi, khách hủy giao dịch)
+        else Khách bấm hủy ở VNPay (mã 24)
+            Note over BE,DB: Không đổi gì, link vẫn trả được
+        else Thất bại (thẻ lỗi, sai OTP)
             BE->>DB: Payment đang chờ ⇒ FAILED, đơn giữ PENDING,<br/>hạn rút về min(hạn, now + 5')
             BE-)H: PaymentFailed (kèm time grid)
         else Thành công nhưng đơn đã bị hủy (IPN về trễ hơn khoảng đệm, trước 6A-6 còn do phiên VNPay không có hạn)
             BE->>DB: Payment SUCCESS, Refund 100 % PENDING (hoàn tiền mặt tại chi nhánh),<br/>CANCELLED → CANCELLED_PENDING_REFUND
             BE-)H: BookingCancelled (nhân viên thấy đơn chờ hoàn)
-        else Thành công cho đơn đã được trả bằng link khác
+        else Thành công cho đơn đã được trả bằng giao dịch khác (lưới an toàn, P6-100)
             BE->>DB: Payment SUCCESS, đơn không đổi
             Note over BE,DB: Khoản thừa trừ vào số thu tại quầy khi check-out
         end
